@@ -13,6 +13,9 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["Inter", "system-ui", "sans-serif"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -57,6 +60,19 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        chat: {
+          "bot-bg": "hsl(var(--chat-bot-bg))",
+          "bot-fg": "hsl(var(--chat-bot-fg))",
+          "user-bg": "hsl(var(--chat-user-bg))",
+          "user-fg": "hsl(var(--chat-user-fg))",
+          "chip-bg": "hsl(var(--chat-chip-bg))",
+          "chip-border": "hsl(var(--chat-chip-border))",
+          "chip-fg": "hsl(var(--chat-chip-fg))",
+          "chip-hover-bg": "hsl(var(--chat-chip-hover-bg))",
+          "chip-hover-border": "hsl(var(--chat-chip-hover-border))",
+          "chip-hover-fg": "hsl(var(--chat-chip-hover-fg))",
+          "widget-bg": "hsl(var(--chat-widget-bg))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -65,25 +81,34 @@ export default {
       },
       keyframes: {
         "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
-          },
-          to: {
-            height: "0",
-          },
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
+        },
+        "slide-up": {
+          from: { opacity: "0", transform: "translateY(12px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "fade-in": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
+        "typing-dot": {
+          "0%, 60%, 100%": { opacity: "0.3", transform: "scale(0.8)" },
+          "30%": { opacity: "1", transform: "scale(1)" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "slide-up": "slide-up 0.3s ease-out",
+        "fade-in": "fade-in 0.2s ease-out",
+        "typing-dot-1": "typing-dot 1.2s ease-in-out infinite",
+        "typing-dot-2": "typing-dot 1.2s ease-in-out 0.2s infinite",
+        "typing-dot-3": "typing-dot 1.2s ease-in-out 0.4s infinite",
       },
     },
   },
