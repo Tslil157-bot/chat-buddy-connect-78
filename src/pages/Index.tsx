@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Sparkles, Zap, MessageSquare, MousePointerClick, ArrowLeft, ChevronDown } from "lucide-react";
+import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, ExternalLink, MousePointer } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import type { BusinessType } from "@/data/chatFlows";
-import ChatWindow, { ChatWidget } from "@/components/chat/ChatWindow";
-import ExitIntentOverlay from "@/components/chat/ExitIntentOverlay";
+import ChatWindow from "@/components/chat/ChatWindow";
 
 const businessTypes: { type: BusinessType; emoji: string; name: string; desc: string }[] = [
   { type: "fruits", emoji: "🍎", name: "חנות פירות", desc: "סלי פירות, מבצעים" },
@@ -22,6 +22,14 @@ const businessTypes: { type: BusinessType; emoji: string; name: string; desc: st
   { type: "pets", emoji: "🐾", name: "חיות מחמד", desc: "מזון, וטרינר" },
   { type: "flowers", emoji: "💐", name: "פרחים", desc: "זרים, משלוחים" },
   { type: "travel", emoji: "✈️", name: "נסיעות", desc: "חופשות, דילים" },
+  { type: "fashion", emoji: "👗", name: "אופנה", desc: "בוטיק, בגדים" },
+  { type: "headcovers", emoji: "🧕", name: "כיסויי ראש", desc: "מטפחות, טורבנים" },
+  { type: "jewelry", emoji: "💎", name: "תכשיטים", desc: "זהב, יהלומים" },
+  { type: "shoes", emoji: "👟", name: "נעליים", desc: "ספורט, אלגנט" },
+  { type: "electronics", emoji: "🖥️", name: "אלקטרוניקה", desc: "מחשבים, גאדג׳טים" },
+  { type: "furniture", emoji: "🛋️", name: "רהיטים", desc: "סלון, חדר שינה" },
+  { type: "cosmetics", emoji: "💄", name: "קוסמטיקה", desc: "איפור, טיפוח" },
+  { type: "baby", emoji: "👶", name: "תינוקות", desc: "עגלות, ביגוד" },
 ];
 
 const stats = [
@@ -39,7 +47,7 @@ const features = [
 
 const Index = () => {
   const [selected, setSelected] = useState<BusinessType | null>(null);
-  const [widgetOpen, setWidgetOpen] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden" dir="rtl">
@@ -47,11 +55,6 @@ const Index = () => {
       <div className="fixed inset-0 gradient-hero pointer-events-none" />
       <div className="fixed top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-primary/5 blur-[120px] pointer-events-none animate-pulse-glow" />
       <div className="fixed bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-brand-pink/5 blur-[100px] pointer-events-none animate-pulse-glow" style={{ animationDelay: '1s' }} />
-
-      {selected && (
-        <ExitIntentOverlay businessType={selected} onStartChat={() => setWidgetOpen(true)} />
-      )}
-      {selected && widgetOpen && <ChatWidget businessType={selected} />}
 
       {/* Hero */}
       <div className="relative z-10 max-w-4xl mx-auto px-4 pt-16 pb-8 text-center">
@@ -87,12 +90,32 @@ const Index = () => {
           והמערכת מובילה אותו עד לסגירה ב-WhatsApp
         </motion.p>
 
+        {/* Exit intent highlight */}
+        <motion.div
+          className="max-w-xl mx-auto mb-10 p-4 rounded-2xl glass-strong glow-ring"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.6, delay: 0.3 }}
+        >
+          <div className="flex items-center gap-3 justify-center mb-2">
+            <div className="w-10 h-10 rounded-xl gradient-cta flex items-center justify-center shadow-float">
+              <MousePointer className="w-5 h-5 text-primary-foreground" />
+            </div>
+            <h3 className="text-lg font-black text-foreground">🚀 קופץ בזמן נטישה!</h3>
+          </div>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            כשגולש מנסה לעזוב את האתר – הצ׳אט קופץ אוטומטית עם הצעה מפתה.
+            <br />
+            <strong className="text-foreground">בחר/י תחום למטה ולחצ/י "ראה הדגמה באתר" כדי לחוות את זה! 👇</strong>
+          </p>
+        </motion.div>
+
         {/* Stats bar */}
         <motion.div
           className="flex flex-wrap justify-center gap-6 sm:gap-10 mb-10"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
+          transition={{ duration: 0.6, delay: 0.4 }}
         >
           {stats.map((s) => (
             <div key={s.label} className="text-center">
@@ -107,7 +130,7 @@ const Index = () => {
           className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-8"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
+          transition={{ duration: 0.6, delay: 0.5 }}
         >
           {features.map((f) => (
             <div key={f.title} className="flex items-center gap-3 p-3 rounded-xl glass text-right">
@@ -136,27 +159,27 @@ const Index = () => {
 
       {/* Business selector */}
       <div className="relative z-10 max-w-5xl mx-auto px-4 pb-6">
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
           {businessTypes.map((biz, i) => (
             <motion.button
               key={biz.type}
-              onClick={() => { setSelected(biz.type); setWidgetOpen(false); }}
+              onClick={() => setSelected(biz.type)}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.5 + i * 0.03 }}
-              className={`group relative flex flex-col items-center gap-2 p-4 rounded-xl transition-all duration-300 min-h-[44px]
+              transition={{ duration: 0.3, delay: 0.5 + i * 0.02 }}
+              className={`group relative flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-300 min-h-[44px]
                 ${
                   selected === biz.type
                     ? "glass-strong glow-ring scale-[1.03]"
                     : "glass hover:glow-ring hover:scale-[1.03]"
                 }`}
             >
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl transition-all duration-300
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl transition-all duration-300
                 ${selected === biz.type ? "gradient-primary shadow-float scale-110" : "bg-secondary group-hover:scale-110"}`}>
                 {biz.emoji}
               </div>
-              <span className="text-sm font-bold text-foreground">{biz.name}</span>
-              <span className="text-[11px] text-muted-foreground leading-tight">{biz.desc}</span>
+              <span className="text-xs font-bold text-foreground">{biz.name}</span>
+              <span className="text-[10px] text-muted-foreground leading-tight">{biz.desc}</span>
               {selected === biz.type && (
                 <motion.div
                   className="absolute inset-0 rounded-xl border-2 border-primary/50"
@@ -169,7 +192,7 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Chat demo */}
+      {/* Demo site CTA + Chat */}
       <AnimatePresence mode="wait">
         {selected && (
           <motion.div
@@ -180,6 +203,19 @@ const Index = () => {
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 200, damping: 25 }}
           >
+            {/* Demo site button */}
+            <motion.button
+              onClick={() => navigate(`/demo/${selected}`)}
+              className="w-full mb-4 flex items-center justify-center gap-2 gradient-cta text-primary-foreground font-bold py-4 rounded-2xl shadow-float hover:opacity-90 transition-all text-base"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <ExternalLink className="w-5 h-5" />
+              ראה הדגמה באתר – עם צ׳אט שקופץ בנטישה!
+              <MousePointer className="w-4 h-4" />
+            </motion.button>
+
             <ChatWindow businessType={selected} />
           </motion.div>
         )}
