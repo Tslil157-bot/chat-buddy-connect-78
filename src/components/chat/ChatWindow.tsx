@@ -132,7 +132,7 @@ const ChatWindow = ({ businessType, fullPage = false }: ChatWindowProps) => {
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-sm text-primary-foreground truncate">{flow.businessName}</div>
           <div className="text-[11px] text-primary-foreground/70 flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
             מחובר עכשיו • עונים מיד
           </div>
         </div>
