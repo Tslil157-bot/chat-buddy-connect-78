@@ -1,5 +1,3 @@
-import { Bot } from "lucide-react";
-
 interface ChatBubbleProps {
   text: string;
   sender: "bot" | "user";
@@ -11,23 +9,19 @@ const ChatBubble = ({ text, sender, businessEmoji }: ChatBubbleProps) => {
 
   return (
     <div
-      className={`flex items-end gap-2 animate-slide-up ${isBot ? "justify-end" : "justify-start flex-row-reverse"}`}
+      className={`flex items-end gap-2 ${isBot ? "justify-end" : "justify-start flex-row-reverse"}`}
       dir="rtl"
     >
       {isBot && (
-        <div className="flex-shrink-0 w-7 h-7 rounded-full gradient-header flex items-center justify-center text-sm mb-0.5">
-          {businessEmoji ? (
-            <span className="text-xs">{businessEmoji}</span>
-          ) : (
-            <Bot className="w-3.5 h-3.5 text-primary-foreground" />
-          )}
+        <div className="flex-shrink-0 w-7 h-7 rounded-full gradient-primary flex items-center justify-center text-sm mb-0.5 shadow-chip">
+          <span className="text-xs">{businessEmoji || "🤖"}</span>
         </div>
       )}
       <div
         className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line ${
           isBot
-            ? "bg-card text-card-foreground rounded-br-sm shadow-chip border border-border/50"
-            : "gradient-primary text-primary-foreground rounded-bl-sm shadow-chip"
+            ? "bg-card text-card-foreground rounded-br-sm border border-border/50"
+            : "gradient-cta text-primary-foreground rounded-bl-sm"
         }`}
       >
         {text}

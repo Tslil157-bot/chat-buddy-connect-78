@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { MessageCircle, X, Phone, MoreVertical } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import type { BusinessType, ChatOption, ChatStep } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
 import ChatBubble from "./ChatBubble";
@@ -120,51 +121,71 @@ const ChatWindow = ({ businessType, fullPage = false }: ChatWindowProps) => {
   );
 
   return (
-    <div className={`flex flex-col ${fullPage ? "h-screen max-w-lg mx-auto" : "h-[520px] w-[400px]"} bg-chat-widget-bg rounded-2xl overflow-hidden shadow-chat`}>
-      {/* Premium Header */}
-        <div className="gradient-header px-4 py-3.5 flex items-center gap-3" dir="rtl">
+    <div className={`flex flex-col ${fullPage ? "h-screen max-w-lg mx-auto" : "h-[520px] w-[400px]"} bg-chat-widget-bg rounded-2xl overflow-hidden shadow-chat border border-border/50`}>
+      {/* Header */}
+      <div className="gradient-header px-4 py-3.5 flex items-center gap-3 relative overflow-hidden" dir="rtl">
+        {/* Subtle header glow */}
+        <div className="absolute inset-0 bg-gradient-to-l from-primary/10 to-transparent pointer-events-none" />
         <div className="relative">
-          <div className="w-10 h-10 rounded-full bg-primary-foreground/20 backdrop-blur-sm flex items-center justify-center text-xl border border-primary-foreground/20">
+          <div className="w-11 h-11 rounded-full bg-primary-foreground/15 backdrop-blur-sm flex items-center justify-center text-xl border border-primary-foreground/20">
             {flow.businessEmoji}
           </div>
-          <div className="absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-chat-online border-2 border-primary-foreground pulse-online" />
+          <div className="absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-chat-online border-2 border-primary pulse-online" />
         </div>
-        <div className="flex-1 min-w-0">
-          <div className="font-semibold text-sm text-primary-foreground truncate">{flow.businessName}</div>
-          <div className="text-[11px] text-primary-foreground/70 flex items-center gap-1.5">
+        <div className="flex-1 min-w-0 relative">
+          <div className="font-bold text-sm text-primary-foreground truncate">{flow.businessName}</div>
+          <div className="text-[11px] text-primary-foreground/60 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-chat-online inline-block" />
             מחובר עכשיו • עונים מיד
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="relative flex items-center gap-0.5">
           <button className="w-8 h-8 rounded-full hover:bg-primary-foreground/10 flex items-center justify-center transition-colors">
-            <Phone className="w-4 h-4 text-primary-foreground/80" />
+            <Phone className="w-4 h-4 text-primary-foreground/70" />
           </button>
           <button className="w-8 h-8 rounded-full hover:bg-primary-foreground/10 flex items-center justify-center transition-colors">
-            <MoreVertical className="w-4 h-4 text-primary-foreground/80" />
+            <MoreVertical className="w-4 h-4 text-primary-foreground/70" />
           </button>
         </div>
       </div>
 
-      {/* Chat area with subtle pattern */}
+      {/* Chat area */}
       <div
         ref={scrollRef}
         className="flex-1 overflow-y-auto chat-scrollbar px-4 py-4 space-y-3"
         style={{
-          backgroundImage: `radial-gradient(circle at 20px 20px, hsl(var(--border) / 0.3) 1px, transparent 1px)`,
-          backgroundSize: '32px 32px',
+          backgroundImage: `radial-gradient(circle at 20px 20px, hsl(var(--border) / 0.15) 1px, transparent 1px)`,
+          backgroundSize: '28px 28px',
         }}
       >
-        {messages.map((msg) => (
-          <ChatBubble key={msg.id} text={msg.text} sender={msg.sender} businessEmoji={flow.businessEmoji} />
-        ))}
+        <AnimatePresence>
+          {messages.map((msg) => (
+            <motion.div
+              key={msg.id}
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+            >
+              <ChatBubble text={msg.text} sender={msg.sender} businessEmoji={flow.businessEmoji} />
+            </motion.div>
+          ))}
+        </AnimatePresence>
         {isTyping && <TypingIndicator businessEmoji={flow.businessEmoji} />}
       </div>
 
       {/* Quick replies */}
-      {currentStep && !isTyping && (
-        <QuickReplyChips options={currentStep.options} onSelect={handleSelect} />
-      )}
+      <AnimatePresence>
+        {currentStep && !isTyping && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+          >
+            <QuickReplyChips options={currentStep.options} onSelect={handleSelect} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
@@ -173,34 +194,45 @@ export default ChatWindow;
 
 export const ChatWidget = ({ businessType }: { businessType: BusinessType }) => {
   const [open, setOpen] = useState(false);
-  const flow = chatFlows[businessType];
 
   return (
     <div className="fixed bottom-6 left-6 z-50" dir="ltr">
-      {open && (
-        <div className="mb-3 animate-slide-up">
-          <div className="relative">
-            <button
-              onClick={() => setOpen(false)}
-              className="absolute -top-2 -right-2 z-10 w-8 h-8 rounded-full bg-foreground text-background flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            <ChatWindow businessType={businessType} />
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="mb-3"
+            initial={{ opacity: 0, y: 20, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.9 }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+          >
+            <div className="relative">
+              <button
+                onClick={() => setOpen(false)}
+                className="absolute -top-2 -right-2 z-10 w-8 h-8 rounded-full bg-foreground text-background flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <ChatWindow businessType={businessType} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {!open && (
-        <button
+        <motion.button
           onClick={() => setOpen(true)}
-          className="w-16 h-16 rounded-full gradient-primary text-primary-foreground shadow-float flex items-center justify-center hover:scale-110 transition-all duration-300 animate-fade-in group"
+          className="w-16 h-16 rounded-full gradient-cta text-primary-foreground shadow-float flex items-center justify-center hover:scale-110 transition-all duration-300 group relative"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 300, damping: 20 }}
         >
-          <MessageCircle className="w-7 h-7 group-hover:scale-110 transition-transform" />
-          {/* Notification badge */}
+          <MessageCircle className="w-7 h-7" />
           <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-[10px] font-bold flex items-center justify-center text-destructive-foreground border-2 border-background">
             1
           </span>
-        </button>
+        </motion.button>
       )}
     </div>
   );

@@ -14,7 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
+        sans: ["Heebo", "system-ui", "sans-serif"],
+        display: ["Space Grotesk", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -74,6 +75,12 @@ export default {
           "widget-bg": "hsl(var(--chat-widget-bg))",
           online: "hsl(var(--chat-online))",
         },
+        brand: {
+          violet: "hsl(var(--brand-violet))",
+          cyan: "hsl(var(--brand-cyan))",
+          pink: "hsl(var(--brand-pink))",
+          amber: "hsl(var(--brand-amber))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -90,7 +97,7 @@ export default {
           to: { height: "0" },
         },
         "slide-up": {
-          from: { opacity: "0", transform: "translateY(12px)" },
+          from: { opacity: "0", transform: "translateY(16px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
         "fade-in": {
@@ -101,15 +108,30 @@ export default {
           "0%, 60%, 100%": { opacity: "0.3", transform: "scale(0.8)" },
           "30%": { opacity: "1", transform: "scale(1)" },
         },
+        "float": {
+          "0%, 100%": { transform: "translateY(0px)" },
+          "50%": { transform: "translateY(-8px)" },
+        },
+        "shimmer": {
+          "0%": { backgroundPosition: "-200% 0" },
+          "100%": { backgroundPosition: "200% 0" },
+        },
+        "pulse-glow": {
+          "0%, 100%": { opacity: "0.4" },
+          "50%": { opacity: "0.8" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "slide-up": "slide-up 0.3s ease-out",
-        "fade-in": "fade-in 0.2s ease-out",
+        "slide-up": "slide-up 0.4s ease-out",
+        "fade-in": "fade-in 0.3s ease-out",
         "typing-dot-1": "typing-dot 1.2s ease-in-out infinite",
         "typing-dot-2": "typing-dot 1.2s ease-in-out 0.2s infinite",
         "typing-dot-3": "typing-dot 1.2s ease-in-out 0.4s infinite",
+        "float": "float 3s ease-in-out infinite",
+        "shimmer": "shimmer 2s linear infinite",
+        "pulse-glow": "pulse-glow 2s ease-in-out infinite",
       },
     },
   },
