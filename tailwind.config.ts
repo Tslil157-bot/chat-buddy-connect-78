@@ -72,6 +72,7 @@ export default {
           "chip-hover-border": "hsl(var(--chat-chip-hover-border))",
           "chip-hover-fg": "hsl(var(--chat-chip-hover-fg))",
           "widget-bg": "hsl(var(--chat-widget-bg))",
+          online: "hsl(var(--chat-online))",
         },
       },
       borderRadius: {
