@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,102 +6,81 @@
 
 @layer base {
   :root {
-    --background: 220 20% 97%;
-    --foreground: 222 47% 11%;
+    --background: 240 5% 6%;
+    --foreground: 0 0% 95%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card: 240 4% 10%;
+    --card-foreground: 0 0% 95%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover: 240 4% 10%;
+    --popover-foreground: 0 0% 95%;
 
-    --primary: 217 91% 60%;
+    --primary: 262 83% 58%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 240 4% 16%;
+    --secondary-foreground: 0 0% 95%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 240 4% 16%;
+    --muted-foreground: 240 5% 55%;
 
-    --accent: 214 95% 93%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 262 50% 20%;
+    --accent-foreground: 262 83% 80%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 217 91% 60%;
+    --border: 240 4% 16%;
+    --input: 240 4% 16%;
+    --ring: 262 83% 58%;
 
-    --radius: 0.75rem;
+    --radius: 0.875rem;
 
     /* Chat tokens */
-    --chat-bot-bg: 0 0% 100%;
-    --chat-bot-fg: 222 47% 11%;
-    --chat-user-bg: 217 91% 60%;
+    --chat-bot-bg: 240 4% 13%;
+    --chat-bot-fg: 0 0% 92%;
+    --chat-user-bg: 262 83% 58%;
     --chat-user-fg: 0 0% 100%;
-    --chat-chip-bg: 0 0% 100%;
-    --chat-chip-border: 220 13% 88%;
-    --chat-chip-fg: 222 47% 15%;
-    --chat-chip-hover-bg: 214 95% 95%;
-    --chat-chip-hover-border: 217 91% 60%;
-    --chat-chip-hover-fg: 226 71% 40%;
-    --chat-widget-bg: 220 20% 98%;
-    --chat-online: 160 84% 39%;
+    --chat-chip-bg: 240 4% 13%;
+    --chat-chip-border: 240 4% 20%;
+    --chat-chip-fg: 0 0% 88%;
+    --chat-chip-hover-bg: 262 50% 18%;
+    --chat-chip-hover-border: 262 83% 58%;
+    --chat-chip-hover-fg: 0 0% 100%;
+    --chat-widget-bg: 240 5% 8%;
+    --chat-online: 142 71% 45%;
+
+    /* Brand colors */
+    --brand-violet: 262 83% 58%;
+    --brand-cyan: 185 96% 55%;
+    --brand-pink: 330 80% 60%;
+    --brand-amber: 38 92% 50%;
 
     /* Gradient tokens */
-    --gradient-primary: linear-gradient(135deg, hsl(217 91% 60%), hsl(230 80% 55%));
-    --gradient-header: linear-gradient(135deg, hsl(217 91% 55%), hsl(240 60% 45%));
-    --gradient-hero: linear-gradient(160deg, hsl(220 20% 97%) 0%, hsl(214 95% 96%) 50%, hsl(220 20% 97%) 100%);
-    --gradient-card-hover: linear-gradient(135deg, hsl(214 95% 97%), hsl(217 91% 97%));
+    --gradient-primary: linear-gradient(135deg, hsl(262 83% 58%), hsl(285 80% 50%));
+    --gradient-header: linear-gradient(135deg, hsl(262 83% 45%), hsl(240 50% 25%));
+    --gradient-hero: radial-gradient(ellipse 80% 60% at 50% 0%, hsl(262 83% 58% / 0.15) 0%, transparent 60%);
+    --gradient-card-hover: linear-gradient(135deg, hsl(262 50% 15%), hsl(240 30% 12%));
+    --gradient-glow: radial-gradient(circle, hsl(262 83% 58% / 0.3) 0%, transparent 70%);
+    --gradient-cta: linear-gradient(135deg, hsl(262 83% 58%), hsl(330 80% 55%));
 
     /* Shadow tokens */
-    --shadow-chat: 0 8px 40px -8px hsl(217 91% 60% / 0.15), 0 2px 12px -2px hsl(0 0% 0% / 0.08);
-    --shadow-chip: 0 1px 3px hsl(0 0% 0% / 0.06);
-    --shadow-chip-hover: 0 4px 12px hsl(217 91% 60% / 0.2);
-    --shadow-card: 0 4px 20px -4px hsl(0 0% 0% / 0.08);
-    --shadow-card-hover: 0 8px 30px -4px hsl(217 91% 60% / 0.15);
-    --shadow-float: 0 12px 40px -8px hsl(217 91% 60% / 0.3);
+    --shadow-chat: 0 25px 60px -12px hsl(262 83% 30% / 0.4), 0 0 0 1px hsl(240 4% 16%);
+    --shadow-chip: 0 2px 8px hsl(0 0% 0% / 0.2);
+    --shadow-chip-hover: 0 4px 20px hsl(262 83% 58% / 0.3);
+    --shadow-card: 0 4px 24px -6px hsl(0 0% 0% / 0.3);
+    --shadow-card-hover: 0 8px 40px -8px hsl(262 83% 58% / 0.25);
+    --shadow-float: 0 16px 50px -10px hsl(262 83% 58% / 0.4);
+    --shadow-glow: 0 0 40px hsl(262 83% 58% / 0.2);
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5% 26%;
-    --sidebar-primary: 240 6% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 5% 96%;
-    --sidebar-accent-foreground: 240 6% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217 91% 60%;
-  }
-
-  .dark {
-    --background: 222 47% 5%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 8%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 8%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 217 33% 18%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 18%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 18%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 18%;
-    --input: 217 33% 18%;
-    --ring: 213 27% 84%;
-    --sidebar-background: 240 6% 10%;
-    --sidebar-foreground: 240 5% 96%;
-    --sidebar-primary: 224 76% 48%;
+    --sidebar-background: 240 5% 8%;
+    --sidebar-foreground: 240 5% 65%;
+    --sidebar-primary: 262 83% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 4% 16%;
-    --sidebar-accent-foreground: 240 5% 96%;
+    --sidebar-accent: 240 4% 14%;
+    --sidebar-accent-foreground: 0 0% 95%;
     --sidebar-border: 240 4% 16%;
-    --sidebar-ring: 217 91% 60%;
+    --sidebar-ring: 262 83% 58%;
   }
 }
 
@@ -110,7 +89,8 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Heebo', system-ui, sans-serif;
   }
 }
 
@@ -134,6 +114,9 @@
   .gradient-hero {
     background: var(--gradient-hero);
   }
+  .gradient-cta {
+    background: var(--gradient-cta);
+  }
   .shadow-chat {
     box-shadow: var(--shadow-chat);
   }
@@ -152,6 +135,9 @@
   .shadow-float {
     box-shadow: var(--shadow-float);
   }
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
   .pulse-online {
     animation: pulse-ring 2s ease-out infinite;
   }
@@ -159,5 +145,24 @@
     0% { box-shadow: 0 0 0 0 hsl(142 71% 45% / 0.6); }
     70% { box-shadow: 0 0 0 6px hsl(142 71% 45% / 0); }
     100% { box-shadow: 0 0 0 0 hsl(142 71% 45% / 0); }
+  }
+  .text-gradient {
+    background: var(--gradient-cta);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .glass {
+    background: hsl(240 4% 10% / 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid hsl(240 4% 20% / 0.5);
+  }
+  .glass-strong {
+    background: hsl(240 4% 10% / 0.85);
+    backdrop-filter: blur(30px);
+    border: 1px solid hsl(240 4% 20% / 0.6);
+  }
+  .glow-ring {
+    box-shadow: 0 0 0 1px hsl(262 83% 58% / 0.3), 0 0 20px hsl(262 83% 58% / 0.1);
   }
 }
