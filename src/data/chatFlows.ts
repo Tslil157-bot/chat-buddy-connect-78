@@ -1,4 +1,4 @@
-export type BusinessType = "fruits" | "realestate" | "ambulance" | "cellular";
+export type BusinessType = "fruits" | "realestate" | "ambulance" | "cellular" | "restaurant" | "beauty" | "gym" | "lawyer" | "clinic" | "cleaning" | "garage" | "insurance" | "photography" | "pets" | "flowers" | "travel";
 
 export interface ChatOption {
   label: string;
