@@ -48,6 +48,7 @@
     --chat-chip-hover-border: 217 91% 60%;
     --chat-chip-hover-fg: 226 71% 40%;
     --chat-widget-bg: 220 20% 98%;
+    --chat-online: 160 84% 39%;
 
     /* Gradient tokens */
     --gradient-primary: linear-gradient(135deg, hsl(217 91% 60%), hsl(230 80% 55%));
