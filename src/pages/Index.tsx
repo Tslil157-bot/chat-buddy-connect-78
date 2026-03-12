@@ -9,6 +9,18 @@ const businessTypes: { type: BusinessType; emoji: string; name: string; desc: st
   { type: "realestate", emoji: "🏠", name: "נדל\"ן", desc: "קנייה, השכרה, הערכת שווי" },
   { type: "ambulance", emoji: "🚑", name: "אמבולנס", desc: "הסעות רפואיות, חירום" },
   { type: "cellular", emoji: "📱", name: "מוקד סלולר", desc: "חבילות, שדרוגים, ניוד" },
+  { type: "restaurant", emoji: "🍕", name: "מסעדה", desc: "הזמנת שולחן, משלוחים, תפריט" },
+  { type: "beauty", emoji: "💅", name: "מכון יופי", desc: "תספורת, מניקור, טיפולי פנים" },
+  { type: "gym", emoji: "💪", name: "חדר כושר", desc: "מנויים, חוגים, מאמן אישי" },
+  { type: "lawyer", emoji: "⚖️", name: "עורך דין", desc: "ייעוץ משפטי, דיני משפחה, נדל\"ן" },
+  { type: "clinic", emoji: "🦷", name: "מרפאת שיניים", desc: "בדיקות, הלבנה, השתלות" },
+  { type: "cleaning", emoji: "🧹", name: "שירותי ניקיון", desc: "דירות, משרדים, ספות" },
+  { type: "garage", emoji: "🔧", name: "מוסך", desc: "טיפולים, תיקונים, טסט" },
+  { type: "insurance", emoji: "🛡️", name: "ביטוח", desc: "רכב, דירה, בריאות, עסק" },
+  { type: "photography", emoji: "📸", name: "צלם", desc: "חתונות, משפחה, מוצרים" },
+  { type: "pets", emoji: "🐾", name: "חיות מחמד", desc: "מזון, וטרינר, גרומר" },
+  { type: "flowers", emoji: "💐", name: "חנות פרחים", desc: "זרים, סידורים, משלוחים" },
+  { type: "travel", emoji: "✈️", name: "סוכנות נסיעות", desc: "חופשות, דילים, מלונות" },
 ];
 
 const features = [
