@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,7 +6,7 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 220 20% 97%;
     --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
@@ -36,18 +36,33 @@
 
     --radius: 0.75rem;
 
-    /* Chat-specific tokens */
-    --chat-bot-bg: 220 14% 96%;
+    /* Chat tokens */
+    --chat-bot-bg: 0 0% 100%;
     --chat-bot-fg: 222 47% 11%;
     --chat-user-bg: 217 91% 60%;
     --chat-user-fg: 0 0% 100%;
     --chat-chip-bg: 0 0% 100%;
-    --chat-chip-border: 220 13% 91%;
-    --chat-chip-fg: 218 11% 26%;
-    --chat-chip-hover-bg: 214 95% 93%;
+    --chat-chip-border: 220 13% 88%;
+    --chat-chip-fg: 222 47% 15%;
+    --chat-chip-hover-bg: 214 95% 95%;
     --chat-chip-hover-border: 217 91% 60%;
     --chat-chip-hover-fg: 226 71% 40%;
-    --chat-widget-bg: 0 0% 100%;
+    --chat-widget-bg: 220 20% 98%;
+    --chat-online: 160 84% 39%;
+
+    /* Gradient tokens */
+    --gradient-primary: linear-gradient(135deg, hsl(217 91% 60%), hsl(230 80% 55%));
+    --gradient-header: linear-gradient(135deg, hsl(217 91% 55%), hsl(240 60% 45%));
+    --gradient-hero: linear-gradient(160deg, hsl(220 20% 97%) 0%, hsl(214 95% 96%) 50%, hsl(220 20% 97%) 100%);
+    --gradient-card-hover: linear-gradient(135deg, hsl(214 95% 97%), hsl(217 91% 97%));
+
+    /* Shadow tokens */
+    --shadow-chat: 0 8px 40px -8px hsl(217 91% 60% / 0.15), 0 2px 12px -2px hsl(0 0% 0% / 0.08);
+    --shadow-chip: 0 1px 3px hsl(0 0% 0% / 0.06);
+    --shadow-chip-hover: 0 4px 12px hsl(217 91% 60% / 0.2);
+    --shadow-card: 0 4px 20px -4px hsl(0 0% 0% / 0.08);
+    --shadow-card-hover: 0 8px 30px -4px hsl(217 91% 60% / 0.15);
+    --shadow-float: 0 12px 40px -8px hsl(217 91% 60% / 0.3);
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5% 26%;
@@ -62,9 +77,9 @@
   .dark {
     --background: 222 47% 5%;
     --foreground: 210 40% 98%;
-    --card: 222 47% 5%;
+    --card: 222 47% 8%;
     --card-foreground: 210 40% 98%;
-    --popover: 222 47% 5%;
+    --popover: 222 47% 8%;
     --popover-foreground: 210 40% 98%;
     --primary: 217 91% 60%;
     --primary-foreground: 0 0% 100%;
@@ -95,7 +110,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans antialiased;
   }
 }
 
@@ -106,6 +121,46 @@
   .chat-scrollbar::-webkit-scrollbar-track {
     background: transparent;
   }
+  .chat-scrollbar::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.2);
+    border-radius: 999px;
+  }
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+  .gradient-header {
+    background: var(--gradient-header);
+  }
+  .gradient-hero {
+    background: var(--gradient-hero);
+  }
+  .shadow-chat {
+    box-shadow: var(--shadow-chat);
+  }
+  .shadow-chip {
+    box-shadow: var(--shadow-chip);
+  }
+  .shadow-chip-hover {
+    box-shadow: var(--shadow-chip-hover);
+  }
+  .shadow-card-custom {
+    box-shadow: var(--shadow-card);
+  }
+  .shadow-card-hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+  .shadow-float {
+    box-shadow: var(--shadow-float);
+  }
+  .pulse-online {
+    animation: pulse-ring 2s ease-out infinite;
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 hsl(142 71% 45% / 0.6); }
+    70% { box-shadow: 0 0 0 6px hsl(142 71% 45% / 0); }
+    100% { box-shadow: 0 0 0 0 hsl(142 71% 45% / 0); }
+  }
+}
   .chat-scrollbar::-webkit-scrollbar-thumb {
     background: hsl(var(--muted-foreground) / 0.3);
     border-radius: 999px;

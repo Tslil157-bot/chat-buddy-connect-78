@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { MessageCircle, X } from "lucide-react";
+import { MessageCircle, X, Phone, MoreVertical } from "lucide-react";
 import type { BusinessType, ChatOption, ChatStep } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
 import ChatBubble from "./ChatBubble";
@@ -14,7 +14,6 @@ interface Message {
 
 interface ChatWindowProps {
   businessType: BusinessType;
-  /** If true, show as full page instead of widget */
   fullPage?: boolean;
 }
 
@@ -61,18 +60,19 @@ const ChatWindow = ({ businessType, fullPage = false }: ChatWindowProps) => {
     [scrollToBottom]
   );
 
-  // Init
   useEffect(() => {
+    setMessages([]);
+    setCurrentStep(null);
+    setCollected({});
+    setIdleSent(false);
     const startStep = flow.steps.find((s) => s.id === "start");
     if (startStep) addBotMessages(startStep);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [businessType]);
 
-  // Idle reminder
   useEffect(() => {
     if (idleTimer) clearTimeout(idleTimer);
     if (idleSent) return;
-
     const timer = setTimeout(() => {
       setMessages((prev) => [
         ...prev,
@@ -81,7 +81,6 @@ const ChatWindow = ({ businessType, fullPage = false }: ChatWindowProps) => {
       setIdleSent(true);
       scrollToBottom();
     }, 30000);
-
     setIdleTimer(timer);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -89,22 +88,17 @@ const ChatWindow = ({ businessType, fullPage = false }: ChatWindowProps) => {
 
   const handleSelect = useCallback(
     (option: ChatOption) => {
-      // Reset idle
       setIdleSent(false);
-
-      // Add user bubble
       setMessages((prev) => [
         ...prev,
         { id: `user-${Date.now()}`, text: option.label, sender: "user" },
       ]);
       scrollToBottom();
 
-      // Collect value
       if (option.value && currentStep?.collectField) {
         setCollected((prev) => ({ ...prev, [currentStep.collectField!]: option.value! }));
       }
 
-      // WhatsApp
       if (option.nextStepId === "whatsapp") {
         const summary = Object.entries(collected)
           .map(([k, v]) => `${k}: ${v}`)
@@ -116,42 +110,58 @@ const ChatWindow = ({ businessType, fullPage = false }: ChatWindowProps) => {
         return;
       }
 
-      // Navigate to next step
       const nextStep = flow.steps.find((s) => s.id === option.nextStepId);
       if (nextStep) {
-        if (option.nextStepId === "start") {
-          setCollected({});
-        }
+        if (option.nextStepId === "start") setCollected({});
         addBotMessages(nextStep);
       }
     },
     [currentStep, collected, flow, addBotMessages, scrollToBottom]
   );
 
-  const containerClass = fullPage
-    ? "flex flex-col h-screen max-w-lg mx-auto bg-chat-widget-bg"
-    : "flex flex-col h-[500px] w-[380px] bg-chat-widget-bg rounded-2xl shadow-2xl overflow-hidden border border-border";
-
   return (
-    <div className={containerClass}>
-      {/* Header */}
-      <div className="flex items-center gap-3 px-4 py-3 bg-primary text-primary-foreground" dir="rtl">
-        <div className="text-2xl">{flow.businessEmoji}</div>
-        <div className="flex-1">
-          <div className="font-semibold text-sm">{flow.businessName}</div>
-          <div className="text-xs opacity-80">מחובר • עונים תוך דקה</div>
+    <div className={`flex flex-col ${fullPage ? "h-screen max-w-lg mx-auto" : "h-[520px] w-[400px]"} bg-chat-widget-bg rounded-2xl overflow-hidden shadow-chat`}>
+      {/* Premium Header */}
+        <div className="gradient-header px-4 py-3.5 flex items-center gap-3" dir="rtl">
+        <div className="relative">
+          <div className="w-10 h-10 rounded-full bg-primary-foreground/20 backdrop-blur-sm flex items-center justify-center text-xl border border-primary-foreground/20">
+            {flow.businessEmoji}
+          </div>
+          <div className="absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-chat-online border-2 border-primary-foreground pulse-online" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="font-semibold text-sm text-primary-foreground truncate">{flow.businessName}</div>
+          <div className="text-[11px] text-primary-foreground/70 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-chat-online inline-block" />
+            מחובר עכשיו • עונים מיד
+          </div>
+        </div>
+        <div className="flex items-center gap-1">
+          <button className="w-8 h-8 rounded-full hover:bg-primary-foreground/10 flex items-center justify-center transition-colors">
+            <Phone className="w-4 h-4 text-primary-foreground/80" />
+          </button>
+          <button className="w-8 h-8 rounded-full hover:bg-primary-foreground/10 flex items-center justify-center transition-colors">
+            <MoreVertical className="w-4 h-4 text-primary-foreground/80" />
+          </button>
         </div>
       </div>
 
-      {/* Messages */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto chat-scrollbar px-4 py-3 space-y-2">
+      {/* Chat area with subtle pattern */}
+      <div
+        ref={scrollRef}
+        className="flex-1 overflow-y-auto chat-scrollbar px-4 py-4 space-y-3"
+        style={{
+          backgroundImage: `radial-gradient(circle at 20px 20px, hsl(var(--border) / 0.3) 1px, transparent 1px)`,
+          backgroundSize: '32px 32px',
+        }}
+      >
         {messages.map((msg) => (
-          <ChatBubble key={msg.id} text={msg.text} sender={msg.sender} />
+          <ChatBubble key={msg.id} text={msg.text} sender={msg.sender} businessEmoji={flow.businessEmoji} />
         ))}
-        {isTyping && <TypingIndicator />}
+        {isTyping && <TypingIndicator businessEmoji={flow.businessEmoji} />}
       </div>
 
-      {/* Quick reply chips */}
+      {/* Quick replies */}
       {currentStep && !isTyping && (
         <QuickReplyChips options={currentStep.options} onSelect={handleSelect} />
       )}
@@ -161,9 +171,9 @@ const ChatWindow = ({ businessType, fullPage = false }: ChatWindowProps) => {
 
 export default ChatWindow;
 
-// Widget wrapper with floating button
 export const ChatWidget = ({ businessType }: { businessType: BusinessType }) => {
   const [open, setOpen] = useState(false);
+  const flow = chatFlows[businessType];
 
   return (
     <div className="fixed bottom-6 left-6 z-50" dir="ltr">
@@ -172,7 +182,7 @@ export const ChatWidget = ({ businessType }: { businessType: BusinessType }) => 
           <div className="relative">
             <button
               onClick={() => setOpen(false)}
-              className="absolute -top-2 -right-2 z-10 w-7 h-7 rounded-full bg-foreground text-background flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
+              className="absolute -top-2 -right-2 z-10 w-8 h-8 rounded-full bg-foreground text-background flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
             >
               <X className="w-4 h-4" />
             </button>
@@ -183,9 +193,13 @@ export const ChatWidget = ({ businessType }: { businessType: BusinessType }) => 
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-xl flex items-center justify-center hover:scale-110 transition-transform animate-fade-in"
+          className="w-16 h-16 rounded-full gradient-primary text-primary-foreground shadow-float flex items-center justify-center hover:scale-110 transition-all duration-300 animate-fade-in group"
         >
-          <MessageCircle className="w-6 h-6" />
+          <MessageCircle className="w-7 h-7 group-hover:scale-110 transition-transform" />
+          {/* Notification badge */}
+          <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-[10px] font-bold flex items-center justify-center text-destructive-foreground border-2 border-background">
+            1
+          </span>
         </button>
       )}
     </div>
