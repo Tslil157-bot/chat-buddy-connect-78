@@ -68,9 +68,9 @@ const Index = () => {
       </div>
 
       {/* Business selector */}
-      <div className="max-w-3xl mx-auto px-4 pb-4">
-        <p className="text-center text-sm text-muted-foreground font-medium mb-4">👇 בחר סוג עסק לדוגמה חיה</p>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="max-w-5xl mx-auto px-4 pb-4">
+        <p className="text-center text-sm text-muted-foreground font-medium mb-4">👇 בחר סוג עסק לדוגמה חיה ({businessTypes.length} תחומים)</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-3">
           {businessTypes.map((biz) => (
             <button
               key={biz.type}
