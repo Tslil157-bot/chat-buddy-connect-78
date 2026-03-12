@@ -1,4 +1,4 @@
-export type BusinessType = "fruits" | "realestate" | "ambulance" | "cellular";
+export type BusinessType = "fruits" | "realestate" | "ambulance" | "cellular" | "restaurant" | "beauty" | "gym" | "lawyer" | "clinic" | "cleaning" | "garage" | "insurance" | "photography" | "pets" | "flowers" | "travel";
 
 export interface ChatOption {
   label: string;
@@ -411,6 +411,846 @@ export const chatFlows: Record<BusinessType, ChatFlow> = {
         options: [
           { label: "📱 WhatsApp", nextStepId: "whatsapp" },
           { label: "🔄 חזרה לתפריט", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+
+  restaurant: {
+    businessType: "restaurant",
+    businessName: "מסעדה",
+    businessEmoji: "🍕",
+    greeting: "שלום! 🍕 ברוכים הבאים למסעדה שלנו!",
+    exitIntentMessage: "רגע לפני שאתה יוצא 🙂 יש לנו מבצע ארוחה זוגית מיוחדת היום!",
+    idleReminderMessage: "עדיין כאן? 🍽️ אשמח לעזור לך להזמין שולחן!",
+    whatsappNumber: "972501234571",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! 🍕 ברוכים הבאים למסעדה.", "איך נוכל לעזור?"],
+        options: [
+          { label: "📋 הזמנת שולחן", nextStepId: "party_size" },
+          { label: "🛵 משלוח / טייקאווי", nextStepId: "delivery_type" },
+          { label: "📜 תפריט", nextStepId: "menu" },
+          { label: "💬 דבר עם מסעדה", nextStepId: "human" },
+        ],
+      },
+      {
+        id: "party_size",
+        messages: ["מעולה! כמה סועדים?"],
+        collectField: "partySize",
+        options: [
+          { label: "👫 2 אנשים", value: "2", nextStepId: "reservation_when" },
+          { label: "👨‍👩‍👧 3-4 אנשים", value: "3-4", nextStepId: "reservation_when" },
+          { label: "👥 5-8 אנשים", value: "5-8", nextStepId: "reservation_when" },
+          { label: "🎉 אירוע (8+)", value: "event", nextStepId: "reservation_when" },
+        ],
+      },
+      {
+        id: "reservation_when",
+        messages: ["מתי תרצו להגיע?"],
+        collectField: "when",
+        options: [
+          { label: "🌙 הערב", value: "tonight", nextStepId: "restaurant_summary" },
+          { label: "📅 מחר", value: "tomorrow", nextStepId: "restaurant_summary" },
+          { label: "📅 סוף השבוע", value: "weekend", nextStepId: "restaurant_summary" },
+          { label: "📅 תאריך אחר", value: "other", nextStepId: "restaurant_summary" },
+        ],
+      },
+      {
+        id: "delivery_type",
+        messages: ["🛵 משלוח או איסוף עצמי?"],
+        collectField: "deliveryType",
+        options: [
+          { label: "🛵 משלוח עד הבית", value: "delivery", nextStepId: "restaurant_summary" },
+          { label: "🏃 איסוף עצמי", value: "pickup", nextStepId: "restaurant_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "menu",
+        messages: ["📜 התפריט שלנו:", "• פיצות - החל מ-₪45\n• פסטות - החל מ-₪52\n• סלטים - החל מ-₪38\n• קינוחים - החל מ-₪28"],
+        options: [
+          { label: "📋 הזמנת שולחן", nextStepId: "party_size" },
+          { label: "🛵 הזמנת משלוח", nextStepId: "delivery_type" },
+        ],
+      },
+      {
+        id: "restaurant_summary",
+        messages: ["מצוין! 🎉 נשמח לאשר את ההזמנה שלך. שלח לנו הודעה ב-WhatsApp!"],
+        isFinal: true,
+        options: [
+          { label: "📱 אשר ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "human",
+        messages: ["נשמח לעזור! 😊"],
+        isFinal: true,
+        options: [
+          { label: "📱 WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 חזרה", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+
+  beauty: {
+    businessType: "beauty",
+    businessName: "מכון יופי וטיפוח",
+    businessEmoji: "💅",
+    greeting: "שלום! 💅 ברוכים הבאים למכון היופי שלנו!",
+    exitIntentMessage: "רגע לפני שאתה יוצא 🙂 מגיע לך פינוק! 20% הנחה על הטיפול הראשון!",
+    idleReminderMessage: "עדיין כאן? 💆‍♀️ מגיע לך קצת פינוק, נקבע תור?",
+    whatsappNumber: "972501234572",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! 💅 ברוכים הבאים למכון היופי.", "מה מעניין אותך?"],
+        options: [
+          { label: "💇‍♀️ תספורת ועיצוב", nextStepId: "hair_type" },
+          { label: "💅 מניקור / פדיקור", nextStepId: "nails" },
+          { label: "💆‍♀️ טיפולי פנים", nextStepId: "facial" },
+          { label: "✨ הסרת שיער", nextStepId: "hair_removal" },
+        ],
+      },
+      {
+        id: "hair_type",
+        messages: ["💇‍♀️ איזה טיפול שיער?"],
+        collectField: "hairType",
+        options: [
+          { label: "✂️ תספורת", value: "cut", nextStepId: "book_when" },
+          { label: "🎨 צביעה", value: "color", nextStepId: "book_when" },
+          { label: "💫 החלקה", value: "straighten", nextStepId: "book_when" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "nails",
+        messages: ["💅 איזה טיפול ציפורניים?"],
+        collectField: "nailType",
+        options: [
+          { label: "💅 מניקור ג'ל", value: "gel_mani", nextStepId: "book_when" },
+          { label: "🦶 פדיקור", value: "pedicure", nextStepId: "book_when" },
+          { label: "💎 מניקור + פדיקור", value: "both", nextStepId: "book_when" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "facial",
+        messages: ["💆‍♀️ איזה טיפול פנים?"],
+        collectField: "facialType",
+        options: [
+          { label: "🧴 ניקוי עמוק", value: "deep_clean", nextStepId: "book_when" },
+          { label: "✨ טיפול אנטי-אייג'ינג", value: "anti_aging", nextStepId: "book_when" },
+          { label: "💧 לחות ורענון", value: "moisture", nextStepId: "book_when" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "hair_removal",
+        messages: ["✨ איזה אזור?"],
+        collectField: "area",
+        options: [
+          { label: "🦵 רגליים", value: "legs", nextStepId: "book_when" },
+          { label: "💪 ידיים", value: "arms", nextStepId: "book_when" },
+          { label: "😊 פנים", value: "face", nextStepId: "book_when" },
+          { label: "📦 חבילה מלאה", value: "full", nextStepId: "book_when" },
+        ],
+      },
+      {
+        id: "book_when",
+        messages: ["מתי נוח לך?"],
+        collectField: "when",
+        options: [
+          { label: "📅 היום", value: "today", nextStepId: "beauty_summary" },
+          { label: "📅 מחר", value: "tomorrow", nextStepId: "beauty_summary" },
+          { label: "📅 השבוע", value: "this_week", nextStepId: "beauty_summary" },
+          { label: "📅 שבוע הבא", value: "next_week", nextStepId: "beauty_summary" },
+        ],
+      },
+      {
+        id: "beauty_summary",
+        messages: ["מושלם! 🎉 נקבע לך תור. שלחי הודעה ב-WhatsApp לאישור!"],
+        isFinal: true,
+        options: [
+          { label: "📱 אשר ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+
+  gym: {
+    businessType: "gym",
+    businessName: "חדר כושר",
+    businessEmoji: "💪",
+    greeting: "שלום! 💪 ברוכים הבאים לחדר הכושר!",
+    exitIntentMessage: "רגע! 🙂 מגיע לך אימון ניסיון חינם! רוצה לנצל?",
+    idleReminderMessage: "עדיין כאן? 🏋️ רוצה לשמוע על המנויים שלנו?",
+    whatsappNumber: "972501234573",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! 💪 ברוכים הבאים לחדר הכושר.", "מה מעניין אותך?"],
+        options: [
+          { label: "🏋️ מנויים", nextStepId: "membership" },
+          { label: "🧘 חוגים", nextStepId: "classes" },
+          { label: "👨‍🏫 מאמן אישי", nextStepId: "trainer" },
+          { label: "🎁 אימון ניסיון חינם", nextStepId: "trial" },
+        ],
+      },
+      {
+        id: "membership",
+        messages: ["🏋️ המנויים שלנו:"],
+        collectField: "plan",
+        options: [
+          { label: "💎 שנתי - ₪149/חודש", value: "yearly", nextStepId: "gym_summary" },
+          { label: "⭐ חצי שנתי - ₪189/חודש", value: "half", nextStepId: "gym_summary" },
+          { label: "🔥 חודשי - ₪249/חודש", value: "monthly", nextStepId: "gym_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "classes",
+        messages: ["🧘 החוגים שלנו:", "• יוגה\n• פילאטיס\n• ספינינג\n• קרוספיט\n• זומבה\n• TRX"],
+        options: [
+          { label: "🏋️ רוצה מנוי", nextStepId: "membership" },
+          { label: "🎁 אימון ניסיון", nextStepId: "trial" },
+        ],
+      },
+      {
+        id: "trainer",
+        messages: ["👨‍🏫 מאמן אישי – תוכנית מותאמת אישית!", "• 1 פעם בשבוע - ₪400/חודש\n• 2 פעמים בשבוע - ₪700/חודש\n• 3 פעמים בשבוע - ₪950/חודש"],
+        options: [
+          { label: "📱 קבע פגישת היכרות", nextStepId: "gym_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "trial",
+        messages: ["🎁 מעולה! אימון ניסיון חינם מחכה לך! תאם מועד ב-WhatsApp."],
+        isFinal: true,
+        options: [
+          { label: "📱 תאם אימון ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "gym_summary",
+        messages: ["מצוין! 🎉 נשמח לצרף אותך! שלח הודעה ב-WhatsApp להרשמה."],
+        isFinal: true,
+        options: [
+          { label: "📱 הרשם ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+
+  lawyer: {
+    businessType: "lawyer",
+    businessName: "משרד עורכי דין",
+    businessEmoji: "⚖️",
+    greeting: "שלום! ⚖️ משרד עורכי דין. איך נוכל לסייע?",
+    exitIntentMessage: "רגע לפני שאתה יוצא 🙂 ייעוץ ראשוני חינם ללא התחייבות!",
+    idleReminderMessage: "עדיין כאן? ⚖️ ייעוץ ראשוני חינם – נשמח לעזור!",
+    whatsappNumber: "972501234574",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! ⚖️ משרד עורכי דין.", "באיזה תחום אתה צריך עזרה?"],
+        options: [
+          { label: "🏠 נדל\"ן ומקרקעין", nextStepId: "case_details" },
+          { label: "👨‍👩‍👧 דיני משפחה", nextStepId: "case_details" },
+          { label: "💼 דיני עבודה", nextStepId: "case_details" },
+          { label: "🚗 תאונות ונזיקין", nextStepId: "case_details" },
+        ],
+      },
+      {
+        id: "case_details",
+        messages: ["מה הדחיפות?"],
+        collectField: "urgency",
+        options: [
+          { label: "🔴 דחוף מאוד", value: "urgent", nextStepId: "lawyer_summary" },
+          { label: "🟡 תוך שבוע", value: "week", nextStepId: "lawyer_summary" },
+          { label: "🟢 ייעוץ כללי", value: "general", nextStepId: "lawyer_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "lawyer_summary",
+        messages: ["מצוין! ⚖️ ייעוץ ראשוני חינם ללא התחייבות. שלח פרטים ונחזור אליך!"],
+        isFinal: true,
+        options: [
+          { label: "📱 ייעוץ חינם ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+
+  clinic: {
+    businessType: "clinic",
+    businessName: "מרפאת שיניים",
+    businessEmoji: "🦷",
+    greeting: "שלום! 🦷 ברוכים הבאים למרפאת השיניים!",
+    exitIntentMessage: "רגע! 🙂 בדיקת שיניים ראשונה ב-₪99 בלבד!",
+    idleReminderMessage: "עדיין כאן? 🦷 נשמח לקבוע לך תור מהיר!",
+    whatsappNumber: "972501234575",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! 🦷 מרפאת השיניים שלנו.", "מה מעניין אותך?"],
+        options: [
+          { label: "🔍 בדיקה תקופתית", nextStepId: "when" },
+          { label: "😁 הלבנת שיניים", nextStepId: "whitening" },
+          { label: "🦷 השתלות", nextStepId: "implants" },
+          { label: "😣 כאב דחוף", nextStepId: "urgent" },
+        ],
+      },
+      {
+        id: "whitening",
+        messages: ["😁 הלבנת שיניים!", "• הלבנה במרפאה - ₪899\n• ערכה ביתית - ₪499\n• חבילה משולבת - ₪1,199"],
+        collectField: "treatment",
+        options: [
+          { label: "✨ רוצה לקבוע", nextStepId: "when" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "implants",
+        messages: ["🦷 השתלות שיניים – ייעוץ ראשוני חינם!", "טכנולוגיה מתקדמת, תוצאות מושלמות."],
+        options: [
+          { label: "📱 ייעוץ חינם", nextStepId: "clinic_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "urgent",
+        messages: ["😣 כאב דחוף? אנחנו כאן בשבילך!", "יש לנו תורים דחופים היום."],
+        options: [
+          { label: "📱 קבע תור דחוף", nextStepId: "clinic_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "when",
+        messages: ["מתי נוח לך?"],
+        collectField: "when",
+        options: [
+          { label: "📅 היום", value: "today", nextStepId: "clinic_summary" },
+          { label: "📅 מחר", value: "tomorrow", nextStepId: "clinic_summary" },
+          { label: "📅 השבוע", value: "this_week", nextStepId: "clinic_summary" },
+          { label: "📅 שבוע הבא", value: "next_week", nextStepId: "clinic_summary" },
+        ],
+      },
+      {
+        id: "clinic_summary",
+        messages: ["מצוין! 🎉 נשמח לקבוע לך תור. שלח הודעה ב-WhatsApp!"],
+        isFinal: true,
+        options: [
+          { label: "📱 קבע תור ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+
+  cleaning: {
+    businessType: "cleaning",
+    businessName: "שירותי ניקיון",
+    businessEmoji: "🧹",
+    greeting: "שלום! 🧹 שירותי ניקיון מקצועיים!",
+    exitIntentMessage: "רגע! 🙂 הצעת מחיר חינם + 10% הנחה להזמנה ראשונה!",
+    idleReminderMessage: "עדיין כאן? 🧹 נשמח לתת לך הצעת מחיר חינם!",
+    whatsappNumber: "972501234576",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! 🧹 שירותי ניקיון מקצועיים.", "איזה שירות מעניין אותך?"],
+        options: [
+          { label: "🏠 ניקיון דירה", nextStepId: "apt_size" },
+          { label: "🏢 ניקיון משרדים", nextStepId: "office" },
+          { label: "🧽 ניקיון אחרי שיפוץ", nextStepId: "renovation" },
+          { label: "✨ ניקוי ספות / שטיחים", nextStepId: "upholstery" },
+        ],
+      },
+      {
+        id: "apt_size",
+        messages: ["🏠 כמה חדרים בדירה?"],
+        collectField: "rooms",
+        options: [
+          { label: "2-3 חדרים", value: "2-3", nextStepId: "frequency" },
+          { label: "4 חדרים", value: "4", nextStepId: "frequency" },
+          { label: "5+ חדרים", value: "5+", nextStepId: "frequency" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "frequency",
+        messages: ["כמה פעמים בשבוע/חודש?"],
+        collectField: "frequency",
+        options: [
+          { label: "📅 חד פעמי", value: "once", nextStepId: "cleaning_summary" },
+          { label: "📅 פעם בשבוע", value: "weekly", nextStepId: "cleaning_summary" },
+          { label: "📅 פעמיים בשבוע", value: "twice", nextStepId: "cleaning_summary" },
+          { label: "📅 פעם בחודש", value: "monthly", nextStepId: "cleaning_summary" },
+        ],
+      },
+      {
+        id: "office",
+        messages: ["🏢 ניקיון משרדים – מנוי חודשי או חד פעמי!"],
+        options: [
+          { label: "📱 קבל הצעת מחיר", nextStepId: "cleaning_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "renovation",
+        messages: ["🧽 ניקיון אחרי שיפוץ – נשאיר את הבית נוצץ!"],
+        options: [
+          { label: "📱 קבל הצעת מחיר", nextStepId: "cleaning_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "upholstery",
+        messages: ["✨ ניקוי ספות ושטיחים מקצועי!", "• ספה 2 מושבים - ₪150\n• ספה 3 מושבים - ₪200\n• שטיח - ₪80-₪150"],
+        options: [
+          { label: "📱 הזמן עכשיו", nextStepId: "cleaning_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "cleaning_summary",
+        messages: ["מצוין! 🎉 נשלח הצעת מחיר מיד. שלח פרטים ב-WhatsApp!"],
+        isFinal: true,
+        options: [
+          { label: "📱 קבל הצעה ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+
+  garage: {
+    businessType: "garage",
+    businessName: "מוסך ורכב",
+    businessEmoji: "🔧",
+    greeting: "שלום! 🔧 מוסך מקצועי. איך נעזור?",
+    exitIntentMessage: "רגע! 🙂 בדיקת רכב חינם בהזמנת טיפול!",
+    idleReminderMessage: "עדיין כאן? 🚗 נשמח לעזור עם הרכב שלך!",
+    whatsappNumber: "972501234577",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! 🔧 מוסך מקצועי.", "מה אתה צריך?"],
+        options: [
+          { label: "🛢️ טיפול תקופתי", nextStepId: "service_type" },
+          { label: "🔧 תיקון תקלה", nextStepId: "repair" },
+          { label: "🔍 בדיקת רכב לפני קנייה", nextStepId: "pre_purchase" },
+          { label: "🚗 טסט שנתי", nextStepId: "test" },
+        ],
+      },
+      {
+        id: "service_type",
+        messages: ["🛢️ איזה טיפול?"],
+        collectField: "serviceType",
+        options: [
+          { label: "🛢️ החלפת שמן", value: "oil", nextStepId: "car_type" },
+          { label: "🔧 טיפול 10,000", value: "10k", nextStepId: "car_type" },
+          { label: "🔧 טיפול 20,000", value: "20k", nextStepId: "car_type" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "car_type",
+        messages: ["מה סוג הרכב?"],
+        collectField: "carType",
+        options: [
+          { label: "🚗 קטן (i20, יאריס)", value: "small", nextStepId: "garage_summary" },
+          { label: "🚙 בינוני (קורולה, סיוויק)", value: "medium", nextStepId: "garage_summary" },
+          { label: "🚙 SUV / ג'יפ", value: "suv", nextStepId: "garage_summary" },
+          { label: "🏎️ יוקרה / ספורט", value: "luxury", nextStepId: "garage_summary" },
+        ],
+      },
+      {
+        id: "repair",
+        messages: ["🔧 מה התקלה?"],
+        collectField: "issue",
+        options: [
+          { label: "🔊 רעשים מוזרים", value: "noise", nextStepId: "garage_summary" },
+          { label: "⚡ בעיית חשמל", value: "electric", nextStepId: "garage_summary" },
+          { label: "❄️ מיזוג / חימום", value: "ac", nextStepId: "garage_summary" },
+          { label: "🔴 נורה דולקת", value: "warning", nextStepId: "garage_summary" },
+        ],
+      },
+      {
+        id: "pre_purchase",
+        messages: ["🔍 בדיקת רכב לפני קנייה – ₪350!", "בדיקה מקיפה + דוח מפורט."],
+        options: [
+          { label: "📱 קבע בדיקה", nextStepId: "garage_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "test",
+        messages: ["🚗 טסט שנתי – ₪199!", "כולל טיפול לפני טסט."],
+        options: [
+          { label: "📱 קבע תור", nextStepId: "garage_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "garage_summary",
+        messages: ["מצוין! 🎉 נשמח לטפל ברכב שלך. שלח פרטים ב-WhatsApp!"],
+        isFinal: true,
+        options: [
+          { label: "📱 קבע תור ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+
+  insurance: {
+    businessType: "insurance",
+    businessName: "סוכנות ביטוח",
+    businessEmoji: "🛡️",
+    greeting: "שלום! 🛡️ סוכנות ביטוח. נשמח לעזור!",
+    exitIntentMessage: "רגע! 🙂 בדיקת ביטוח חינם – אולי אתה משלם יותר מדי!",
+    idleReminderMessage: "עדיין כאן? 🛡️ רוצה לבדוק אם אתה משלם יותר מדי על ביטוח?",
+    whatsappNumber: "972501234578",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! 🛡️ סוכנות ביטוח.", "איזה ביטוח מעניין אותך?"],
+        options: [
+          { label: "🚗 ביטוח רכב", nextStepId: "car_insurance" },
+          { label: "🏠 ביטוח דירה", nextStepId: "home_insurance" },
+          { label: "❤️ ביטוח בריאות", nextStepId: "health" },
+          { label: "💼 ביטוח עסק", nextStepId: "business" },
+        ],
+      },
+      {
+        id: "car_insurance",
+        messages: ["🚗 ביטוח רכב – מה אתה מחפש?"],
+        collectField: "carInsType",
+        options: [
+          { label: "🔒 מקיף", value: "comprehensive", nextStepId: "insurance_summary" },
+          { label: "📋 צד ג'", value: "third_party", nextStepId: "insurance_summary" },
+          { label: "💰 השוואת מחירים", value: "compare", nextStepId: "insurance_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "home_insurance",
+        messages: ["🏠 ביטוח דירה – מבנה ותכולה!"],
+        options: [
+          { label: "📱 קבל הצעה", nextStepId: "insurance_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "health",
+        messages: ["❤️ ביטוח בריאות – הגנה מלאה!"],
+        options: [
+          { label: "📱 ייעוץ חינם", nextStepId: "insurance_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "business",
+        messages: ["💼 ביטוח עסקי – הגנה על העסק שלך!"],
+        options: [
+          { label: "📱 קבל הצעה", nextStepId: "insurance_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "insurance_summary",
+        messages: ["מצוין! 🎉 נשלח לך הצעה מותאמת. שלח פרטים ב-WhatsApp!"],
+        isFinal: true,
+        options: [
+          { label: "📱 קבל הצעה ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+
+  photography: {
+    businessType: "photography",
+    businessName: "צלם מקצועי",
+    businessEmoji: "📸",
+    greeting: "שלום! 📸 צילום מקצועי לכל אירוע!",
+    exitIntentMessage: "רגע! 🙂 10% הנחה על הזמנה היום!",
+    idleReminderMessage: "עדיין כאן? 📸 נשמח להציע לך חבילת צילום!",
+    whatsappNumber: "972501234579",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! 📸 צילום מקצועי.", "מה מעניין אותך?"],
+        options: [
+          { label: "💒 חתונה / אירוע", nextStepId: "event_type" },
+          { label: "👶 צילומי משפחה", nextStepId: "family" },
+          { label: "💼 צילום עסקי", nextStepId: "business_photo" },
+          { label: "📱 צילום מוצרים", nextStepId: "products" },
+        ],
+      },
+      {
+        id: "event_type",
+        messages: ["💒 איזה אירוע?"],
+        collectField: "eventType",
+        options: [
+          { label: "💍 חתונה", value: "wedding", nextStepId: "photo_summary" },
+          { label: "🎂 בר/בת מצווה", value: "bar_mitzvah", nextStepId: "photo_summary" },
+          { label: "🎉 יום הולדת", value: "birthday", nextStepId: "photo_summary" },
+          { label: "🏢 אירוע חברה", value: "corporate", nextStepId: "photo_summary" },
+        ],
+      },
+      {
+        id: "family",
+        messages: ["👶 צילומי משפחה!", "• סטודיו - ₪500\n• חוץ - ₪700\n• ניובורן - ₪800"],
+        options: [
+          { label: "📱 הזמן צילום", nextStepId: "photo_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "business_photo",
+        messages: ["💼 צילום עסקי – תדמית, פרופיל, לינקדאין!"],
+        options: [
+          { label: "📱 קבל הצעה", nextStepId: "photo_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "products",
+        messages: ["📱 צילום מוצרים – לאתר, אינסטגרם, אמזון!"],
+        options: [
+          { label: "📱 קבל הצעה", nextStepId: "photo_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "photo_summary",
+        messages: ["מצוין! 📸 נשמח לשלוח תיק עבודות ולתאם. שלח הודעה ב-WhatsApp!"],
+        isFinal: true,
+        options: [
+          { label: "📱 שלח ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+
+  pets: {
+    businessType: "pets",
+    businessName: "חנות חיות מחמד",
+    businessEmoji: "🐾",
+    greeting: "שלום! 🐾 חנות חיות מחמד!",
+    exitIntentMessage: "רגע! 🙂 10% הנחה על הזמנה ראשונה של מזון!",
+    idleReminderMessage: "עדיין כאן? 🐾 אשמח לעזור לך למצוא מה שצריך!",
+    whatsappNumber: "972501234580",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! 🐾 חנות חיות מחמד.", "מה אתה מחפש?"],
+        options: [
+          { label: "🐕 כלבים", nextStepId: "dogs" },
+          { label: "🐈 חתולים", nextStepId: "cats" },
+          { label: "🏥 וטרינר", nextStepId: "vet" },
+          { label: "✂️ גרומר", nextStepId: "groomer" },
+        ],
+      },
+      {
+        id: "dogs",
+        messages: ["🐕 מה אתה צריך לכלב?"],
+        collectField: "product",
+        options: [
+          { label: "🍖 מזון", value: "food", nextStepId: "pets_summary" },
+          { label: "🧸 צעצועים", value: "toys", nextStepId: "pets_summary" },
+          { label: "🛏️ מיטות ואביזרים", value: "accessories", nextStepId: "pets_summary" },
+          { label: "💊 תוספים ובריאות", value: "health", nextStepId: "pets_summary" },
+        ],
+      },
+      {
+        id: "cats",
+        messages: ["🐈 מה אתה צריך לחתול?"],
+        collectField: "product",
+        options: [
+          { label: "🍖 מזון", value: "food", nextStepId: "pets_summary" },
+          { label: "🧸 צעצועים", value: "toys", nextStepId: "pets_summary" },
+          { label: "🪣 חול וארגזים", value: "litter", nextStepId: "pets_summary" },
+          { label: "🛏️ אביזרים", value: "accessories", nextStepId: "pets_summary" },
+        ],
+      },
+      {
+        id: "vet",
+        messages: ["🏥 שירותי וטרינר – קביעת תור!"],
+        options: [
+          { label: "📱 קבע תור", nextStepId: "pets_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "groomer",
+        messages: ["✂️ גרומר מקצועי – רחצה, תספורת, ציפורניים!"],
+        options: [
+          { label: "📱 קבע תור", nextStepId: "pets_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "pets_summary",
+        messages: ["מצוין! 🎉 נשמח לעזור. שלח הודעה ב-WhatsApp!"],
+        isFinal: true,
+        options: [
+          { label: "📱 WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+
+  flowers: {
+    businessType: "flowers",
+    businessName: "חנות פרחים",
+    businessEmoji: "💐",
+    greeting: "שלום! 💐 חנות פרחים!",
+    exitIntentMessage: "רגע! 🙂 זר פרחים + משלוח חינם היום!",
+    idleReminderMessage: "עדיין כאן? 🌹 נשמח לעזור לך לבחור זר מושלם!",
+    whatsappNumber: "972501234581",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! 💐 חנות הפרחים שלנו.", "מה ההזדמנות?"],
+        options: [
+          { label: "🎂 יום הולדת", nextStepId: "bouquet_size" },
+          { label: "❤️ רומנטי", nextStepId: "bouquet_size" },
+          { label: "🙏 ניחום / איחולים", nextStepId: "bouquet_size" },
+          { label: "🏠 סידור לבית / משרד", nextStepId: "bouquet_size" },
+        ],
+      },
+      {
+        id: "bouquet_size",
+        messages: ["💐 איזה גודל זר?"],
+        collectField: "size",
+        options: [
+          { label: "🌸 קטן - ₪89", value: "small", nextStepId: "delivery_flowers" },
+          { label: "🌺 בינוני - ₪149", value: "medium", nextStepId: "delivery_flowers" },
+          { label: "🌹 גדול - ₪219", value: "large", nextStepId: "delivery_flowers" },
+          { label: "👑 פרימיום - ₪349", value: "premium", nextStepId: "delivery_flowers" },
+        ],
+      },
+      {
+        id: "delivery_flowers",
+        messages: ["🚚 איסוף או משלוח?"],
+        collectField: "delivery",
+        options: [
+          { label: "🚚 משלוח (₪30)", value: "delivery", nextStepId: "flowers_summary" },
+          { label: "🏃 איסוף עצמי", value: "pickup", nextStepId: "flowers_summary" },
+          { label: "⬅️ חזרה", nextStepId: "bouquet_size" },
+        ],
+      },
+      {
+        id: "flowers_summary",
+        messages: ["מצוין! 💐 הזר יהיה מושלם! שלח פרטים ב-WhatsApp."],
+        isFinal: true,
+        options: [
+          { label: "📱 הזמן ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+
+  travel: {
+    businessType: "travel",
+    businessName: "סוכנות נסיעות",
+    businessEmoji: "✈️",
+    greeting: "שלום! ✈️ סוכנות נסיעות!",
+    exitIntentMessage: "רגע! 🙂 יש לנו דילים חמים שמסתיימים היום!",
+    idleReminderMessage: "עדיין כאן? ✈️ רוצה לשמוע על דילים חמים?",
+    whatsappNumber: "972501234582",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! ✈️ סוכנות נסיעות.", "מה אתה מחפש?"],
+        options: [
+          { label: "🏖️ חופשה בחו\"ל", nextStepId: "destination" },
+          { label: "🏨 מלונות בארץ", nextStepId: "local_hotel" },
+          { label: "🔥 דילים חמים", nextStepId: "deals" },
+          { label: "💼 נסיעת עסקים", nextStepId: "business_travel" },
+        ],
+      },
+      {
+        id: "destination",
+        messages: ["🏖️ לאן תרצו לטוס?"],
+        collectField: "destination",
+        options: [
+          { label: "🇬🇷 יוון", value: "greece", nextStepId: "travel_when" },
+          { label: "🇮🇹 איטליה", value: "italy", nextStepId: "travel_when" },
+          { label: "🇹🇷 טורקיה", value: "turkey", nextStepId: "travel_when" },
+          { label: "🌍 יעד אחר", value: "other", nextStepId: "travel_when" },
+        ],
+      },
+      {
+        id: "travel_when",
+        messages: ["מתי תרצו לנסוע?"],
+        collectField: "when",
+        options: [
+          { label: "📅 החודש", value: "this_month", nextStepId: "travelers" },
+          { label: "📅 חודש הבא", value: "next_month", nextStepId: "travelers" },
+          { label: "📅 עוד 2-3 חודשים", value: "2-3_months", nextStepId: "travelers" },
+          { label: "📅 גמיש", value: "flexible", nextStepId: "travelers" },
+        ],
+      },
+      {
+        id: "travelers",
+        messages: ["כמה נוסעים?"],
+        collectField: "travelers",
+        options: [
+          { label: "👤 יחיד", value: "1", nextStepId: "travel_summary" },
+          { label: "👫 זוג", value: "2", nextStepId: "travel_summary" },
+          { label: "👨‍👩‍👧 משפחה", value: "family", nextStepId: "travel_summary" },
+          { label: "👥 קבוצה", value: "group", nextStepId: "travel_summary" },
+        ],
+      },
+      {
+        id: "local_hotel",
+        messages: ["🏨 מלונות בארץ – אילת, ים המלח, צפון!"],
+        options: [
+          { label: "📱 קבל הצעות", nextStepId: "travel_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "deals",
+        messages: ["🔥 הדילים החמים שלנו:", "• יוון 4 לילות - $399\n• טורקיה אול אינקלוסיב - $549\n• לונדון 3 לילות - $699"],
+        options: [
+          { label: "📱 תפוס דיל!", nextStepId: "travel_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "business_travel",
+        messages: ["💼 נסיעת עסקים – טיסות, מלון, העברות!"],
+        options: [
+          { label: "📱 קבל הצעה", nextStepId: "travel_summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "travel_summary",
+        messages: ["מצוין! ✈️ נשמח לשלוח הצעות מותאמות. שלח הודעה ב-WhatsApp!"],
+        isFinal: true,
+        options: [
+          { label: "📱 קבל הצעה ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
         ],
       },
     ],
