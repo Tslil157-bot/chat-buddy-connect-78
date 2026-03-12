@@ -1,4 +1,4 @@
-export type BusinessType = "fruits" | "realestate" | "ambulance" | "cellular" | "restaurant" | "beauty" | "gym" | "lawyer" | "clinic" | "cleaning" | "garage" | "insurance" | "photography" | "pets" | "flowers" | "travel";
+export type BusinessType = "fruits" | "realestate" | "ambulance" | "cellular" | "restaurant" | "beauty" | "gym" | "lawyer" | "clinic" | "cleaning" | "garage" | "insurance" | "photography" | "pets" | "flowers" | "travel" | "fashion" | "headcovers" | "jewelry" | "shoes" | "electronics" | "furniture" | "cosmetics" | "baby";
 
 export interface ChatOption {
   label: string;
@@ -1253,6 +1253,257 @@ export const chatFlows: Record<BusinessType, ChatFlow> = {
           { label: "🔄 התחל מחדש", nextStepId: "start" },
         ],
       },
+    ],
+  },
+
+  fashion: {
+    businessType: "fashion",
+    businessName: "בוטיק אופנה",
+    businessEmoji: "👗",
+    greeting: "שלום! 👗 ברוכים הבאים לבוטיק שלנו!",
+    exitIntentMessage: "רגע! 🔥 יש לנו מבצע 1+1 על פריטים נבחרים – רוצה לשמוע?",
+    idleReminderMessage: "עדיין כאן? 👗 אשמח לעזור לך למצוא את הלוק המושלם!",
+    whatsappNumber: "972501234567",
+    steps: [
+      { id: "start", messages: ["שלום! 👗 ברוכים הבאים לבוטיק האופנה שלנו!", "מה את/ה מחפש/ת?"], options: [
+        { label: "👚 שמלות", nextStepId: "category", value: "שמלות" },
+        { label: "👖 מכנסיים", nextStepId: "category", value: "מכנסיים" },
+        { label: "🔥 מבצעים", nextStepId: "deals" },
+        { label: "💬 דבר/י עם סטייליסטית", nextStepId: "summary" },
+      ], collectField: "קטגוריה" },
+      { id: "category", messages: ["בחירה מעולה! 😍 לאיזה אירוע?"], options: [
+        { label: "🎉 אירוע", nextStepId: "size", value: "אירוע" },
+        { label: "☀️ יומיומי", nextStepId: "size", value: "יומיומי" },
+        { label: "💼 עבודה", nextStepId: "size", value: "עבודה" },
+      ], collectField: "סגנון" },
+      { id: "deals", messages: ["🔥 המבצעים החמים שלנו:", "• 1+1 על חולצות\n• 30% הנחה על שמלות\n• משלוח חינם מעל ₪200"], options: [
+        { label: "🛍️ אני רוצה!", nextStepId: "size" },
+        { label: "🔄 חזרה", nextStepId: "start" },
+      ]},
+      { id: "size", messages: ["מה המידה שלך?"], options: [
+        { label: "S", nextStepId: "summary", value: "S" },
+        { label: "M", nextStepId: "summary", value: "M" },
+        { label: "L", nextStepId: "summary", value: "L" },
+        { label: "XL", nextStepId: "summary", value: "XL" },
+      ], collectField: "מידה" },
+      { id: "summary", messages: ["מעולה! 🎉 נשלח לך את ההצעות הכי שוות ב-WhatsApp!"], isFinal: true, options: [
+        { label: "📱 שלחו לי ב-WhatsApp", nextStepId: "whatsapp" },
+        { label: "🔄 התחל מחדש", nextStepId: "start" },
+      ]},
+    ],
+  },
+
+  headcovers: {
+    businessType: "headcovers",
+    businessName: "כיסויי ראש & מטפחות",
+    businessEmoji: "🧕",
+    greeting: "שלום! 🧕 ברוכה הבאה לעולם כיסויי הראש שלנו!",
+    exitIntentMessage: "חכי רגע! 💝 יש לנו קולקציה חדשה – רוצה לראות?",
+    idleReminderMessage: "עדיין כאן? 🧕 אשמח לעזור לך למצוא את הכיסוי המושלם!",
+    whatsappNumber: "972501234567",
+    steps: [
+      { id: "start", messages: ["שלום וברוכה הבאה! 🧕✨", "מה את מחפשת?"], options: [
+        { label: "🎀 מטפחות", nextStepId: "style", value: "מטפחות" },
+        { label: "👒 כובעים", nextStepId: "style", value: "כובעים" },
+        { label: "🌸 טורבנים", nextStepId: "style", value: "טורבנים" },
+        { label: "💫 סרטים ואביזרים", nextStepId: "style", value: "אביזרים" },
+      ], collectField: "סוג" },
+      { id: "style", messages: ["בחירה יפה! לאיזה אירוע?"], options: [
+        { label: "🎉 שמחה/חתונה", nextStepId: "color", value: "אירוע" },
+        { label: "☀️ יומיומי", nextStepId: "color", value: "יומיומי" },
+        { label: "🕯️ שבת/חג", nextStepId: "color", value: "שבת" },
+      ], collectField: "אירוע" },
+      { id: "color", messages: ["איזה צבע את מעדיפה?"], options: [
+        { label: "⚫ כהים", nextStepId: "summary", value: "כהים" },
+        { label: "🤍 בהירים", nextStepId: "summary", value: "בהירים" },
+        { label: "🌈 צבעוניים", nextStepId: "summary", value: "צבעוניים" },
+      ], collectField: "צבע" },
+      { id: "summary", messages: ["מושלם! 💝 נשלח לך תמונות והצעות ב-WhatsApp!"], isFinal: true, options: [
+        { label: "📱 שלחו לי ב-WhatsApp", nextStepId: "whatsapp" },
+        { label: "🔄 התחל מחדש", nextStepId: "start" },
+      ]},
+    ],
+  },
+
+  jewelry: {
+    businessType: "jewelry",
+    businessName: "תכשיטים & יהלומים",
+    businessEmoji: "💎",
+    greeting: "שלום! 💎 ברוכים הבאים לעולם התכשיטים שלנו!",
+    exitIntentMessage: "רגע לפני שעוזבים! 💍 יש מבצע מיוחד על טבעות – רוצה לשמוע?",
+    idleReminderMessage: "עדיין כאן? 💎 אשמח לעזור לך למצוא את התכשיט המושלם!",
+    whatsappNumber: "972501234567",
+    steps: [
+      { id: "start", messages: ["שלום! 💎 ברוכים הבאים!", "מה מעניין אותך?"], options: [
+        { label: "💍 טבעות", nextStepId: "occasion", value: "טבעות" },
+        { label: "📿 שרשראות", nextStepId: "occasion", value: "שרשראות" },
+        { label: "✨ עגילים", nextStepId: "occasion", value: "עגילים" },
+        { label: "⌚ צמידים", nextStepId: "occasion", value: "צמידים" },
+      ], collectField: "סוג" },
+      { id: "occasion", messages: ["מעולה! לאיזה אירוע?"], options: [
+        { label: "💒 אירוסין/חתונה", nextStepId: "budget", value: "אירוסין" },
+        { label: "🎁 מתנה", nextStepId: "budget", value: "מתנה" },
+        { label: "🌟 לעצמי", nextStepId: "budget", value: "לעצמי" },
+      ], collectField: "אירוע" },
+      { id: "budget", messages: ["מה טווח התקציב?"], options: [
+        { label: "עד ₪500", nextStepId: "summary", value: "עד 500" },
+        { label: "₪500-2000", nextStepId: "summary", value: "500-2000" },
+        { label: "₪2000+", nextStepId: "summary", value: "2000+" },
+      ], collectField: "תקציב" },
+      { id: "summary", messages: ["מעולה! 💍 נשלח הצעות מותאמות ב-WhatsApp!"], isFinal: true, options: [
+        { label: "📱 שלחו לי ב-WhatsApp", nextStepId: "whatsapp" },
+        { label: "🔄 התחל מחדש", nextStepId: "start" },
+      ]},
+    ],
+  },
+
+  shoes: {
+    businessType: "shoes",
+    businessName: "חנות נעליים",
+    businessEmoji: "👟",
+    greeting: "שלום! 👟 ברוכים הבאים לחנות הנעליים!",
+    exitIntentMessage: "חכה רגע! 👠 יש משלוח חינם היום בלבד – רוצה לנצל?",
+    idleReminderMessage: "עדיין כאן? 👟 אשמח לעזור לך למצוא את הנעליים המושלמות!",
+    whatsappNumber: "972501234567",
+    steps: [
+      { id: "start", messages: ["שלום! 👟 מה מעניין אותך?"], options: [
+        { label: "👠 נשים", nextStepId: "type", value: "נשים" },
+        { label: "👞 גברים", nextStepId: "type", value: "גברים" },
+        { label: "👶 ילדים", nextStepId: "type", value: "ילדים" },
+        { label: "🔥 מבצעים", nextStepId: "deals" },
+      ], collectField: "קטגוריה" },
+      { id: "type", messages: ["איזה סוג נעליים?"], options: [
+        { label: "👟 ספורט", nextStepId: "size", value: "ספורט" },
+        { label: "👠 אלגנט", nextStepId: "size", value: "אלגנט" },
+        { label: "🥾 מגפיים", nextStepId: "size", value: "מגפיים" },
+        { label: "🩴 קז׳ואל", nextStepId: "size", value: "קז׳ואל" },
+      ], collectField: "סוג" },
+      { id: "deals", messages: ["🔥 מבצעים חמים:", "• משלוח חינם היום!\n• 20% הנחה על זוג שני\n• מבצעי סוף עונה"], options: [
+        { label: "🛍️ רוצה!", nextStepId: "size" },
+        { label: "🔄 חזרה", nextStepId: "start" },
+      ]},
+      { id: "size", messages: ["מה המידה?"], options: [
+        { label: "36-38", nextStepId: "summary", value: "36-38" },
+        { label: "39-41", nextStepId: "summary", value: "39-41" },
+        { label: "42-44", nextStepId: "summary", value: "42-44" },
+        { label: "45+", nextStepId: "summary", value: "45+" },
+      ], collectField: "מידה" },
+      { id: "summary", messages: ["מעולה! 👟 נשלח לך הצעות מותאמות!"], isFinal: true, options: [
+        { label: "📱 שלחו לי ב-WhatsApp", nextStepId: "whatsapp" },
+        { label: "🔄 התחל מחדש", nextStepId: "start" },
+      ]},
+    ],
+  },
+
+  electronics: {
+    businessType: "electronics",
+    businessName: "אלקטרוניקה & גאדג׳טים",
+    businessEmoji: "🖥️",
+    greeting: "שלום! 🖥️ ברוכים הבאים לחנות האלקטרוניקה!",
+    exitIntentMessage: "רגע! 🎧 יש לנו דיל בלעדי היום – רוצה לשמוע?",
+    idleReminderMessage: "עדיין כאן? 🖥️ אשמח לייעץ לך!",
+    whatsappNumber: "972501234567",
+    steps: [
+      { id: "start", messages: ["שלום! 🖥️ מה מעניין אותך?"], options: [
+        { label: "📱 סמארטפונים", nextStepId: "budget", value: "סמארטפונים" },
+        { label: "💻 מחשבים", nextStepId: "budget", value: "מחשבים" },
+        { label: "🎧 אוזניות & רמקולים", nextStepId: "budget", value: "אוזניות" },
+        { label: "📺 מסכים & TV", nextStepId: "budget", value: "מסכים" },
+      ], collectField: "קטגוריה" },
+      { id: "budget", messages: ["מה טווח התקציב?"], options: [
+        { label: "עד ₪500", nextStepId: "summary", value: "עד 500" },
+        { label: "₪500-2000", nextStepId: "summary", value: "500-2000" },
+        { label: "₪2000-5000", nextStepId: "summary", value: "2000-5000" },
+        { label: "₪5000+", nextStepId: "summary", value: "5000+" },
+      ], collectField: "תקציב" },
+      { id: "summary", messages: ["מעולה! 🎉 נשלח המלצות מותאמות ב-WhatsApp!"], isFinal: true, options: [
+        { label: "📱 שלחו לי ב-WhatsApp", nextStepId: "whatsapp" },
+        { label: "🔄 התחל מחדש", nextStepId: "start" },
+      ]},
+    ],
+  },
+
+  furniture: {
+    businessType: "furniture",
+    businessName: "רהיטים & עיצוב הבית",
+    businessEmoji: "🛋️",
+    greeting: "שלום! 🛋️ ברוכים הבאים לחנות הרהיטים!",
+    exitIntentMessage: "רגע! 🏠 יש לנו מבצע משלוח + הרכבה חינם – רוצה לשמוע?",
+    idleReminderMessage: "עדיין כאן? 🛋️ אשמח לעזור לך לעצב את הבית!",
+    whatsappNumber: "972501234567",
+    steps: [
+      { id: "start", messages: ["שלום! 🛋️ מה מעניין אותך?"], options: [
+        { label: "🛋️ סלון", nextStepId: "style", value: "סלון" },
+        { label: "🛏️ חדר שינה", nextStepId: "style", value: "חדר שינה" },
+        { label: "🍽️ פינת אוכל", nextStepId: "style", value: "פינת אוכל" },
+        { label: "📚 משרד ביתי", nextStepId: "style", value: "משרד" },
+      ], collectField: "חדר" },
+      { id: "style", messages: ["איזה סגנון מעניין אותך?"], options: [
+        { label: "🤍 מודרני", nextStepId: "summary", value: "מודרני" },
+        { label: "🪵 כפרי", nextStepId: "summary", value: "כפרי" },
+        { label: "✨ יוקרתי", nextStepId: "summary", value: "יוקרתי" },
+        { label: "🎨 סקנדינבי", nextStepId: "summary", value: "סקנדינבי" },
+      ], collectField: "סגנון" },
+      { id: "summary", messages: ["מעולה! 🏠 נשלח לך קטלוג מותאם ב-WhatsApp!"], isFinal: true, options: [
+        { label: "📱 שלחו לי ב-WhatsApp", nextStepId: "whatsapp" },
+        { label: "🔄 התחל מחדש", nextStepId: "start" },
+      ]},
+    ],
+  },
+
+  cosmetics: {
+    businessType: "cosmetics",
+    businessName: "קוסמטיקה & טיפוח",
+    businessEmoji: "💄",
+    greeting: "שלום! 💄 ברוכה הבאה לעולם הטיפוח!",
+    exitIntentMessage: "חכי! 🎁 יש מתנה חינם עם כל הזמנה – רוצה לשמוע?",
+    idleReminderMessage: "עדיין כאן? 💄 אשמח לעזור לך למצוא את המוצרים המושלמים!",
+    whatsappNumber: "972501234567",
+    steps: [
+      { id: "start", messages: ["שלום יפה! 💄✨", "מה את מחפשת?"], options: [
+        { label: "💋 איפור", nextStepId: "skin", value: "איפור" },
+        { label: "🧴 טיפוח עור", nextStepId: "skin", value: "טיפוח עור" },
+        { label: "💇 טיפוח שיער", nextStepId: "skin", value: "שיער" },
+        { label: "🎁 סטים ומארזים", nextStepId: "summary", value: "מארזים" },
+      ], collectField: "קטגוריה" },
+      { id: "skin", messages: ["מה סוג העור/השיער שלך?"], options: [
+        { label: "יבש", nextStepId: "summary", value: "יבש" },
+        { label: "שמן", nextStepId: "summary", value: "שמן" },
+        { label: "מעורב", nextStepId: "summary", value: "מעורב" },
+        { label: "רגיש", nextStepId: "summary", value: "רגיש" },
+      ], collectField: "סוג עור" },
+      { id: "summary", messages: ["מושלם! 💝 נשלח לך המלצות אישיות ב-WhatsApp!"], isFinal: true, options: [
+        { label: "📱 שלחו לי ב-WhatsApp", nextStepId: "whatsapp" },
+        { label: "🔄 התחל מחדש", nextStepId: "start" },
+      ]},
+    ],
+  },
+
+  baby: {
+    businessType: "baby",
+    businessName: "עולם התינוקות",
+    businessEmoji: "👶",
+    greeting: "שלום! 👶 ברוכים הבאים לחנות התינוקות!",
+    exitIntentMessage: "רגע! 🍼 יש לנו מבצע על עגלות – רוצה לשמוע?",
+    idleReminderMessage: "עדיין כאן? 👶 אשמח לעזור!",
+    whatsappNumber: "972501234567",
+    steps: [
+      { id: "start", messages: ["שלום! 👶🍼 ברוכים הבאים!", "מה מעניין אותך?"], options: [
+        { label: "🚼 עגלות", nextStepId: "age", value: "עגלות" },
+        { label: "🛏️ מיטות ולולים", nextStepId: "age", value: "מיטות" },
+        { label: "👕 ביגוד תינוקות", nextStepId: "age", value: "ביגוד" },
+        { label: "🧸 צעצועים", nextStepId: "age", value: "צעצועים" },
+      ], collectField: "קטגוריה" },
+      { id: "age", messages: ["מה גיל התינוק?"], options: [
+        { label: "0-6 חודשים", nextStepId: "summary", value: "0-6" },
+        { label: "6-12 חודשים", nextStepId: "summary", value: "6-12" },
+        { label: "1-2 שנים", nextStepId: "summary", value: "1-2" },
+        { label: "2-4 שנים", nextStepId: "summary", value: "2-4" },
+      ], collectField: "גיל" },
+      { id: "summary", messages: ["מעולה! 🍼 נשלח לך הצעות מותאמות ב-WhatsApp!"], isFinal: true, options: [
+        { label: "📱 שלחו לי ב-WhatsApp", nextStepId: "whatsapp" },
+        { label: "🔄 התחל מחדש", nextStepId: "start" },
+      ]},
     ],
   },
 };
