@@ -127,7 +127,7 @@ const ChatWindow = ({ businessType, fullPage = false }: ChatWindowProps) => {
           <div className="w-10 h-10 rounded-full bg-primary-foreground/20 backdrop-blur-sm flex items-center justify-center text-xl border border-primary-foreground/20">
             {flow.businessEmoji}
           </div>
-          <div className="absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-primary-foreground pulse-online" />
+          <div className="absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-chat-online border-2 border-primary-foreground pulse-online" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-sm text-primary-foreground truncate">{flow.businessName}</div>
