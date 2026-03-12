@@ -197,7 +197,7 @@ export const ChatWidget = ({ businessType }: { businessType: BusinessType }) => 
         >
           <MessageCircle className="w-7 h-7 group-hover:scale-110 transition-transform" />
           {/* Notification badge */}
-          <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-[10px] font-bold flex items-center justify-center text-primary-foreground border-2 border-background">
+          <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-[10px] font-bold flex items-center justify-center text-destructive-foreground border-2 border-background">
             1
           </span>
         </button>
