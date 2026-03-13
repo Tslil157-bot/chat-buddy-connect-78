@@ -14,16 +14,161 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      businesses: {
+        Row: {
+          background_color: string
+          business_type: string
+          chat_steps: Json
+          created_at: string
+          exit_intent_message: string
+          id: string
+          idle_reminder_message: string
+          is_active: boolean
+          logo_url: string | null
+          name: string
+          owner_id: string
+          primary_color: string
+          secondary_color: string
+          text_color: string
+          updated_at: string
+          welcome_message: string
+          whatsapp_number: string
+        }
+        Insert: {
+          background_color?: string
+          business_type?: string
+          chat_steps?: Json
+          created_at?: string
+          exit_intent_message?: string
+          id?: string
+          idle_reminder_message?: string
+          is_active?: boolean
+          logo_url?: string | null
+          name: string
+          owner_id: string
+          primary_color?: string
+          secondary_color?: string
+          text_color?: string
+          updated_at?: string
+          welcome_message?: string
+          whatsapp_number: string
+        }
+        Update: {
+          background_color?: string
+          business_type?: string
+          chat_steps?: Json
+          created_at?: string
+          exit_intent_message?: string
+          id?: string
+          idle_reminder_message?: string
+          is_active?: boolean
+          logo_url?: string | null
+          name?: string
+          owner_id?: string
+          primary_color?: string
+          secondary_color?: string
+          text_color?: string
+          updated_at?: string
+          welcome_message?: string
+          whatsapp_number?: string
+        }
+        Relationships: []
+      }
+      leads: {
+        Row: {
+          business_id: string
+          collected_data: Json
+          created_at: string
+          id: string
+          source_url: string | null
+        }
+        Insert: {
+          business_id: string
+          collected_data?: Json
+          created_at?: string
+          id?: string
+          source_url?: string | null
+        }
+        Update: {
+          business_id?: string
+          collected_data?: Json
+          created_at?: string
+          id?: string
+          source_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          email: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "owner"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +295,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "owner"],
+    },
   },
 } as const
