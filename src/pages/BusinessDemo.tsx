@@ -98,17 +98,13 @@ const BusinessDemo = () => {
   const navigate = useNavigate();
   const [widgetOpen, setWidgetOpen] = useState(false);
   const [exitShown, setExitShown] = useState(false);
+  const [showExitIntent, setShowExitIntent] = useState(false);
 
   const businessType = type as BusinessType;
   const flow = chatFlows[businessType];
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setWidgetOpen(true), 2000);
-    return () => clearTimeout(timer);
   }, []);
 
   if (!flow) {
