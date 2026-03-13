@@ -1,6 +1,5 @@
-import { LayoutDashboard, Building2, BarChart3, Code, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, Building2, BarChart3, Code, Settings, LogOut, Users } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
-import { useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import {
   Sidebar,
@@ -15,7 +14,16 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
-const items = [
+const adminItems = [
+  { title: "סקירה כללית", url: "/dashboard", icon: LayoutDashboard },
+  { title: "העסקים שלי", url: "/dashboard/businesses", icon: Building2 },
+  { title: "לידים", url: "/dashboard/leads", icon: BarChart3 },
+  { title: "קוד הטמעה", url: "/dashboard/embed", icon: Code },
+  { title: "משתמשים", url: "/dashboard/users", icon: Users },
+  { title: "הגדרות", url: "/dashboard/settings", icon: Settings },
+];
+
+const ownerItems = [
   { title: "סקירה כללית", url: "/dashboard", icon: LayoutDashboard },
   { title: "העסקים שלי", url: "/dashboard/businesses", icon: Building2 },
   { title: "לידים", url: "/dashboard/leads", icon: BarChart3 },
@@ -26,15 +34,16 @@ const items = [
 export function DashboardSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
-  const location = useLocation();
-  const { signOut, user } = useAuth();
+  const { signOut, user, isAdmin } = useAuth();
+
+  const items = isAdmin ? adminItems : ownerItems;
 
   return (
     <Sidebar collapsible="icon" side="right">
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="text-xs text-muted-foreground">
-            {!collapsed && "תפריט ראשי"}
+            {!collapsed && (isAdmin ? "אדמין" : "תפריט ראשי")}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -59,8 +68,9 @@ export function DashboardSidebar() {
       </SidebarContent>
       <SidebarFooter>
         {!collapsed && (
-          <div className="px-3 py-2 text-xs text-muted-foreground truncate">
-            {user?.email}
+          <div className="px-3 py-2">
+            <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
+            {isAdmin && <div className="text-xs text-primary font-medium">אדמין</div>}
           </div>
         )}
         <SidebarMenu>

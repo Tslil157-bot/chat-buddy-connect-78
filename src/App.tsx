@@ -14,6 +14,7 @@ import Leads from "./pages/dashboard/Leads.tsx";
 import EmbedCode from "./pages/dashboard/EmbedCode.tsx";
 import DashboardSettings from "./pages/dashboard/DashboardSettings.tsx";
 import BusinessEditor from "./pages/dashboard/BusinessEditor.tsx";
+import Users from "./pages/dashboard/Users.tsx";
 import EmbedWidget from "./pages/EmbedWidget.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
@@ -36,6 +37,7 @@ const App = () => (
               <Route path="businesses/:id/edit" element={<BusinessEditor />} />
               <Route path="leads" element={<Leads />} />
               <Route path="embed" element={<EmbedCode />} />
+              <Route path="users" element={<Users />} />
               <Route path="settings" element={<DashboardSettings />} />
             </Route>
             <Route path="/embed/:businessId" element={<EmbedWidget />} />

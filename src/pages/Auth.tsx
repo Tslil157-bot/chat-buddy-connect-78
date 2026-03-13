@@ -7,10 +7,8 @@ import { useToast } from "@/hooks/use-toast";
 import { MessageCircle, ArrowLeft, Eye, EyeOff } from "lucide-react";
 
 const Auth = () => {
-  const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
@@ -21,22 +19,9 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        navigate("/dashboard");
-      } else {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { display_name: displayName },
-            emailRedirectTo: window.location.origin,
-          },
-        });
-        if (error) throw error;
-        toast({ title: "נרשמת בהצלחה!", description: "בדוק את האימייל שלך לאימות החשבון" });
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      navigate("/dashboard");
     } catch (error: any) {
       toast({ title: "שגיאה", description: error.message, variant: "destructive" });
     } finally {
@@ -58,26 +43,12 @@ const Auth = () => {
               <MessageCircle className="w-6 h-6 text-primary-foreground" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-foreground">{isLogin ? "התחברות" : "הרשמה"}</h1>
-              <p className="text-sm text-muted-foreground">
-                {isLogin ? "היכנס לדשבורד שלך" : "צור חשבון חדש"}
-              </p>
+              <h1 className="text-xl font-bold text-foreground">התחברות</h1>
+              <p className="text-sm text-muted-foreground">היכנס לדשבורד שלך</p>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
-              <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">שם מלא</label>
-                <Input
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="השם שלך"
-                  required={!isLogin}
-                  className="bg-secondary border-border"
-                />
-              </div>
-            )}
             <div>
               <label className="text-sm font-medium text-foreground mb-1.5 block">אימייל</label>
               <Input
@@ -113,18 +84,9 @@ const Auth = () => {
               </div>
             </div>
             <Button type="submit" disabled={loading} className="w-full gradient-cta text-primary-foreground h-12 font-semibold text-base">
-              {loading ? "טוען..." : isLogin ? "התחבר" : "צור חשבון"}
+              {loading ? "טוען..." : "התחבר"}
             </Button>
           </form>
-
-          <div className="mt-6 text-center">
-            <button
-              onClick={() => setIsLogin(!isLogin)}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {isLogin ? "אין לך חשבון? הירשם" : "כבר יש לך חשבון? התחבר"}
-            </button>
-          </div>
         </div>
       </div>
     </div>

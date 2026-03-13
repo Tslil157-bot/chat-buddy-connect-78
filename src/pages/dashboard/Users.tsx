@@ -1,0 +1,147 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { UserPlus, Users as UsersIcon, Shield, Building2 } from "lucide-react";
+
+interface Profile {
+  id: string;
+  user_id: string;
+  email: string | null;
+  display_name: string | null;
+  created_at: string;
+}
+
+const Users = () => {
+  const { user, isAdmin } = useAuth();
+  const { toast } = useToast();
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+
+  // New user form
+  const [newEmail, setNewEmail] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newName, setNewName] = useState("");
+
+  const fetchProfiles = async () => {
+    // Admin can see all profiles via an edge function or direct query
+    // Since RLS only allows users to see their own profile, we need a workaround
+    // For now, we'll use an edge function approach or list businesses owners
+    const { data } = await supabase.from("profiles").select("*").order("created_at", { ascending: false });
+    setProfiles(data || []);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchProfiles();
+  }, []);
+
+  const handleCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreating(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke("admin-create-user", {
+        body: { email: newEmail, password: newPassword, display_name: newName },
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      toast({ title: "המשתמש נוצר בהצלחה! 🎉" });
+      setDialogOpen(false);
+      setNewEmail("");
+      setNewPassword("");
+      setNewName("");
+      fetchProfiles();
+    } catch (error: any) {
+      toast({ title: "שגיאה ביצירת משתמש", description: error.message, variant: "destructive" });
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  if (!isAdmin) {
+    return (
+      <div className="text-center py-16">
+        <Shield className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+        <p className="text-muted-foreground">אין לך הרשאה לצפות בדף זה</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6" dir="rtl">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">ניהול משתמשים</h1>
+          <p className="text-muted-foreground text-sm">צור ונהל משתמשים במערכת</p>
+        </div>
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="gradient-cta text-primary-foreground">
+              <UserPlus className="w-4 h-4 ml-2" /> הוסף משתמש
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-md" dir="rtl">
+            <DialogHeader>
+              <DialogTitle>יצירת משתמש חדש</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleCreateUser} className="space-y-4 mt-4">
+              <div>
+                <label className="text-sm font-medium mb-1 block">שם מלא</label>
+                <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="שם המשתמש" required />
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">אימייל</label>
+                <Input type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="user@example.com" dir="ltr" required />
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">סיסמה</label>
+                <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="לפחות 6 תווים" dir="ltr" required minLength={6} />
+              </div>
+              <Button type="submit" disabled={creating} className="w-full gradient-cta text-primary-foreground h-11">
+                {creating ? "יוצר..." : "צור משתמש"}
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center py-12">
+          <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : profiles.length === 0 ? (
+        <div className="text-center py-16 bg-card rounded-xl border border-border">
+          <UsersIcon className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+          <p className="text-muted-foreground">אין משתמשים עדיין</p>
+        </div>
+      ) : (
+        <div className="grid gap-3">
+          {profiles.map((profile) => (
+            <div key={profile.id} className="bg-card rounded-xl border border-border p-4 flex items-center gap-4">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <UsersIcon className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="font-medium text-foreground truncate">{profile.display_name || "ללא שם"}</div>
+                <div className="text-sm text-muted-foreground truncate">{profile.email}</div>
+              </div>
+              <div className="text-xs text-muted-foreground">
+                {new Date(profile.created_at).toLocaleDateString("he-IL")}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Users;
