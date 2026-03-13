@@ -1,11 +1,8 @@
-import { useState } from "react";
-import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, ExternalLink, MousePointer } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, MousePointer } from "lucide-react";
+import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import type { BusinessType } from "@/data/chatFlows";
-import ChatWindow from "@/components/chat/ChatWindow";
 
-const businessTypes: { type: BusinessType; emoji: string; name: string; desc: string }[] = [
+const businessTypes: { type: string; emoji: string; name: string; desc: string }[] = [
   { type: "fruits", emoji: "🍎", name: "חנות פירות", desc: "סלי פירות, מבצעים" },
   { type: "realestate", emoji: "🏠", name: "נדל\"ן", desc: "קנייה, השכרה" },
   { type: "ambulance", emoji: "🚑", name: "אמבולנס", desc: "הסעות רפואיות" },
@@ -46,7 +43,6 @@ const features = [
 ];
 
 const Index = () => {
-  const [selected, setSelected] = useState<BusinessType | null>(null);
   const navigate = useNavigate();
 
   return (
@@ -158,82 +154,26 @@ const Index = () => {
       </div>
 
       {/* Business selector */}
-      <div className="relative z-10 max-w-5xl mx-auto px-4 pb-6">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 pb-16">
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
           {businessTypes.map((biz, i) => (
             <motion.button
               key={biz.type}
-              onClick={() => setSelected(biz.type)}
+              onClick={() => navigate(`/demo/${biz.type}`)}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.5 + i * 0.02 }}
-              className={`group relative flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-300 min-h-[44px]
-                ${
-                  selected === biz.type
-                    ? "glass-strong glow-ring scale-[1.03]"
-                    : "glass hover:glow-ring hover:scale-[1.03]"
-                }`}
+              className="group relative flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-300 min-h-[44px] glass hover:glow-ring hover:scale-[1.03]"
             >
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl transition-all duration-300
-                ${selected === biz.type ? "gradient-primary shadow-float scale-110" : "bg-secondary group-hover:scale-110"}`}>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl transition-all duration-300 bg-secondary group-hover:scale-110 group-hover:gradient-primary group-hover:shadow-float">
                 {biz.emoji}
               </div>
               <span className="text-xs font-bold text-foreground">{biz.name}</span>
               <span className="text-[10px] text-muted-foreground leading-tight">{biz.desc}</span>
-              {selected === biz.type && (
-                <motion.div
-                  className="absolute inset-0 rounded-xl border-2 border-primary/50"
-                  layoutId="selector"
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                />
-              )}
             </motion.button>
           ))}
         </div>
       </div>
-
-      {/* Demo site CTA + Chat */}
-      <AnimatePresence mode="wait">
-        {selected && (
-          <motion.div
-            key={selected}
-            className="relative z-10 max-w-lg mx-auto px-4 py-8"
-            initial={{ opacity: 0, y: 30, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 200, damping: 25 }}
-          >
-            {/* Demo site button */}
-            <motion.button
-              onClick={() => navigate(`/demo/${selected}`)}
-              className="w-full mb-4 flex items-center justify-center gap-2 gradient-cta text-primary-foreground font-bold py-4 rounded-2xl shadow-float hover:opacity-90 transition-all text-base"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-            >
-              <ExternalLink className="w-5 h-5" />
-              ראה הדגמה באתר – עם צ׳אט שקופץ בנטישה!
-              <MousePointer className="w-4 h-4" />
-            </motion.button>
-
-            <ChatWindow businessType={selected} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {!selected && (
-        <motion.div
-          className="relative z-10 text-center text-muted-foreground py-16"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-        >
-          <div className="w-16 h-16 rounded-2xl glass mx-auto mb-4 flex items-center justify-center">
-            <MessageSquare className="w-7 h-7 text-muted-foreground/50" />
-          </div>
-          <p className="text-base font-medium">בחר סוג עסק למעלה כדי לראות את הצ׳אט בפעולה</p>
-        </motion.div>
-      )}
     </div>
   );
 };
