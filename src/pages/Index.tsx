@@ -1,9 +1,6 @@
 import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, MousePointer } from "lucide-react";
-import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, ExternalLink, MousePointer } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import type { BusinessType } from "@/data/chatFlows";
-import ChatWindow from "@/components/chat/ChatWindow";
 
 const businessTypes: { type: BusinessType; emoji: string; name: string; desc: string }[] = [
   { type: "fruits", emoji: "🍎", name: "חנות פירות", desc: "סלי פירות, מבצעים" },
