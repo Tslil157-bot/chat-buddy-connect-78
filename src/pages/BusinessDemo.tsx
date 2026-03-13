@@ -145,6 +145,13 @@ const BusinessDemo = () => {
         animate={{ y: 0 }}
         transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
       >
+        <button
+          onClick={() => navigate("/")}
+          className="flex items-center gap-1 bg-background/20 hover:bg-background/30 px-3 h-7 rounded-full text-xs transition-all backdrop-blur-sm"
+        >
+          <ArrowRight className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">חזרה</span>
+        </button>
         <Zap className="w-4 h-4 animate-pulse" />
         <span className="hidden sm:inline">זו הדגמה – לחץ על ה-X כדי לראות את הצ׳אט קופץ בנטישה!</span>
         <span className="sm:hidden">הדגמה – לחץ X לראות צ׳אט נטישה!</span>
