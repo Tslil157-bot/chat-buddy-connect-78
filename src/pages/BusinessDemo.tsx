@@ -1,190 +1,97 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Star, ShoppingCart, Heart, Truck, Shield, Clock, Phone } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, Star, ShoppingCart, Heart, Truck, Shield, Clock, Phone, Zap, ChevronLeft } from "lucide-react";
 import type { BusinessType } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
 import { ChatWidget } from "@/components/chat/ChatWindow";
 import ExitIntentOverlay from "@/components/chat/ExitIntentOverlay";
+import { demoSiteContent, defaultDemoContent } from "@/data/demoSiteContent";
+import type { DemoProduct } from "@/data/demoSiteContent";
 
-const demoSiteContent: Record<string, {
-  heroTitle: string;
-  heroSub: string;
-  products: { name: string; price: string; badge?: string; img: string }[];
-  bannerText: string;
-  color: string;
-}> = {
-  fruits: {
-    heroTitle: "פירות טריים עד הבית",
-    heroSub: "הכי טרי, הכי טעים, הכי מהיר",
-    products: [
-      { name: "סל פירות פרימיום", price: "₪89", badge: "הכי נמכר", img: "🍎🍊🍇" },
-      { name: "מארז אקזוטי", price: "₪129", img: "🥭🥝🍍" },
-      { name: "סל בריאות", price: "₪69", badge: "חדש", img: "🫐🍓🍒" },
-      { name: "מגש פירות לאירוע", price: "₪199", img: "🍉🍑🍋" },
-    ],
-    bannerText: "🚚 משלוח חינם מעל ₪100!",
-    color: "from-green-600 to-emerald-500",
-  },
-  realestate: {
-    heroTitle: "הנכס המושלם מחכה לך",
-    heroSub: "מאות נכסים להשכרה ומכירה באזורך",
-    products: [
-      { name: "דירת 3 חדרים, ת״א", price: "₪2.1M", badge: "חם!", img: "🏢" },
-      { name: "פנטהאוז, הרצליה", price: "₪4.5M", img: "🌇" },
-      { name: "דירת גן, רעננה", price: "₪2.8M", badge: "חדש", img: "🏡" },
-      { name: "סטודיו, ירושלים", price: "₪1.2M", img: "🏠" },
-    ],
-    bannerText: "🏠 ייעוץ משכנתא חינם!",
-    color: "from-blue-600 to-indigo-500",
-  },
-  fashion: {
-    heroTitle: "אופנה שמרגישה נכון",
-    heroSub: "קולקציית קיץ 2026 – עכשיו בחנות",
-    products: [
-      { name: "שמלת מקסי פרחונית", price: "₪289", badge: "בסט סלר", img: "👗" },
-      { name: "ג׳ינס סלים פיט", price: "₪199", img: "👖" },
-      { name: "חולצת סאטן אלגנט", price: "₪149", badge: "1+1", img: "👚" },
-      { name: "בלייזר אוברסייז", price: "₪349", img: "🧥" },
-    ],
-    bannerText: "🔥 SALE עד 50% הנחה!",
-    color: "from-pink-600 to-rose-500",
-  },
-  headcovers: {
-    heroTitle: "כיסויי ראש בעיצוב אישי",
-    heroSub: "מטפחות, טורבנים וכובעים – קולקציה חדשה",
-    products: [
-      { name: "מטפחת משי איטלקי", price: "₪189", badge: "פופולרי", img: "🧕" },
-      { name: "טורבן קטיפה", price: "₪149", img: "👒" },
-      { name: "סט מטפחות 3 יח׳", price: "₪249", badge: "מבצע", img: "🎀" },
-      { name: "כובע קש אלגנטי", price: "₪129", img: "👒" },
-    ],
-    bannerText: "💝 משלוח חינם + אריזת מתנה!",
-    color: "from-purple-600 to-violet-500",
-  },
-  jewelry: {
-    heroTitle: "תכשיטים שמספרים סיפור",
-    heroSub: "יהלומים, זהב ואבני חן – עיצוב ישראלי",
-    products: [
-      { name: "טבעת יהלום סוליטר", price: "₪3,900", badge: "נמכר ביותר", img: "💍" },
-      { name: "שרשרת זהב 14K", price: "₪1,200", img: "📿" },
-      { name: "עגילי פנינה", price: "₪890", badge: "חדש", img: "✨" },
-      { name: "צמיד טניס", price: "₪2,500", img: "⌚" },
-    ],
-    bannerText: "💎 חריטה אישית חינם!",
-    color: "from-amber-500 to-yellow-500",
-  },
-  shoes: {
-    heroTitle: "צעד בסטייל",
-    heroSub: "נעליים לכל אירוע – מותגים מובילים",
-    products: [
-      { name: "סניקרס Nike Air", price: "₪449", badge: "חם!", img: "👟" },
-      { name: "מגפיים עור", price: "₪599", img: "🥾" },
-      { name: "עקבים אלגנט", price: "₪349", badge: "-30%", img: "👠" },
-      { name: "סנדלי קיץ", price: "₪199", img: "🩴" },
-    ],
-    bannerText: "🚚 משלוח חינם + החלפה בחינם!",
-    color: "from-orange-600 to-red-500",
-  },
-  cellular: {
-    heroTitle: "חבילות סלולר במחירי רצפה",
-    heroSub: "כל החבילות, כל הרשתות, מקום אחד",
-    products: [
-      { name: "חבילת אינסוף", price: "₪49/חודש", badge: "הכי פופולרי", img: "📱" },
-      { name: "חבילה משפחתית", price: "₪99/חודש", img: "👨‍👩‍👧‍👦" },
-      { name: "חבילת גלישה 100GB", price: "₪39/חודש", badge: "חדש", img: "🌐" },
-      { name: "קו עסקי", price: "₪59/חודש", img: "💼" },
-    ],
-    bannerText: "📱 חודש ראשון חינם!",
-    color: "from-cyan-600 to-blue-500",
-  },
-  restaurant: {
-    heroTitle: "טעמים שמרגשים",
-    heroSub: "הזמינו עכשיו – מגיע חם עד אליכם",
-    products: [
-      { name: "פיצה משפחתית", price: "₪69", badge: "הכי נמכר", img: "🍕" },
-      { name: "המבורגר פרימיום", price: "₪59", img: "🍔" },
-      { name: "סושי מיקס 40 יח׳", price: "₪129", badge: "חדש", img: "🍣" },
-      { name: "ארוחת בוקר זוגית", price: "₪139", img: "🥞" },
-    ],
-    bannerText: "🏍️ משלוח חינם מעל ₪80!",
-    color: "from-red-600 to-orange-500",
-  },
-  beauty: {
-    heroTitle: "את ראויה לטיפול מפנק",
-    heroSub: "טיפולי פנים, מניקור ועוד – הזמיני תור",
-    products: [
-      { name: "טיפול פנים אנטי-אייג׳", price: "₪350", badge: "פופולרי", img: "✨" },
-      { name: "מניקור + פדיקור", price: "₪180", img: "💅" },
-      { name: "לייזר - אזור בחירה", price: "₪299", badge: "-40%", img: "⚡" },
-      { name: "עיצוב גבות", price: "₪80", img: "🪞" },
-    ],
-    bannerText: "💅 טיפול ראשון ב-50% הנחה!",
-    color: "from-fuchsia-600 to-pink-500",
-  },
-  cosmetics: {
-    heroTitle: "גלי את היופי הטבעי שלך",
-    heroSub: "מוצרי טיפוח ואיפור – מותגים מובילים",
-    products: [
-      { name: "סרום ויטמין C", price: "₪189", badge: "בסט סלר", img: "🧴" },
-      { name: "פלטת צלליות 12 גוונים", price: "₪149", img: "🎨" },
-      { name: "קרם לחות 24 שעות", price: "₪99", badge: "חדש", img: "✨" },
-      { name: "שפתון מאט", price: "₪69", img: "💋" },
-    ],
-    bannerText: "🎁 מתנה חינם עם כל הזמנה!",
-    color: "from-rose-500 to-pink-500",
-  },
-  baby: {
-    heroTitle: "הכל לתינוק שלך",
-    heroSub: "עגלות, ביגוד, צעצועים ועוד – במשלוח עד הבית",
-    products: [
-      { name: "עגלת טיולון קלה", price: "₪1,290", badge: "מומלץ", img: "🚼" },
-      { name: "סט בגדי תינוק 5 חלקים", price: "₪149", img: "👶" },
-      { name: "לול מתקפל", price: "₪490", badge: "חדש", img: "🛏️" },
-      { name: "משחקי התפתחות", price: "₪89", img: "🧸" },
-    ],
-    bannerText: "🍼 10% הנחה להורים חדשים!",
-    color: "from-sky-500 to-blue-400",
-  },
-  electronics: {
-    heroTitle: "טכנולוגיה במחירים חכמים",
-    heroSub: "סמארטפונים, מחשבים ועוד – אחריות מלאה",
-    products: [
-      { name: "אוזניות אלחוטיות Pro", price: "₪399", badge: "חם!", img: "🎧" },
-      { name: "טאבלט 10 אינץ׳", price: "₪899", img: "📱" },
-      { name: "מחשב נייד i7", price: "₪3,490", badge: "מבצע", img: "💻" },
-      { name: "רמקול בלוטוס", price: "₪249", img: "🔊" },
-    ],
-    bannerText: "🎧 אחריות 3 שנים + משלוח חינם!",
-    color: "from-slate-700 to-gray-600",
-  },
-  furniture: {
-    heroTitle: "עיצוב הבית מתחיל כאן",
-    heroSub: "רהיטים בסגנון שלך – הרכבה ומשלוח חינם",
-    products: [
-      { name: "ספת פינתית מודרנית", price: "₪4,900", badge: "נמכר ביותר", img: "🛋️" },
-      { name: "שולחן אוכל אלון", price: "₪2,900", img: "🍽️" },
-      { name: "ארון בגדים הזזה", price: "₪3,200", badge: "חדש", img: "🚪" },
-      { name: "מיטה זוגית + מזרן", price: "₪3,500", img: "🛏️" },
-    ],
-    bannerText: "🏠 הרכבה + משלוח חינם!",
-    color: "from-amber-700 to-yellow-600",
-  },
-};
+const trustBadges = [
+  { icon: Truck, text: "משלוח מהיר", sub: "עד 24 שעות" },
+  { icon: Shield, text: "אחריות מלאה", sub: "100% מוגן" },
+  { icon: Clock, text: "תמיכה 24/7", sub: "תמיד כאן" },
+  { icon: Phone, text: "שירות אישי", sub: "מענה מיידי" },
+];
 
-// Fallback for business types without specific demo content
-const defaultContent = {
-  heroTitle: "ברוכים הבאים",
-  heroSub: "השירות הכי טוב בישראל",
-  products: [
-    { name: "שירות פרימיום", price: "צור קשר", badge: "פופולרי", img: "⭐" },
-    { name: "חבילה בסיסית", price: "צור קשר", img: "📦" },
-    { name: "ייעוץ ראשוני", price: "חינם", badge: "חדש", img: "💬" },
-    { name: "שירות מלא", price: "צור קשר", img: "🏆" },
-  ],
-  bannerText: "📞 ייעוץ ראשוני חינם!",
-  color: "from-primary to-accent",
-};
+const ProductCard = ({ product, index, accentHsl }: { product: DemoProduct; index: number; accentHsl: string }) => (
+  <motion.div
+    className="group relative rounded-2xl overflow-hidden cursor-pointer"
+    initial={{ opacity: 0, y: 30, scale: 0.95 }}
+    animate={{ opacity: 1, y: 0, scale: 1 }}
+    transition={{ duration: 0.5, delay: 0.08 * index, ease: [0.22, 1, 0.36, 1] }}
+    whileHover={{ y: -6, transition: { duration: 0.25 } }}
+  >
+    {/* Glass card */}
+    <div className="relative bg-card/60 backdrop-blur-xl border border-border/50 rounded-2xl overflow-hidden transition-all duration-500 group-hover:border-border">
+      {/* Hover glow */}
+      <div
+        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+        style={{
+          background: `radial-gradient(circle at 50% 0%, hsl(${accentHsl} / 0.12) 0%, transparent 70%)`,
+        }}
+      />
+
+      {/* Product image area */}
+      <div className="relative aspect-square flex items-center justify-center overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-30"
+          style={{
+            background: `radial-gradient(circle at 50% 80%, hsl(${accentHsl} / 0.15) 0%, transparent 60%)`,
+          }}
+        />
+        <motion.span
+          className="text-6xl relative z-10 drop-shadow-lg"
+          whileHover={{ scale: 1.15, rotate: [0, -5, 5, 0] }}
+          transition={{ duration: 0.4 }}
+        >
+          {product.img}
+        </motion.span>
+
+        {product.badge && (
+          <motion.span
+            className="absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-full z-20 text-primary-foreground"
+            style={{ background: `hsl(${accentHsl})` }}
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.3 + 0.08 * index, type: "spring" }}
+          >
+            {product.badge}
+          </motion.span>
+        )}
+
+        <button className="absolute top-3 left-3 w-9 h-9 rounded-full bg-card/70 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-card border border-border/50 z-20">
+          <Heart className="w-4 h-4 text-muted-foreground" />
+        </button>
+      </div>
+
+      {/* Info */}
+      <div className="p-4 space-y-2">
+        <h3 className="text-sm font-bold text-foreground truncate">{product.name}</h3>
+        <div className="flex items-center justify-between">
+          <span className="font-black text-base" style={{ color: `hsl(${accentHsl})` }}>
+            {product.price}
+          </span>
+          <div className="flex gap-0.5">
+            {[1, 2, 3, 4, 5].map((s) => (
+              <Star key={s} className="w-3 h-3 fill-brand-amber text-brand-amber" />
+            ))}
+          </div>
+        </div>
+        {/* Add to cart button */}
+        <motion.button
+          className="w-full mt-1 py-2 rounded-lg text-xs font-bold text-primary-foreground opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0"
+          style={{ background: `hsl(${accentHsl})` }}
+          whileTap={{ scale: 0.95 }}
+        >
+          הוסף לסל
+        </motion.button>
+      </div>
+    </div>
+  </motion.div>
+);
 
 const BusinessDemo = () => {
   const { type } = useParams<{ type: string }>();
@@ -196,7 +103,6 @@ const BusinessDemo = () => {
   const flow = chatFlows[businessType];
 
   useEffect(() => {
-    // Auto-show widget after 2 seconds to simulate real behavior
     const timer = setTimeout(() => setWidgetOpen(true), 2000);
     return () => clearTimeout(timer);
   }, []);
@@ -206,178 +112,293 @@ const BusinessDemo = () => {
     return null;
   }
 
-  const content = demoSiteContent[businessType] || defaultContent;
+  const content = demoSiteContent[businessType] || defaultDemoContent;
+  const accentHsl = content.accent;
+  const glowHsl = content.accentGlow;
 
   return (
-    <div className="min-h-screen bg-background relative" dir="rtl">
-      {/* Demo banner */}
+    <div className="min-h-screen bg-background relative overflow-x-hidden" dir="rtl">
+      {/* Animated background orbs */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <motion.div
+          className="absolute w-[600px] h-[600px] rounded-full blur-[120px] opacity-[0.07]"
+          style={{ background: `hsl(${accentHsl})`, top: "-10%", right: "-10%" }}
+          animate={{ x: [0, 30, 0], y: [0, -20, 0] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="absolute w-[400px] h-[400px] rounded-full blur-[100px] opacity-[0.05]"
+          style={{ background: `hsl(${glowHsl})`, bottom: "10%", left: "-5%" }}
+          animate={{ x: [0, -20, 0], y: [0, 30, 0] }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </div>
+
+      {/* Demo banner - glass style */}
       <motion.div
-        className="fixed top-0 left-0 right-0 z-[90] bg-primary text-primary-foreground text-center py-2 px-4 text-sm font-bold flex items-center justify-center gap-3"
-        initial={{ y: -50 }}
+        className="fixed top-0 left-0 right-0 z-[90] backdrop-blur-xl border-b border-border/30 text-center py-2.5 px-4 text-sm font-bold flex items-center justify-center gap-3"
+        style={{
+          background: `linear-gradient(135deg, hsl(${accentHsl} / 0.9), hsl(${glowHsl} / 0.85))`,
+          color: "hsl(0 0% 100%)",
+        }}
+        initial={{ y: -60 }}
         animate={{ y: 0 }}
-        transition={{ delay: 0.5 }}
+        transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
       >
-        <span className="hidden sm:inline">🎯 זו הדגמה – העבר/י את העכבר למעלה כדי לראות את הצ׳אט קופץ בנטישה!</span>
-        <span className="sm:hidden">🎯 הדגמה – גלול מהר למעלה או צא מהדף לראות את הצ׳אט קופץ!</span>
+        <Zap className="w-4 h-4 animate-pulse" />
+        <span className="hidden sm:inline">זו הדגמה – העבר/י את העכבר למעלה כדי לראות את הצ׳אט קופץ בנטישה!</span>
+        <span className="sm:hidden">הדגמה – גלול מהר למעלה לראות צ׳אט נטישה!</span>
         <button
           onClick={() => navigate("/")}
-          className="flex items-center gap-1 bg-primary-foreground/20 hover:bg-primary-foreground/30 px-3 py-1 rounded-full text-xs transition-colors"
+          className="flex items-center gap-1 bg-background/20 hover:bg-background/30 px-3 py-1 rounded-full text-xs transition-all backdrop-blur-sm"
         >
           <ArrowRight className="w-3 h-3" />
           חזרה
         </button>
       </motion.div>
 
-      {/* Exit intent overlay */}
       <ExitIntentOverlay businessType={businessType} onStartChat={() => { setWidgetOpen(true); setExitShown(true); }} />
-
-      {/* Chat widget */}
       {widgetOpen && <ChatWidget businessType={businessType} defaultOpen={exitShown} />}
 
-      {/* Fake website header */}
-      <header className={`pt-14 bg-gradient-to-l ${content.color} text-primary-foreground`}>
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="text-3xl">{flow.businessEmoji}</span>
-            <span className="text-xl font-black">{flow.businessName}</span>
-          </div>
-          <nav className="hidden sm:flex items-center gap-6 text-sm font-medium text-primary-foreground/80">
-            <span className="hover:text-primary-foreground cursor-pointer transition-colors">ראשי</span>
-            <span className="hover:text-primary-foreground cursor-pointer transition-colors">מוצרים</span>
-            <span className="hover:text-primary-foreground cursor-pointer transition-colors">אודות</span>
-            <span className="hover:text-primary-foreground cursor-pointer transition-colors">צור קשר</span>
-          </nav>
-          <div className="flex items-center gap-2">
-            <button className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center">
-              <Heart className="w-5 h-5" />
-            </button>
-            <button className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center relative">
-              <ShoppingCart className="w-5 h-5" />
-              <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-[10px] font-bold flex items-center justify-center">2</span>
-            </button>
-          </div>
-        </div>
+      {/* Header */}
+      <header className="relative pt-14 overflow-hidden">
+        {/* Hero gradient bg */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(160deg, hsl(${accentHsl} / 0.15) 0%, transparent 50%), linear-gradient(240deg, hsl(${glowHsl} / 0.08) 0%, transparent 50%)`,
+          }}
+        />
+        {/* Grid pattern overlay */}
+        <div
+          className="absolute inset-0 opacity-[0.03]"
+          style={{
+            backgroundImage: `linear-gradient(hsl(0 0% 100%) 1px, transparent 1px), linear-gradient(90deg, hsl(0 0% 100%) 1px, transparent 1px)`,
+            backgroundSize: "40px 40px",
+          }}
+        />
 
-        {/* Hero banner */}
-        <div className="max-w-6xl mx-auto px-4 py-16 sm:py-24 text-center">
-          <motion.h1
-            className="text-4xl sm:text-6xl font-black mb-4 leading-tight"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            {content.heroTitle}
-          </motion.h1>
-          <motion.p
-            className="text-lg sm:text-xl text-primary-foreground/80 mb-8 max-w-xl mx-auto"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            {content.heroSub}
-          </motion.p>
-          <motion.button
-            className="bg-primary-foreground text-foreground font-bold px-8 py-3 rounded-xl hover:scale-105 transition-transform"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            לכל המוצרים →
-          </motion.button>
+        <div className="relative z-10 max-w-6xl mx-auto px-4">
+          {/* Nav bar */}
+          <div className="py-5 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <motion.div
+                className="w-11 h-11 rounded-xl flex items-center justify-center text-2xl"
+                style={{
+                  background: `linear-gradient(135deg, hsl(${accentHsl}), hsl(${glowHsl}))`,
+                  boxShadow: `0 4px 20px hsl(${accentHsl} / 0.3)`,
+                }}
+                whileHover={{ scale: 1.08, rotate: 3 }}
+              >
+                {flow.businessEmoji}
+              </motion.div>
+              <span className="text-xl font-black text-foreground tracking-tight">{flow.businessName}</span>
+            </div>
+            <nav className="hidden sm:flex items-center gap-8 text-sm font-medium text-muted-foreground">
+              {["ראשי", "מוצרים", "אודות", "צור קשר"].map((item) => (
+                <span key={item} className="hover:text-foreground cursor-pointer transition-colors relative group">
+                  {item}
+                  <span
+                    className="absolute -bottom-1 left-0 w-0 h-0.5 rounded-full group-hover:w-full transition-all duration-300"
+                    style={{ background: `hsl(${accentHsl})` }}
+                  />
+                </span>
+              ))}
+            </nav>
+            <div className="flex items-center gap-2">
+              <button className="w-10 h-10 rounded-xl bg-card/60 backdrop-blur-sm border border-border/50 flex items-center justify-center hover:bg-card transition-colors">
+                <Heart className="w-4 h-4 text-muted-foreground" />
+              </button>
+              <button className="w-10 h-10 rounded-xl bg-card/60 backdrop-blur-sm border border-border/50 flex items-center justify-center relative hover:bg-card transition-colors">
+                <ShoppingCart className="w-4 h-4 text-muted-foreground" />
+                <span
+                  className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center text-primary-foreground"
+                  style={{ background: `hsl(${accentHsl})` }}
+                >
+                  2
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Hero */}
+          <div className="py-20 sm:py-28 text-center max-w-3xl mx-auto">
+            <motion.div
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-border/50 bg-card/40 backdrop-blur-sm text-xs font-semibold text-muted-foreground mb-6"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: `hsl(${accentHsl})` }} />
+              {content.bannerText}
+            </motion.div>
+
+            <motion.h1
+              className="text-4xl sm:text-6xl lg:text-7xl font-black mb-6 leading-[1.1] tracking-tight"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <span className="text-foreground">{content.heroTitle.split(" ").slice(0, -1).join(" ")} </span>
+              <span
+                className="bg-clip-text text-transparent"
+                style={{
+                  backgroundImage: `linear-gradient(135deg, hsl(${accentHsl}), hsl(${glowHsl}))`,
+                }}
+              >
+                {content.heroTitle.split(" ").slice(-1)}
+              </span>
+            </motion.h1>
+
+            <motion.p
+              className="text-lg sm:text-xl text-muted-foreground mb-10 max-w-lg mx-auto leading-relaxed"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.15 }}
+            >
+              {content.heroSub}
+            </motion.p>
+
+            <motion.div
+              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.25 }}
+            >
+              <motion.button
+                className="px-8 py-3.5 rounded-xl text-primary-foreground font-bold text-base shadow-lg"
+                style={{
+                  background: `linear-gradient(135deg, hsl(${accentHsl}), hsl(${glowHsl}))`,
+                  boxShadow: `0 8px 30px hsl(${accentHsl} / 0.35)`,
+                }}
+                whileHover={{ scale: 1.04, boxShadow: `0 12px 40px hsl(${accentHsl} / 0.45)` }}
+                whileTap={{ scale: 0.97 }}
+              >
+                <span className="flex items-center gap-2">
+                  לכל המוצרים
+                  <ChevronLeft className="w-4 h-4" />
+                </span>
+              </motion.button>
+              <button className="px-8 py-3.5 rounded-xl border border-border/60 bg-card/40 backdrop-blur-sm text-foreground font-semibold text-base hover:bg-card transition-colors">
+                צור קשר
+              </button>
+            </motion.div>
+          </div>
         </div>
       </header>
 
-      {/* Promo banner */}
-      <div className="bg-card border-y border-border">
-        <div className="max-w-6xl mx-auto px-4 py-3 text-center font-bold text-sm text-foreground">
-          {content.bannerText}
-        </div>
-      </div>
-
-      {/* Trust badges */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {[
-            { icon: Truck, text: "משלוח מהיר" },
-            { icon: Shield, text: "אחריות מלאה" },
-            { icon: Clock, text: "תמיכה 24/7" },
-            { icon: Phone, text: "שירות אישי" },
-          ].map((badge) => (
-            <div key={badge.text} className="flex items-center gap-3 p-3 rounded-xl glass text-center sm:text-right">
-              <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center flex-shrink-0">
-                <badge.icon className="w-5 h-5 text-muted-foreground" />
-              </div>
-              <span className="text-sm font-medium text-foreground">{badge.text}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Products grid */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <h2 className="text-2xl font-black text-foreground mb-6">המוצרים שלנו</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {content.products.map((product, i) => (
+      {/* Trust badges - floating glass cards */}
+      <div className="relative z-10 max-w-6xl mx-auto px-4 -mt-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {trustBadges.map((badge, i) => (
             <motion.div
-              key={product.name}
-              className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-card-hover transition-all duration-300 group cursor-pointer"
+              key={badge.text}
+              className="flex items-center gap-3 p-4 rounded-2xl bg-card/50 backdrop-blur-xl border border-border/40 hover:border-border transition-all duration-300"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.1 * i }}
+              transition={{ delay: 0.4 + i * 0.08 }}
+              whileHover={{ y: -2 }}
             >
-              <div className="aspect-square bg-secondary flex items-center justify-center text-5xl relative">
-                <span>{product.img}</span>
-                {product.badge && (
-                  <span className="absolute top-2 right-2 bg-destructive text-destructive-foreground text-[10px] font-bold px-2 py-1 rounded-full">
-                    {product.badge}
-                  </span>
-                )}
-                <button className="absolute top-2 left-2 w-8 h-8 rounded-full bg-card/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Heart className="w-4 h-4 text-muted-foreground" />
-                </button>
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{
+                  background: `hsl(${accentHsl} / 0.12)`,
+                  color: `hsl(${accentHsl})`,
+                }}
+              >
+                <badge.icon className="w-5 h-5" />
               </div>
-              <div className="p-3">
-                <h3 className="text-sm font-bold text-foreground mb-1">{product.name}</h3>
-                <div className="flex items-center justify-between">
-                  <span className="text-primary font-black">{product.price}</span>
-                  <div className="flex gap-0.5">
-                    {[1,2,3,4,5].map((s) => (
-                      <Star key={s} className="w-3 h-3 fill-brand-amber text-brand-amber" />
-                    ))}
-                  </div>
-                </div>
+              <div>
+                <span className="text-sm font-bold text-foreground block">{badge.text}</span>
+                <span className="text-[11px] text-muted-foreground">{badge.sub}</span>
               </div>
             </motion.div>
           ))}
         </div>
       </div>
 
-      {/* More products placeholder */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <h2 className="text-2xl font-black text-foreground mb-6">מבצעים חמים 🔥</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className={`bg-gradient-to-l ${content.color} rounded-2xl p-8 text-primary-foreground`}>
-            <h3 className="text-2xl font-black mb-2">מבצע השבוע!</h3>
-            <p className="text-primary-foreground/80 mb-4">הנחות מטורפות על מוצרים נבחרים</p>
-            <button className="bg-primary-foreground text-foreground font-bold px-6 py-2 rounded-lg hover:scale-105 transition-transform text-sm">
-              לצפייה במבצעים
-            </button>
+      {/* Products grid */}
+      <section className="relative z-10 max-w-6xl mx-auto px-4 py-16">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black text-foreground">המוצרים שלנו</h2>
+            <p className="text-muted-foreground text-sm mt-1">הפריטים הכי חמים שיש לנו</p>
           </div>
-          <div className="bg-card border border-border rounded-2xl p-8">
-            <h3 className="text-2xl font-black text-foreground mb-2">משלוח חינם! 🚚</h3>
-            <p className="text-muted-foreground mb-4">על כל הזמנה – ללא מינימום</p>
-            <button className="gradient-primary text-primary-foreground font-bold px-6 py-2 rounded-lg hover:opacity-90 transition-opacity text-sm">
-              הזמינו עכשיו
-            </button>
-          </div>
+          <button className="text-sm font-semibold flex items-center gap-1 transition-colors" style={{ color: `hsl(${accentHsl})` }}>
+            הכל
+            <ChevronLeft className="w-4 h-4" />
+          </button>
         </div>
-      </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
+          {content.products.map((product, i) => (
+            <ProductCard key={product.name} product={product} index={i} accentHsl={accentHsl} />
+          ))}
+        </div>
+      </section>
+
+      {/* Promo section */}
+      <section className="relative z-10 max-w-6xl mx-auto px-4 pb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <motion.div
+            className="relative rounded-3xl p-8 sm:p-10 overflow-hidden"
+            style={{
+              background: `linear-gradient(135deg, hsl(${accentHsl}), hsl(${glowHsl}))`,
+            }}
+            whileHover={{ scale: 1.01 }}
+            transition={{ duration: 0.3 }}
+          >
+            <div
+              className="absolute inset-0 opacity-10"
+              style={{
+                backgroundImage: `radial-gradient(circle at 20% 80%, hsl(0 0% 100% / 0.3) 0%, transparent 50%)`,
+              }}
+            />
+            <div className="relative z-10 text-primary-foreground">
+              <span className="text-xs font-bold uppercase tracking-widest opacity-80">מבצע מיוחד</span>
+              <h3 className="text-3xl font-black mt-2 mb-3">מבצע השבוע!</h3>
+              <p className="opacity-80 mb-6 text-sm">הנחות מטורפות על מוצרים נבחרים</p>
+              <motion.button
+                className="bg-background/20 backdrop-blur-sm text-primary-foreground font-bold px-6 py-2.5 rounded-xl text-sm border border-primary-foreground/20 hover:bg-background/30 transition-colors"
+                whileTap={{ scale: 0.95 }}
+              >
+                לצפייה במבצעים →
+              </motion.button>
+            </div>
+          </motion.div>
+
+          <motion.div
+            className="relative rounded-3xl p-8 sm:p-10 bg-card/50 backdrop-blur-xl border border-border/40 overflow-hidden"
+            whileHover={{ scale: 1.01 }}
+            transition={{ duration: 0.3 }}
+          >
+            <div
+              className="absolute top-0 right-0 w-40 h-40 rounded-full blur-[60px] opacity-20"
+              style={{ background: `hsl(${accentHsl})` }}
+            />
+            <div className="relative z-10">
+              <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">הטבה מיוחדת</span>
+              <h3 className="text-3xl font-black text-foreground mt-2 mb-3">משלוח חינם! 🚚</h3>
+              <p className="text-muted-foreground mb-6 text-sm">על כל הזמנה – ללא מינימום</p>
+              <motion.button
+                className="font-bold px-6 py-2.5 rounded-xl text-sm text-primary-foreground"
+                style={{
+                  background: `linear-gradient(135deg, hsl(${accentHsl}), hsl(${glowHsl}))`,
+                  boxShadow: `0 4px 15px hsl(${accentHsl} / 0.3)`,
+                }}
+                whileTap={{ scale: 0.95 }}
+              >
+                הזמינו עכשיו →
+              </motion.button>
+            </div>
+          </motion.div>
+        </div>
+      </section>
 
       {/* Footer */}
-      <footer className="bg-card border-t border-border mt-12 py-8">
-        <div className="max-w-6xl mx-auto px-4 text-center text-muted-foreground text-sm">
-          <p className="mb-2">🎯 זהו אתר הדגמה – הצ׳אט קופץ כשהגולש מנסה לעזוב!</p>
-          <p>© 2026 {flow.businessName} – כל הזכויות שמורות (הדגמה)</p>
+      <footer className="relative z-10 border-t border-border/30 bg-card/30 backdrop-blur-sm py-10">
+        <div className="max-w-6xl mx-auto px-4 text-center">
+          <p className="text-muted-foreground text-sm mb-2">🎯 זהו אתר הדגמה – הצ׳אט קופץ כשהגולש מנסה לעזוב!</p>
+          <p className="text-muted-foreground/60 text-xs">© 2026 {flow.businessName} – כל הזכויות שמורות (הדגמה)</p>
         </div>
       </footer>
     </div>
