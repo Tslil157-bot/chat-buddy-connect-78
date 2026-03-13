@@ -10,16 +10,18 @@
   if (!businessId) { console.error('ChatFlow: missing data-business-id'); return; }
 
   var baseUrl = script.src.replace('/widget.js', '');
+  var chatSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
+  var closeSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
 
-  // Create toggle button
+  // ── Toggle button ──
   var btn = document.createElement('div');
   btn.id = 'chatflow-toggle';
-  btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
+  btn.innerHTML = chatSvg;
   btn.style.cssText = 'position:fixed;bottom:20px;left:20px;width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:99998;box-shadow:0 8px 25px rgba(124,58,237,0.4);transition:transform 0.2s;';
   btn.onmouseenter = function() { btn.style.transform = 'scale(1.1)'; };
   btn.onmouseleave = function() { btn.style.transform = 'scale(1)'; };
 
-  // Create iframe container
+  // ── Chat iframe container ──
   var container = document.createElement('div');
   container.id = 'chatflow-container';
   container.style.cssText = 'position:fixed;bottom:90px;left:20px;width:380px;height:520px;border:none;z-index:99999;border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,0.3);overflow:hidden;display:none;transition:opacity 0.3s,transform 0.3s;opacity:0;transform:translateY(20px);';
@@ -30,28 +32,125 @@
   iframe.allow = 'clipboard-write';
   container.appendChild(iframe);
 
+  // ── Exit Intent Overlay ──
+  var overlay = document.createElement('div');
+  overlay.id = 'chatflow-exit-overlay';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);z-index:100000;display:none;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s;';
+
+  var popup = document.createElement('div');
+  popup.style.cssText = 'background:white;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;text-align:center;position:relative;box-shadow:0 25px 60px rgba(0,0,0,0.3);transform:translateY(30px);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);direction:rtl;';
+
+  var closeBtn = document.createElement('button');
+  closeBtn.innerHTML = '✕';
+  closeBtn.style.cssText = 'position:absolute;top:12px;left:12px;background:none;border:none;font-size:18px;color:#999;cursor:pointer;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background 0.2s;';
+  closeBtn.onmouseenter = function() { closeBtn.style.background = '#f3f4f6'; };
+  closeBtn.onmouseleave = function() { closeBtn.style.background = 'none'; };
+
+  popup.innerHTML = '<div style="font-size:48px;margin-bottom:12px;">🎁</div>' +
+    '<h3 style="font-size:20px;font-weight:700;color:#1f2937;margin:0 0 8px;">רגע לפני שעוזבים!</h3>' +
+    '<p style="font-size:14px;color:#6b7280;margin:0 0 20px;line-height:1.6;">יש לנו הצעה מיוחדת בשבילך.<br>רוצה לשמוע עליה?</p>';
+
+  var ctaBtn = document.createElement('button');
+  ctaBtn.textContent = 'כן, אני רוצה! 🎉';
+  ctaBtn.style.cssText = 'background:linear-gradient(135deg,#7c3aed,#ec4899);color:white;border:none;padding:12px 32px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;width:100%;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 15px rgba(124,58,237,0.3);';
+  ctaBtn.onmouseenter = function() { ctaBtn.style.transform = 'scale(1.03)'; ctaBtn.style.boxShadow = '0 6px 20px rgba(124,58,237,0.4)'; };
+  ctaBtn.onmouseleave = function() { ctaBtn.style.transform = 'scale(1)'; ctaBtn.style.boxShadow = '0 4px 15px rgba(124,58,237,0.3)'; };
+
+  var noBtn = document.createElement('button');
+  noBtn.textContent = 'לא תודה';
+  noBtn.style.cssText = 'background:none;border:none;color:#9ca3af;font-size:13px;cursor:pointer;margin-top:12px;padding:8px;';
+
+  popup.appendChild(closeBtn);
+  popup.appendChild(ctaBtn);
+  popup.appendChild(noBtn);
+  overlay.appendChild(popup);
+
   document.body.appendChild(container);
   document.body.appendChild(btn);
+  document.body.appendChild(overlay);
 
-  var open = false;
+  // ── State ──
+  var chatOpen = false;
+  var exitShown = false;
+
+  function openChat() {
+    chatOpen = true;
+    container.style.display = 'block';
+    setTimeout(function() {
+      container.style.opacity = '1';
+      container.style.transform = 'translateY(0)';
+    }, 10);
+    btn.innerHTML = closeSvg;
+  }
+
+  function closeChat() {
+    chatOpen = false;
+    container.style.opacity = '0';
+    container.style.transform = 'translateY(20px)';
+    setTimeout(function() { container.style.display = 'none'; }, 300);
+    btn.innerHTML = chatSvg;
+  }
+
+  function showExitOverlay() {
+    if (exitShown || chatOpen) return;
+    exitShown = true;
+    overlay.style.display = 'flex';
+    setTimeout(function() {
+      overlay.style.opacity = '1';
+      popup.style.transform = 'translateY(0)';
+    }, 10);
+  }
+
+  function hideExitOverlay() {
+    overlay.style.opacity = '0';
+    popup.style.transform = 'translateY(30px)';
+    setTimeout(function() { overlay.style.display = 'none'; }, 300);
+  }
+
+  // ── Toggle click ──
   btn.addEventListener('click', function() {
-    open = !open;
-    if (open) {
-      container.style.display = 'block';
-      setTimeout(function() {
-        container.style.opacity = '1';
-        container.style.transform = 'translateY(0)';
-      }, 10);
-      btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
-    } else {
-      container.style.opacity = '0';
-      container.style.transform = 'translateY(20px)';
-      setTimeout(function() { container.style.display = 'none'; }, 300);
-      btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
-    }
+    if (chatOpen) closeChat(); else openChat();
   });
 
-  // Mobile responsive
+  // ── Exit overlay actions ──
+  ctaBtn.addEventListener('click', function() {
+    hideExitOverlay();
+    setTimeout(openChat, 200);
+  });
+  closeBtn.addEventListener('click', hideExitOverlay);
+  noBtn.addEventListener('click', hideExitOverlay);
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) hideExitOverlay();
+  });
+
+  // ── Exit Intent Detection ──
+  // Desktop: mouse leaves top of page
+  document.addEventListener('mouseout', function(e) {
+    if (e.clientY <= 0) showExitOverlay();
+  });
+
+  // Mobile: back button (popstate)
+  var pushed = false;
+  setTimeout(function() {
+    if (!pushed) {
+      history.pushState({ chatflow: true }, '');
+      pushed = true;
+    }
+  }, 3000);
+  window.addEventListener('popstate', function(e) {
+    if (e.state && e.state.chatflow) return;
+    showExitOverlay();
+    history.pushState({ chatflow: true }, '');
+  });
+
+  // Mobile: tab switch (visibility change)
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) return;
+    // Show on return after being away
+    setTimeout(function() { showExitOverlay(); }, 500);
+  });
+
+  // ── Mobile responsive ──
   if (window.innerWidth <= 500) {
     container.style.width = 'calc(100vw - 20px)';
     container.style.height = 'calc(100vh - 100px)';
