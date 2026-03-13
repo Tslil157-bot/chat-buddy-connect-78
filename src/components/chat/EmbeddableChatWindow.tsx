@@ -24,7 +24,7 @@ interface EmbeddableChatWindowProps {
 }
 
 const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
-  const steps: ChatStep[] = (business.chat_steps as ChatStep[]) || [];
+  const steps: ChatStep[] = (business.chat_steps as unknown as ChatStep[]) || [];
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentStep, setCurrentStep] = useState<ChatStep | null>(null);
   const [isTyping, setIsTyping] = useState(false);
