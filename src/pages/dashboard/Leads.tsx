@@ -3,9 +3,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { format } from "date-fns";
 import { he } from "date-fns/locale";
-import { Download, Search } from "lucide-react";
+import { Download, Search, Building2, ChevronDown, ChevronUp } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface Lead {
   id: string;
@@ -21,13 +22,14 @@ const Leads = () => {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!user) return;
     const fetchLeads = async () => {
       const { data: businesses } = await supabase.from("businesses").select("id, name");
       if (!businesses || businesses.length === 0) { setLoading(false); return; }
-      
+
       const bizMap = Object.fromEntries(businesses.map(b => [b.id, b.name]));
       const { data } = await supabase
         .from("leads")
@@ -46,6 +48,23 @@ const Leads = () => {
     return l.business_name?.toLowerCase().includes(searchLower) ||
       JSON.stringify(l.collected_data).toLowerCase().includes(searchLower);
   });
+
+  // Group leads by business name
+  const groupedLeads = filteredLeads.reduce<Record<string, Lead[]>>((acc, lead) => {
+    const name = lead.business_name || "ללא עסק";
+    if (!acc[name]) acc[name] = [];
+    acc[name].push(lead);
+    return acc;
+  }, {});
+
+  const toggleGroup = (name: string) => {
+    setCollapsedGroups(prev => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  };
 
   const exportCSV = () => {
     if (leads.length === 0) return;
@@ -66,7 +85,7 @@ const Leads = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" dir="rtl">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">לידים</h1>
@@ -91,33 +110,73 @@ const Leads = () => {
         <div className="flex justify-center py-12">
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
-      ) : filteredLeads.length === 0 ? (
+      ) : Object.keys(groupedLeads).length === 0 ? (
         <div className="text-center py-16 bg-card rounded-xl border border-border">
           <p className="text-muted-foreground">{search ? "לא נמצאו תוצאות" : "עדיין אין לידים"}</p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {filteredLeads.map((lead) => (
-            <div key={lead.id} className="bg-card rounded-xl border border-border p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-foreground">{lead.business_name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {format(new Date(lead.created_at), "dd/MM/yyyy HH:mm", { locale: he })}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {Object.entries(lead.collected_data).map(([key, value]) => (
-                  <div key={key} className="text-sm">
-                    <span className="text-muted-foreground">{key}: </span>
-                    <span className="text-foreground font-medium">{value}</span>
+        <div className="space-y-4">
+          {Object.entries(groupedLeads).map(([businessName, businessLeads]) => {
+            const isCollapsed = collapsedGroups.has(businessName);
+            return (
+              <div key={businessName} className="rounded-xl border border-border overflow-hidden bg-card">
+                {/* Group header */}
+                <button
+                  onClick={() => toggleGroup(businessName)}
+                  className="w-full flex items-center gap-3 p-4 hover:bg-secondary/50 transition-colors"
+                >
+                  <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center flex-shrink-0">
+                    <Building2 className="w-4 h-4 text-primary-foreground" />
                   </div>
-                ))}
+                  <div className="flex-1 text-right">
+                    <span className="font-bold text-foreground">{businessName}</span>
+                    <span className="text-xs text-muted-foreground mr-2">({businessLeads.length} לידים)</span>
+                  </div>
+                  {isCollapsed ? (
+                    <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                  ) : (
+                    <ChevronUp className="w-4 h-4 text-muted-foreground" />
+                  )}
+                </button>
+
+                {/* Leads list */}
+                <AnimatePresence initial={false}>
+                  {!isCollapsed && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="border-t border-border divide-y divide-border">
+                        {businessLeads.map((lead) => (
+                          <div key={lead.id} className="p-4 hover:bg-secondary/30 transition-colors">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-xs text-muted-foreground">
+                                {format(new Date(lead.created_at), "dd/MM/yyyy HH:mm", { locale: he })}
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              {Object.entries(lead.collected_data).map(([key, value]) => (
+                                <div key={key} className="text-sm">
+                                  <span className="text-muted-foreground">{key}: </span>
+                                  <span className="text-foreground font-medium">{value}</span>
+                                </div>
+                              ))}
+                            </div>
+                            {lead.source_url && (
+                              <div className="mt-2 text-xs text-muted-foreground truncate">מקור: {lead.source_url}</div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-              {lead.source_url && (
-                <div className="mt-2 text-xs text-muted-foreground truncate">מקור: {lead.source_url}</div>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
