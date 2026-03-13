@@ -96,7 +96,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss }: ExitIntentO
 
             <div className="flex flex-col gap-3">
               <motion.button
-                onClick={() => { setShow(false); setDismissed(true); onStartChat(); }}
+                onClick={() => { handleDismiss(); onStartChat(); }}
                 className="min-h-[52px] rounded-xl text-primary-foreground font-bold px-6 py-3.5 transition-all flex items-center justify-center gap-2 text-base"
                 style={{
                   background: `linear-gradient(135deg, hsl(${accentHsl}), hsl(${glowHsl}))`,
