@@ -147,6 +147,11 @@ const ChatWindow = ({ businessType, fullPage = false, onClose }: ChatWindowProps
           <button className="w-8 h-8 rounded-full hover:bg-primary-foreground/10 flex items-center justify-center transition-colors">
             <MoreVertical className="w-4 h-4 text-primary-foreground/70" />
           </button>
+          {onClose && (
+            <button onClick={onClose} className="w-8 h-8 rounded-full hover:bg-primary-foreground/10 flex items-center justify-center transition-colors">
+              <X className="w-4 h-4 text-primary-foreground/70" />
+            </button>
+          )}
         </div>
       </div>
 
