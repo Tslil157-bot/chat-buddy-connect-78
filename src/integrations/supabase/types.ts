@@ -28,6 +28,7 @@ export type Database = {
           name: string
           owner_id: string
           primary_color: string
+          promotions: Json
           secondary_color: string
           text_color: string
           updated_at: string
@@ -47,6 +48,7 @@ export type Database = {
           name: string
           owner_id: string
           primary_color?: string
+          promotions?: Json
           secondary_color?: string
           text_color?: string
           updated_at?: string
@@ -66,6 +68,7 @@ export type Database = {
           name?: string
           owner_id?: string
           primary_color?: string
+          promotions?: Json
           secondary_color?: string
           text_color?: string
           updated_at?: string

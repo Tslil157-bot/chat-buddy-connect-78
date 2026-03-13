@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, Eye, EyeOff, Upload } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, EyeOff, Upload, MessageSquare } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import type { Database } from "@/integrations/supabase/types";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
@@ -42,6 +43,7 @@ const TEMPLATES = [
 const Businesses = () => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -275,6 +277,9 @@ const Businesses = () => {
                 </div>
               </div>
               <div className="flex items-center gap-1">
+                <Button variant="ghost" size="icon" onClick={() => navigate(`/dashboard/businesses/${biz.id}/edit`)} title="ניהול צ'אט ומבצעים">
+                  <MessageSquare className="w-4 h-4" />
+                </Button>
                 <Button variant="ghost" size="icon" onClick={() => toggleActive(biz)} title={biz.is_active ? "השבת" : "הפעל"}>
                   {biz.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                 </Button>

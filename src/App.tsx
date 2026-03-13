@@ -13,6 +13,7 @@ import Businesses from "./pages/dashboard/Businesses.tsx";
 import Leads from "./pages/dashboard/Leads.tsx";
 import EmbedCode from "./pages/dashboard/EmbedCode.tsx";
 import DashboardSettings from "./pages/dashboard/DashboardSettings.tsx";
+import BusinessEditor from "./pages/dashboard/BusinessEditor.tsx";
 import EmbedWidget from "./pages/EmbedWidget.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
@@ -32,6 +33,7 @@ const App = () => (
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route index element={<Overview />} />
               <Route path="businesses" element={<Businesses />} />
+              <Route path="businesses/:id/edit" element={<BusinessEditor />} />
               <Route path="leads" element={<Leads />} />
               <Route path="embed" element={<EmbedCode />} />
               <Route path="settings" element={<DashboardSettings />} />
