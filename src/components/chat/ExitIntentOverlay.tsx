@@ -109,7 +109,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss }: ExitIntentO
                 כן, אני רוצה!
               </motion.button>
               <button
-                onClick={() => { setShow(false); setDismissed(true); }}
+                onClick={handleDismiss}
                 className="min-h-[46px] rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm text-muted-foreground font-medium px-6 py-3 hover:bg-card transition-colors text-sm"
               >
                 אולי אחר כך
