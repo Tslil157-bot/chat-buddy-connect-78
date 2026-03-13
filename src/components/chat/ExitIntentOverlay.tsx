@@ -11,70 +11,15 @@ interface ExitIntentOverlayProps {
   onDismiss?: () => void;
 }
 
-const ExitIntentOverlay = ({ businessType, onStartChat }: ExitIntentOverlayProps) => {
-  const [show, setShow] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss }: ExitIntentOverlayProps) => {
   const flow = chatFlows[businessType];
   const content = demoSiteContent[businessType] || defaultDemoContent;
   const accentHsl = content.accent;
   const glowHsl = content.accentGlow;
 
-  useEffect(() => {
-    if (dismissed) return;
-
-    const handleMouseLeave = (e: MouseEvent) => {
-      if (e.clientY <= 5) setShow(true);
-    };
-
-    let lastScrollY = window.scrollY;
-    let scrollUpDistance = 0;
-    const handleScroll = () => {
-      const currentY = window.scrollY;
-      if (currentY < lastScrollY) {
-        scrollUpDistance += lastScrollY - currentY;
-        if (scrollUpDistance > 300 && currentY < 100) {
-          setShow(true);
-          scrollUpDistance = 0;
-        }
-      } else {
-        scrollUpDistance = 0;
-      }
-      lastScrollY = currentY;
-    };
-
-    const handleVisibility = () => {
-      if (document.visibilityState === "hidden") {
-        setTimeout(() => {
-          if (document.visibilityState === "visible" && !dismissed) {
-            setShow(true);
-          }
-        }, 500);
-      }
-    };
-
-    const handlePopState = () => {
-      if (!dismissed) {
-        setShow(true);
-        window.history.pushState(null, "", window.location.href);
-      }
-    };
-
-    window.history.pushState(null, "", window.location.href);
-
-    document.addEventListener("mousemove", handleMouseLeave);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    document.addEventListener("visibilitychange", handleVisibility);
-    window.addEventListener("popstate", handlePopState);
-
-    return () => {
-      document.removeEventListener("mousemove", handleMouseLeave);
-      window.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("visibilitychange", handleVisibility);
-      window.removeEventListener("popstate", handlePopState);
-    };
-  }, [dismissed]);
-
-  if (!show) return null;
+  const handleDismiss = () => {
+    onDismiss?.();
+  };
 
   return (
     <AnimatePresence>
