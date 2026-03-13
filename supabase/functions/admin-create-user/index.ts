@@ -30,7 +30,7 @@ serve(async (req) => {
     const { data: isAdmin } = await adminClient.rpc("has_role", { _user_id: caller.id, _role: "admin" });
     if (!isAdmin) throw new Error("Not authorized - admin only");
 
-    const { email, password, display_name } = await req.json();
+    const { email, password, display_name, business_id } = await req.json();
     if (!email || !password) throw new Error("Email and password required");
 
     // Create user with service role (won't affect caller session)
@@ -42,6 +42,18 @@ serve(async (req) => {
     });
 
     if (createError) throw createError;
+
+    // If a business_id was provided, assign ownership to the new user
+    if (business_id && newUser.user) {
+      const { error: updateError } = await adminClient
+        .from("businesses")
+        .update({ owner_id: newUser.user.id })
+        .eq("id", business_id);
+
+      if (updateError) {
+        console.error("Failed to assign business:", updateError.message);
+      }
+    }
 
     return new Response(JSON.stringify({ user: newUser.user }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
