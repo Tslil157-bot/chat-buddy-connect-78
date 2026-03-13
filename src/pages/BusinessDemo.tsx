@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, Star, ShoppingCart, Heart, Truck, Shield, Clock, Phone, Zap, ChevronLeft } from "lucide-react";
+import { ArrowRight, Star, ShoppingCart, Heart, Truck, Shield, Clock, Phone, Zap, ChevronLeft, X } from "lucide-react";
 import type { BusinessType } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
 import { ChatWidget } from "@/components/chat/ChatWindow";

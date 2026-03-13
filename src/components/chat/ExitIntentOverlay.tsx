@@ -8,6 +8,7 @@ import { demoSiteContent, defaultDemoContent } from "@/data/demoSiteContent";
 interface ExitIntentOverlayProps {
   businessType: BusinessType;
   onStartChat: () => void;
+  onDismiss?: () => void;
 }
 
 const ExitIntentOverlay = ({ businessType, onStartChat }: ExitIntentOverlayProps) => {
