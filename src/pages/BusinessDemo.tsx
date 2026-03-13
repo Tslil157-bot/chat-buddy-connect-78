@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, Star, ShoppingCart, Heart, Truck, Shield, Clock, Phone, Zap, ChevronLeft } from "lucide-react";
+import { ArrowRight, Star, ShoppingCart, Heart, Truck, Shield, Clock, Phone, Zap, ChevronLeft, X } from "lucide-react";
 import type { BusinessType } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
 import { ChatWidget } from "@/components/chat/ChatWindow";
@@ -98,17 +98,13 @@ const BusinessDemo = () => {
   const navigate = useNavigate();
   const [widgetOpen, setWidgetOpen] = useState(false);
   const [exitShown, setExitShown] = useState(false);
+  const [showExitIntent, setShowExitIntent] = useState(false);
 
   const businessType = type as BusinessType;
   const flow = chatFlows[businessType];
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setWidgetOpen(true), 2000);
-    return () => clearTimeout(timer);
   }, []);
 
   if (!flow) {
@@ -150,18 +146,23 @@ const BusinessDemo = () => {
         transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
       >
         <Zap className="w-4 h-4 animate-pulse" />
-        <span className="hidden sm:inline">זו הדגמה – העבר/י את העכבר למעלה כדי לראות את הצ׳אט קופץ בנטישה!</span>
-        <span className="sm:hidden">הדגמה – גלול מהר למעלה לראות צ׳אט נטישה!</span>
+        <span className="hidden sm:inline">זו הדגמה – לחץ על ה-X כדי לראות את הצ׳אט קופץ בנטישה!</span>
+        <span className="sm:hidden">הדגמה – לחץ X לראות צ׳אט נטישה!</span>
         <button
-          onClick={() => navigate("/")}
-          className="flex items-center gap-1 bg-background/20 hover:bg-background/30 px-3 py-1 rounded-full text-xs transition-all backdrop-blur-sm"
+          onClick={() => setShowExitIntent(true)}
+          className="flex items-center gap-1 bg-background/20 hover:bg-background/30 w-7 h-7 rounded-full text-xs transition-all backdrop-blur-sm justify-center"
         >
-          <ArrowRight className="w-3 h-3" />
-          חזרה
+          <X className="w-4 h-4" />
         </button>
       </motion.div>
 
-      <ExitIntentOverlay businessType={businessType} onStartChat={() => { setWidgetOpen(true); setExitShown(true); }} />
+      {showExitIntent && (
+        <ExitIntentOverlay
+          businessType={businessType}
+          onStartChat={() => { setWidgetOpen(true); setExitShown(true); setShowExitIntent(false); }}
+          onDismiss={() => setShowExitIntent(false)}
+        />
+      )}
       {widgetOpen && <ChatWidget businessType={businessType} defaultOpen={exitShown} />}
 
       {/* Header */}

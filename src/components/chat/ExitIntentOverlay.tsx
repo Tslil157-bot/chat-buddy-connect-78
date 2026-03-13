@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { X, Sparkles, MessageCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { BusinessType } from "@/data/chatFlows";
@@ -8,72 +7,18 @@ import { demoSiteContent, defaultDemoContent } from "@/data/demoSiteContent";
 interface ExitIntentOverlayProps {
   businessType: BusinessType;
   onStartChat: () => void;
+  onDismiss?: () => void;
 }
 
-const ExitIntentOverlay = ({ businessType, onStartChat }: ExitIntentOverlayProps) => {
-  const [show, setShow] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss }: ExitIntentOverlayProps) => {
   const flow = chatFlows[businessType];
   const content = demoSiteContent[businessType] || defaultDemoContent;
   const accentHsl = content.accent;
   const glowHsl = content.accentGlow;
 
-  useEffect(() => {
-    if (dismissed) return;
-
-    const handleMouseLeave = (e: MouseEvent) => {
-      if (e.clientY <= 5) setShow(true);
-    };
-
-    let lastScrollY = window.scrollY;
-    let scrollUpDistance = 0;
-    const handleScroll = () => {
-      const currentY = window.scrollY;
-      if (currentY < lastScrollY) {
-        scrollUpDistance += lastScrollY - currentY;
-        if (scrollUpDistance > 300 && currentY < 100) {
-          setShow(true);
-          scrollUpDistance = 0;
-        }
-      } else {
-        scrollUpDistance = 0;
-      }
-      lastScrollY = currentY;
-    };
-
-    const handleVisibility = () => {
-      if (document.visibilityState === "hidden") {
-        setTimeout(() => {
-          if (document.visibilityState === "visible" && !dismissed) {
-            setShow(true);
-          }
-        }, 500);
-      }
-    };
-
-    const handlePopState = () => {
-      if (!dismissed) {
-        setShow(true);
-        window.history.pushState(null, "", window.location.href);
-      }
-    };
-
-    window.history.pushState(null, "", window.location.href);
-
-    document.addEventListener("mousemove", handleMouseLeave);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    document.addEventListener("visibilitychange", handleVisibility);
-    window.addEventListener("popstate", handlePopState);
-
-    return () => {
-      document.removeEventListener("mousemove", handleMouseLeave);
-      window.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("visibilitychange", handleVisibility);
-      window.removeEventListener("popstate", handlePopState);
-    };
-  }, [dismissed]);
-
-  if (!show) return null;
+  const handleDismiss = () => {
+    onDismiss?.();
+  };
 
   return (
     <AnimatePresence>
@@ -82,7 +27,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat }: ExitIntentOverlayProps
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        onClick={() => { setShow(false); setDismissed(true); }}
+        onClick={handleDismiss}
       >
         {/* Blurred dark overlay */}
         <div className="absolute inset-0 bg-background/70 backdrop-blur-md" />
@@ -109,7 +54,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat }: ExitIntentOverlayProps
           />
 
           <button
-            onClick={() => { setShow(false); setDismissed(true); }}
+            onClick={handleDismiss}
             className="absolute top-4 left-4 w-8 h-8 rounded-full bg-muted/50 backdrop-blur-sm flex items-center justify-center hover:bg-muted transition-colors border border-border/30"
           >
             <X className="w-4 h-4 text-muted-foreground" />
@@ -150,7 +95,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat }: ExitIntentOverlayProps
 
             <div className="flex flex-col gap-3">
               <motion.button
-                onClick={() => { setShow(false); setDismissed(true); onStartChat(); }}
+                onClick={() => { handleDismiss(); onStartChat(); }}
                 className="min-h-[52px] rounded-xl text-primary-foreground font-bold px-6 py-3.5 transition-all flex items-center justify-center gap-2 text-base"
                 style={{
                   background: `linear-gradient(135deg, hsl(${accentHsl}), hsl(${glowHsl}))`,
@@ -163,7 +108,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat }: ExitIntentOverlayProps
                 כן, אני רוצה!
               </motion.button>
               <button
-                onClick={() => { setShow(false); setDismissed(true); }}
+                onClick={handleDismiss}
                 className="min-h-[46px] rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm text-muted-foreground font-medium px-6 py-3 hover:bg-card transition-colors text-sm"
               >
                 אולי אחר כך
