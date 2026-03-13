@@ -277,6 +277,9 @@ const Businesses = () => {
                 </div>
               </div>
               <div className="flex items-center gap-1">
+                <Button variant="ghost" size="icon" onClick={() => navigate(`/dashboard/businesses/${biz.id}/edit`)} title="ניהול צ'אט ומבצעים">
+                  <MessageSquare className="w-4 h-4" />
+                </Button>
                 <Button variant="ghost" size="icon" onClick={() => toggleActive(biz)} title={biz.is_active ? "השבת" : "הפעל"}>
                   {biz.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                 </Button>

@@ -33,6 +33,7 @@ const App = () => (
             <Route path="/dashboard" element={<DashboardLayout />}>
               <Route index element={<Overview />} />
               <Route path="businesses" element={<Businesses />} />
+              <Route path="businesses/:id/edit" element={<BusinessEditor />} />
               <Route path="leads" element={<Leads />} />
               <Route path="embed" element={<EmbedCode />} />
               <Route path="settings" element={<DashboardSettings />} />
