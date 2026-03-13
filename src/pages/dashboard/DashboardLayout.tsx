@@ -3,9 +3,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { MessageCircle, Menu } from "lucide-react";
+import { useLeadNotifications } from "@/hooks/useLeadNotifications";
 
 const DashboardLayout = () => {
   const { user, loading } = useAuth();
+  useLeadNotifications();
 
   if (loading) {
     return (

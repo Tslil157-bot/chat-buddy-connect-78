@@ -1,46 +1,113 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { Building2, Users, TrendingUp, MessageCircle } from "lucide-react";
+import { Building2, Users, TrendingUp, MessageCircle, BarChart3 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
+import { format, subDays, startOfDay, parseISO } from "date-fns";
+import { he } from "date-fns/locale";
+
+interface Lead {
+  id: string;
+  business_id: string;
+  created_at: string;
+}
+
+interface BusinessInfo {
+  id: string;
+  name: string;
+  is_active: boolean;
+}
+
+const CHART_COLORS = [
+  "hsl(262, 83%, 58%)",
+  "hsl(330, 80%, 60%)",
+  "hsl(185, 96%, 55%)",
+  "hsl(38, 92%, 50%)",
+  "hsl(152, 76%, 42%)",
+  "hsl(4, 80%, 55%)",
+];
 
 const Overview = () => {
   const { user } = useAuth();
-  const [stats, setStats] = useState({ businesses: 0, leads: 0, activeBusinesses: 0 });
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [businesses, setBusinesses] = useState<BusinessInfo[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user) return;
-    const fetchStats = async () => {
-      const { count: bizCount } = await supabase.from("businesses").select("*", { count: "exact", head: true });
-      const { count: activeCount } = await supabase.from("businesses").select("*", { count: "exact", head: true }).eq("is_active", true);
-      
-      // Get leads count for user's businesses
-      const { data: bizIds } = await supabase.from("businesses").select("id");
-      let leadCount = 0;
-      if (bizIds && bizIds.length > 0) {
-        const { count } = await supabase.from("leads").select("*", { count: "exact", head: true }).in("business_id", bizIds.map(b => b.id));
-        leadCount = count || 0;
+    const fetchData = async () => {
+      const { data: bizData } = await supabase.from("businesses").select("id, name, is_active");
+      const bizList = bizData || [];
+      setBusinesses(bizList);
+
+      if (bizList.length > 0) {
+        const { data: leadsData } = await supabase
+          .from("leads")
+          .select("id, business_id, created_at")
+          .in("business_id", bizList.map(b => b.id))
+          .order("created_at", { ascending: true });
+        setLeads(leadsData || []);
       }
-      
-      setStats({ businesses: bizCount || 0, leads: leadCount, activeBusinesses: activeCount || 0 });
+      setLoading(false);
     };
-    fetchStats();
+    fetchData();
   }, [user]);
 
+  // Last 14 days trend
+  const trendData = useMemo(() => {
+    const days: { date: string; count: number }[] = [];
+    for (let i = 13; i >= 0; i--) {
+      const day = startOfDay(subDays(new Date(), i));
+      const dayStr = format(day, "yyyy-MM-dd");
+      const label = format(day, "dd/MM", { locale: he });
+      const count = leads.filter(l => format(parseISO(l.created_at), "yyyy-MM-dd") === dayStr).length;
+      days.push({ date: label, count });
+    }
+    return days;
+  }, [leads]);
+
+  // Per-business breakdown
+  const bizBreakdown = useMemo(() => {
+    const bizMap = Object.fromEntries(businesses.map(b => [b.id, b.name]));
+    const counts: Record<string, number> = {};
+    leads.forEach(l => {
+      const name = bizMap[l.business_id] || "אחר";
+      counts[name] = (counts[name] || 0) + 1;
+    });
+    return Object.entries(counts)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+  }, [leads, businesses]);
+
+  const activeCount = businesses.filter(b => b.is_active).length;
+
   const cards = [
-    { label: "עסקים", value: stats.businesses, icon: Building2, color: "from-primary to-primary/70" },
-    { label: "עסקים פעילים", value: stats.activeBusinesses, icon: TrendingUp, color: "from-green-500 to-emerald-600" },
-    { label: "לידים", value: stats.leads, icon: Users, color: "from-amber-500 to-orange-600" },
+    { label: "עסקים", value: businesses.length, icon: Building2, color: "from-primary to-primary/70" },
+    { label: "עסקים פעילים", value: activeCount, icon: TrendingUp, color: "from-green-500 to-emerald-600" },
+    { label: "לידים", value: leads.length, icon: Users, color: "from-amber-500 to-orange-600" },
   ];
 
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="bg-card border border-border rounded-lg px-3 py-2 shadow-lg">
+          <p className="text-xs text-muted-foreground">{label}</p>
+          <p className="text-sm font-bold text-foreground">{payload[0].value} לידים</p>
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" dir="rtl">
       <div>
         <h1 className="text-2xl font-bold text-foreground">שלום! 👋</h1>
         <p className="text-muted-foreground">הנה סיכום המערכת שלך</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {cards.map((card) => (
           <div key={card.label} className="bg-card rounded-xl border border-border p-5 hover:shadow-card-hover transition-shadow">
             <div className="flex items-center justify-between mb-3">
@@ -49,22 +116,107 @@ const Overview = () => {
                 <card.icon className="w-5 h-5 text-primary-foreground" />
               </div>
             </div>
-            <div className="text-3xl font-bold text-foreground">{card.value}</div>
+            <div className="text-3xl font-bold text-foreground">{loading ? "—" : card.value}</div>
           </div>
         ))}
       </div>
 
-      <div className="bg-card rounded-xl border border-border p-6">
-        <h2 className="text-lg font-bold text-foreground mb-2">מתחילים?</h2>
-        <p className="text-muted-foreground text-sm mb-4">צור את העסק הראשון שלך והתחל לאסוף לידים</p>
-        <Link
-          to="/dashboard/businesses"
-          className="inline-flex items-center gap-2 gradient-cta text-primary-foreground px-5 py-2.5 rounded-lg font-medium hover:opacity-90 transition-opacity"
-        >
-          <MessageCircle className="w-4 h-4" />
-          צור עסק חדש
-        </Link>
-      </div>
+      {/* Charts */}
+      {!loading && leads.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Trend chart */}
+          <div className="lg:col-span-2 bg-card rounded-xl border border-border p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <BarChart3 className="w-4 h-4 text-primary" />
+              <h2 className="font-bold text-foreground">לידים ב-14 ימים אחרונים</h2>
+            </div>
+            <ResponsiveContainer width="100%" height={220}>
+              <AreaChart data={trendData}>
+                <defs>
+                  <linearGradient id="colorLeads" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(262, 83%, 58%)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="hsl(262, 83%, 58%)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="date" tick={{ fill: "hsl(240, 5%, 55%)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: "hsl(240, 5%, 55%)", fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <Tooltip content={<CustomTooltip />} />
+                <Area
+                  type="monotone"
+                  dataKey="count"
+                  stroke="hsl(262, 83%, 58%)"
+                  strokeWidth={2.5}
+                  fillOpacity={1}
+                  fill="url(#colorLeads)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Pie chart */}
+          <div className="bg-card rounded-xl border border-border p-5">
+            <div className="flex items-center gap-2 mb-4">
+              <Building2 className="w-4 h-4 text-primary" />
+              <h2 className="font-bold text-foreground">לפי עסק</h2>
+            </div>
+            <ResponsiveContainer width="100%" height={180}>
+              <PieChart>
+                <Pie
+                  data={bizBreakdown}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={45}
+                  outerRadius={75}
+                  dataKey="value"
+                  paddingAngle={3}
+                  stroke="none"
+                >
+                  {bizBreakdown.map((_, i) => (
+                    <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  content={({ active, payload }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="bg-card border border-border rounded-lg px-3 py-2 shadow-lg">
+                          <p className="text-xs text-foreground font-medium">{payload[0].name}</p>
+                          <p className="text-sm font-bold text-primary">{payload[0].value} לידים</p>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="space-y-1.5 mt-2">
+              {bizBreakdown.slice(0, 4).map((biz, i) => (
+                <div key={biz.name} className="flex items-center gap-2 text-xs">
+                  <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: CHART_COLORS[i % CHART_COLORS.length] }} />
+                  <span className="text-muted-foreground truncate flex-1">{biz.name}</span>
+                  <span className="text-foreground font-medium">{biz.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quick start */}
+      {!loading && businesses.length === 0 && (
+        <div className="bg-card rounded-xl border border-border p-6">
+          <h2 className="text-lg font-bold text-foreground mb-2">מתחילים?</h2>
+          <p className="text-muted-foreground text-sm mb-4">צור את העסק הראשון שלך והתחל לאסוף לידים</p>
+          <Link
+            to="/dashboard/businesses"
+            className="inline-flex items-center gap-2 gradient-cta text-primary-foreground px-5 py-2.5 rounded-lg font-medium hover:opacity-90 transition-opacity"
+          >
+            <MessageCircle className="w-4 h-4" />
+            צור עסק חדש
+          </Link>
+        </div>
+      )}
     </div>
   );
 };
