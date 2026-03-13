@@ -1,33 +1,36 @@
-import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, MousePointer } from "lucide-react";
+import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, MousePointer, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 
-const businessTypes: { type: string; emoji: string; name: string; desc: string }[] = [
-  { type: "fruits", emoji: "🍎", name: "חנות פירות", desc: "סלי פירות, מבצעים" },
-  { type: "realestate", emoji: "🏠", name: "נדל\"ן", desc: "קנייה, השכרה" },
-  { type: "ambulance", emoji: "🚑", name: "אמבולנס", desc: "הסעות רפואיות" },
-  { type: "cellular", emoji: "📱", name: "מוקד סלולר", desc: "חבילות, שדרוגים" },
-  { type: "restaurant", emoji: "🍕", name: "מסעדה", desc: "הזמנות, משלוחים" },
-  { type: "beauty", emoji: "💅", name: "מכון יופי", desc: "טיפולים, תורים" },
-  { type: "gym", emoji: "💪", name: "חדר כושר", desc: "מנויים, חוגים" },
-  { type: "lawyer", emoji: "⚖️", name: "עורך דין", desc: "ייעוץ משפטי" },
-  { type: "clinic", emoji: "🦷", name: "מרפאת שיניים", desc: "בדיקות, טיפולים" },
-  { type: "cleaning", emoji: "🧹", name: "ניקיון", desc: "דירות, משרדים" },
-  { type: "garage", emoji: "🔧", name: "מוסך", desc: "טיפולים, תיקונים" },
-  { type: "insurance", emoji: "🛡️", name: "ביטוח", desc: "רכב, דירה, בריאות" },
-  { type: "photography", emoji: "📸", name: "צלם", desc: "חתונות, אירועים" },
-  { type: "pets", emoji: "🐾", name: "חיות מחמד", desc: "מזון, וטרינר" },
-  { type: "flowers", emoji: "💐", name: "פרחים", desc: "זרים, משלוחים" },
-  { type: "travel", emoji: "✈️", name: "נסיעות", desc: "חופשות, דילים" },
-  { type: "fashion", emoji: "👗", name: "אופנה", desc: "בוטיק, בגדים" },
-  { type: "headcovers", emoji: "🧕", name: "כיסויי ראש", desc: "מטפחות, טורבנים" },
-  { type: "jewelry", emoji: "💎", name: "תכשיטים", desc: "זהב, יהלומים" },
-  { type: "shoes", emoji: "👟", name: "נעליים", desc: "ספורט, אלגנט" },
-  { type: "electronics", emoji: "🖥️", name: "אלקטרוניקה", desc: "מחשבים, גאדג׳טים" },
-  { type: "furniture", emoji: "🛋️", name: "רהיטים", desc: "סלון, חדר שינה" },
-  { type: "cosmetics", emoji: "💄", name: "קוסמטיקה", desc: "איפור, טיפוח" },
-  { type: "baby", emoji: "👶", name: "תינוקות", desc: "עגלות, ביגוד" },
+const businessTypes: { type: string; emoji: string; name: string; desc: string; category: string }[] = [
+  { type: "fruits", emoji: "🍎", name: "חנות פירות", desc: "סלי פירות, מבצעים", category: "קמעונאות" },
+  { type: "restaurant", emoji: "🍕", name: "מסעדה", desc: "הזמנות, משלוחים", category: "קמעונאות" },
+  { type: "flowers", emoji: "💐", name: "פרחים", desc: "זרים, משלוחים", category: "קמעונאות" },
+  { type: "pets", emoji: "🐾", name: "חיות מחמד", desc: "מזון, וטרינר", category: "קמעונאות" },
+  { type: "fashion", emoji: "👗", name: "אופנה", desc: "בוטיק, בגדים", category: "אופנה ויופי" },
+  { type: "headcovers", emoji: "🧕", name: "כיסויי ראש", desc: "מטפחות, טורבנים", category: "אופנה ויופי" },
+  { type: "jewelry", emoji: "💎", name: "תכשיטים", desc: "זהב, יהלומים", category: "אופנה ויופי" },
+  { type: "shoes", emoji: "👟", name: "נעליים", desc: "ספורט, אלגנט", category: "אופנה ויופי" },
+  { type: "beauty", emoji: "💅", name: "מכון יופי", desc: "טיפולים, תורים", category: "אופנה ויופי" },
+  { type: "cosmetics", emoji: "💄", name: "קוסמטיקה", desc: "איפור, טיפוח", category: "אופנה ויופי" },
+  { type: "realestate", emoji: "🏠", name: "נדל\"ן", desc: "קנייה, השכרה", category: "שירותים" },
+  { type: "lawyer", emoji: "⚖️", name: "עורך דין", desc: "ייעוץ משפטי", category: "שירותים" },
+  { type: "insurance", emoji: "🛡️", name: "ביטוח", desc: "רכב, דירה, בריאות", category: "שירותים" },
+  { type: "cleaning", emoji: "🧹", name: "ניקיון", desc: "דירות, משרדים", category: "שירותים" },
+  { type: "photography", emoji: "📸", name: "צלם", desc: "חתונות, אירועים", category: "שירותים" },
+  { type: "travel", emoji: "✈️", name: "נסיעות", desc: "חופשות, דילים", category: "שירותים" },
+  { type: "ambulance", emoji: "🚑", name: "אמבולנס", desc: "הסעות רפואיות", category: "בריאות וספורט" },
+  { type: "clinic", emoji: "🦷", name: "מרפאת שיניים", desc: "בדיקות, טיפולים", category: "בריאות וספורט" },
+  { type: "gym", emoji: "💪", name: "חדר כושר", desc: "מנויים, חוגים", category: "בריאות וספורט" },
+  { type: "cellular", emoji: "📱", name: "מוקד סלולר", desc: "חבילות, שדרוגים", category: "טכנולוגיה ובית" },
+  { type: "electronics", emoji: "🖥️", name: "אלקטרוניקה", desc: "מחשבים, גאדג׳טים", category: "טכנולוגיה ובית" },
+  { type: "furniture", emoji: "🛋️", name: "רהיטים", desc: "סלון, חדר שינה", category: "טכנולוגיה ובית" },
+  { type: "baby", emoji: "👶", name: "תינוקות", desc: "עגלות, ביגוד", category: "טכנולוגיה ובית" },
+  { type: "garage", emoji: "🔧", name: "מוסך", desc: "טיפולים, תיקונים", category: "טכנולוגיה ובית" },
 ];
+
+const categories = ["הכל", "קמעונאות", "אופנה ויופי", "שירותים", "בריאות וספורט", "טכנולוגיה ובית"];
 
 const stats = [
   { value: "95%", label: "שיעור מענה" },
@@ -44,29 +47,34 @@ const features = [
 
 const Index = () => {
   const navigate = useNavigate();
+  const [activeCategory, setActiveCategory] = useState("הכל");
+
+  const filteredTypes = activeCategory === "הכל"
+    ? businessTypes
+    : businessTypes.filter((b) => b.category === activeCategory);
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden" dir="rtl">
       {/* Background effects */}
       <div className="fixed inset-0 gradient-hero pointer-events-none" />
       <div className="fixed top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-primary/5 blur-[120px] pointer-events-none animate-pulse-glow" />
-      <div className="fixed bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-brand-pink/5 blur-[100px] pointer-events-none animate-pulse-glow" style={{ animationDelay: '1s' }} />
+      <div className="fixed bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-brand-pink/5 blur-[100px] pointer-events-none animate-pulse-glow" style={{ animationDelay: "1s" }} />
 
       {/* Hero */}
-      <div className="relative z-10 max-w-4xl mx-auto px-4 pt-16 pb-8 text-center">
+      <div className="relative z-10 max-w-4xl mx-auto px-4 pt-14 pb-6 text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm font-medium mb-8 glow-ring">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm font-medium mb-6 glow-ring">
             <Sparkles className="w-4 h-4 text-primary" />
             <span className="text-foreground">הצ׳אט בוט שמגדיל מכירות</span>
           </div>
         </motion.div>
 
         <motion.h1
-          className="text-5xl sm:text-7xl font-black mb-6 leading-[1.1] tracking-tight font-display"
+          className="text-4xl sm:text-6xl lg:text-7xl font-black mb-5 leading-[1.1] tracking-tight font-display"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1 }}
@@ -77,7 +85,7 @@ const Index = () => {
         </motion.h1>
 
         <motion.p
-          className="text-muted-foreground text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
+          className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto mb-8 leading-relaxed"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
@@ -86,93 +94,110 @@ const Index = () => {
           והמערכת מובילה אותו עד לסגירה ב-WhatsApp
         </motion.p>
 
-        {/* Exit intent highlight */}
+        {/* Stats */}
         <motion.div
-          className="max-w-xl mx-auto mb-10 p-4 rounded-2xl glass-strong glow-ring"
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
+          className="grid grid-cols-4 gap-2 sm:gap-6 max-w-lg mx-auto mb-8"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
         >
-          <div className="flex items-center gap-3 justify-center mb-2">
-            <div className="w-10 h-10 rounded-xl gradient-cta flex items-center justify-center shadow-float">
-              <MousePointer className="w-5 h-5 text-primary-foreground" />
+          {stats.map((s) => (
+            <div key={s.label} className="p-3 rounded-xl glass-strong text-center">
+              <div className="text-xl sm:text-2xl font-black text-gradient font-display">{s.value}</div>
+              <div className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">{s.label}</div>
             </div>
-            <h3 className="text-lg font-black text-foreground">🚀 קופץ בזמן נטישה!</h3>
-          </div>
-          <p className="text-muted-foreground text-sm leading-relaxed">
-            כשגולש מנסה לעזוב את האתר – הצ׳אט קופץ אוטומטית עם הצעה מפתה.
-            <br />
-            <strong className="text-foreground">בחר/י תחום למטה ולחצ/י "ראה הדגמה באתר" כדי לחוות את זה! 👇</strong>
-          </p>
+          ))}
         </motion.div>
 
-        {/* Stats bar */}
+        {/* Feature pills */}
         <motion.div
-          className="flex flex-wrap justify-center gap-6 sm:gap-10 mb-10"
+          className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          {stats.map((s) => (
-            <div key={s.label} className="text-center">
-              <div className="text-2xl sm:text-3xl font-black text-gradient font-display">{s.value}</div>
-              <div className="text-xs text-muted-foreground mt-1">{s.label}</div>
+          {features.map((f) => (
+            <div key={f.title} className="flex items-center gap-2 px-4 py-2.5 rounded-full glass-strong">
+              <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center flex-shrink-0">
+                <f.icon className="w-4 h-4 text-primary-foreground" />
+              </div>
+              <div className="text-right">
+                <div className="text-xs font-bold text-foreground leading-tight">{f.title}</div>
+                <div className="text-[10px] text-muted-foreground leading-tight">{f.desc}</div>
+              </div>
             </div>
           ))}
         </motion.div>
 
-        {/* Feature cards */}
+        {/* Exit intent CTA */}
         <motion.div
-          className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-8"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          className="max-w-md mx-auto mb-6 p-3 rounded-2xl glass-strong border border-primary/20"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, delay: 0.5 }}
         >
-          {features.map((f) => (
-            <div key={f.title} className="flex items-center gap-3 p-3 rounded-xl glass text-right">
-              <div className="w-10 h-10 rounded-lg gradient-primary flex items-center justify-center flex-shrink-0">
-                <f.icon className="w-5 h-5 text-primary-foreground" />
-              </div>
-              <div>
-                <div className="text-sm font-bold text-foreground">{f.title}</div>
-                <div className="text-xs text-muted-foreground">{f.desc}</div>
-              </div>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          className="flex flex-col items-center gap-2 text-muted-foreground"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-        >
-          <span className="text-sm">בחר תחום עסקי לדוגמה חיה</span>
-          <ChevronDown className="w-5 h-5 animate-float" />
+          <div className="flex items-center gap-2 justify-center">
+            <MousePointer className="w-4 h-4 text-primary" />
+            <p className="text-xs text-muted-foreground">
+              <strong className="text-foreground">🚀 קופץ בזמן נטישה!</strong>{" "}
+              בחר/י תחום למטה כדי לחוות את זה 👇
+            </p>
+          </div>
         </motion.div>
       </div>
 
-      {/* Business selector */}
+      {/* Category filter + Grid */}
       <div className="relative z-10 max-w-5xl mx-auto px-4 pb-16">
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
-          {businessTypes.map((biz, i) => (
+        {/* Category tabs */}
+        <motion.div
+          className="flex gap-1.5 overflow-x-auto pb-4 mb-5 scrollbar-none justify-start sm:justify-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+        >
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all duration-300 flex-shrink-0 ${
+                activeCategory === cat
+                  ? "gradient-cta text-primary-foreground shadow-float"
+                  : "glass text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </motion.div>
+
+        {/* Business cards grid */}
+        <motion.div
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"
+          layout
+        >
+          {filteredTypes.map((biz, i) => (
             <motion.button
               key={biz.type}
               onClick={() => navigate(`/demo/${biz.type}`)}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.5 + i * 0.02 }}
-              className="group relative flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-300 min-h-[44px] glass hover:glow-ring hover:scale-[1.03]"
+              layout
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.3, delay: i * 0.02 }}
+              className="group relative flex flex-col items-center gap-2.5 p-4 sm:p-5 rounded-2xl transition-all duration-300 glass hover:glass-strong hover:glow-ring hover:scale-[1.03] hover:shadow-card-hover"
             >
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl transition-all duration-300 bg-secondary group-hover:scale-110 group-hover:gradient-primary group-hover:shadow-float">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl transition-all duration-300 bg-secondary group-hover:gradient-primary group-hover:shadow-float group-hover:scale-110">
                 {biz.emoji}
               </div>
-              <span className="text-xs font-bold text-foreground">{biz.name}</span>
-              <span className="text-[10px] text-muted-foreground leading-tight">{biz.desc}</span>
+              <div className="text-center">
+                <span className="text-sm font-bold text-foreground block">{biz.name}</span>
+                <span className="text-[11px] text-muted-foreground leading-tight">{biz.desc}</span>
+              </div>
+              <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" style={{ background: "radial-gradient(circle at 50% 0%, hsl(262 83% 58% / 0.08) 0%, transparent 70%)" }} />
+              <ArrowLeft className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:translate-x-[-4px] absolute bottom-3 left-3" />
             </motion.button>
           ))}
-        </div>
+        </motion.div>
       </div>
     </div>
   );
