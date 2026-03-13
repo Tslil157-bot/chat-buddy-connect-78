@@ -1,0 +1,296 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { Plus, Pencil, Trash2, Eye, EyeOff, Upload } from "lucide-react";
+import type { Database } from "@/integrations/supabase/types";
+
+type Business = Database["public"]["Tables"]["businesses"]["Row"];
+
+const TEMPLATES = [
+  { value: "fruits", label: "🍎 חנות פירות" },
+  { value: "realestate", label: "🏠 נדל\"ן" },
+  { value: "restaurant", label: "🍕 מסעדה" },
+  { value: "beauty", label: "💅 מכון יופי" },
+  { value: "gym", label: "💪 חדר כושר" },
+  { value: "lawyer", label: "⚖️ עורך דין" },
+  { value: "dental", label: "🦷 מרפאת שיניים" },
+  { value: "cleaning", label: "🧹 ניקיון" },
+  { value: "garage", label: "🔧 מוסך" },
+  { value: "insurance", label: "🛡️ ביטוח" },
+  { value: "photographer", label: "📸 צלם" },
+  { value: "pets", label: "🐾 חיות מחמד" },
+  { value: "flowers", label: "💐 חנות פרחים" },
+  { value: "travel", label: "✈️ סוכנות נסיעות" },
+  { value: "fashion", label: "👗 אופנה" },
+  { value: "headcovers", label: "🧕 כיסויי ראש" },
+  { value: "jewelry", label: "💎 תכשיטים" },
+  { value: "shoes", label: "👟 נעליים" },
+  { value: "electronics", label: "📱 אלקטרוניקה" },
+  { value: "furniture", label: "🛋️ רהיטים" },
+  { value: "cosmetics", label: "💄 קוסמטיקה" },
+  { value: "baby", label: "👶 תינוקות" },
+  { value: "ambulance", label: "🚑 אמבולנס" },
+  { value: "cellular", label: "📱 סלולר" },
+  { value: "general", label: "💼 כללי" },
+];
+
+const Businesses = () => {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingBiz, setEditingBiz] = useState<Business | null>(null);
+
+  // Form state
+  const [name, setName] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [businessType, setBusinessType] = useState("general");
+  const [primaryColor, setPrimaryColor] = useState("#7c3aed");
+  const [secondaryColor, setSecondaryColor] = useState("#ec4899");
+  const [bgColor, setBgColor] = useState("#0f0f11");
+  const [textColor, setTextColor] = useState("#f2f2f2");
+  const [welcomeMsg, setWelcomeMsg] = useState("שלום! 👋 איך אפשר לעזור?");
+  const [exitMsg, setExitMsg] = useState("חכה! יש לנו הצעה מיוחדת בשבילך 🎁");
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+
+  const fetchBusinesses = async () => {
+    const { data } = await supabase.from("businesses").select("*").order("created_at", { ascending: false });
+    setBusinesses(data || []);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchBusinesses(); }, []);
+
+  const resetForm = () => {
+    setName(""); setWhatsapp(""); setBusinessType("general");
+    setPrimaryColor("#7c3aed"); setSecondaryColor("#ec4899");
+    setBgColor("#0f0f11"); setTextColor("#f2f2f2");
+    setWelcomeMsg("שלום! 👋 איך אפשר לעזור?");
+    setExitMsg("חכה! יש לנו הצעה מיוחדת בשבילך 🎁");
+    setLogoFile(null); setLogoPreview(null); setEditingBiz(null);
+  };
+
+  const openEdit = (biz: Business) => {
+    setEditingBiz(biz);
+    setName(biz.name); setWhatsapp(biz.whatsapp_number);
+    setBusinessType(biz.business_type); setPrimaryColor(biz.primary_color);
+    setSecondaryColor(biz.secondary_color); setBgColor(biz.background_color);
+    setTextColor(biz.text_color); setWelcomeMsg(biz.welcome_message);
+    setExitMsg(biz.exit_intent_message);
+    setLogoPreview(biz.logo_url); setLogoFile(null);
+    setDialogOpen(true);
+  };
+
+  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setLogoFile(file);
+      setLogoPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+
+    let logoUrl = editingBiz?.logo_url || null;
+
+    if (logoFile) {
+      const ext = logoFile.name.split(".").pop();
+      const path = `${user.id}/${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from("logos").upload(path, logoFile);
+      if (uploadError) {
+        toast({ title: "שגיאה בהעלאת הלוגו", variant: "destructive" });
+        return;
+      }
+      const { data: { publicUrl } } = supabase.storage.from("logos").getPublicUrl(path);
+      logoUrl = publicUrl;
+    }
+
+    const payload = {
+      name, whatsapp_number: whatsapp, business_type: businessType,
+      primary_color: primaryColor, secondary_color: secondaryColor,
+      background_color: bgColor, text_color: textColor,
+      welcome_message: welcomeMsg, exit_intent_message: exitMsg,
+      logo_url: logoUrl, owner_id: user.id,
+    };
+
+    if (editingBiz) {
+      const { error } = await supabase.from("businesses").update(payload).eq("id", editingBiz.id);
+      if (error) { toast({ title: "שגיאה בעדכון", variant: "destructive" }); return; }
+      toast({ title: "העסק עודכן בהצלחה! ✅" });
+    } else {
+      const { error } = await supabase.from("businesses").insert(payload);
+      if (error) { toast({ title: "שגיאה ביצירת העסק", variant: "destructive" }); return; }
+      toast({ title: "העסק נוצר בהצלחה! 🎉" });
+    }
+
+    setDialogOpen(false);
+    resetForm();
+    fetchBusinesses();
+  };
+
+  const toggleActive = async (biz: Business) => {
+    await supabase.from("businesses").update({ is_active: !biz.is_active }).eq("id", biz.id);
+    fetchBusinesses();
+  };
+
+  const deleteBiz = async (id: string) => {
+    if (!confirm("בטוח שברצונך למחוק עסק זה?")) return;
+    await supabase.from("businesses").delete().eq("id", id);
+    fetchBusinesses();
+    toast({ title: "העסק נמחק" });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">העסקים שלי</h1>
+          <p className="text-muted-foreground text-sm">נהל את העסקים וההגדרות שלהם</p>
+        </div>
+        <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) resetForm(); }}>
+          <DialogTrigger asChild>
+            <Button className="gradient-cta text-primary-foreground">
+              <Plus className="w-4 h-4 ml-2" /> הוסף עסק
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto" dir="rtl">
+            <DialogHeader>
+              <DialogTitle>{editingBiz ? "עריכת עסק" : "הוספת עסק חדש"}</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+              <div>
+                <label className="text-sm font-medium mb-1 block">שם העסק</label>
+                <Input value={name} onChange={(e) => setName(e.target.value)} required placeholder="שם העסק" />
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">מספר WhatsApp</label>
+                <Input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} required placeholder="972501234567" dir="ltr" />
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">תבנית</label>
+                <select
+                  value={businessType}
+                  onChange={(e) => setBusinessType(e.target.value)}
+                  className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  {TEMPLATES.map((t) => (
+                    <option key={t.value} value={t.value}>{t.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">לוגו</label>
+                <div className="flex items-center gap-3">
+                  {logoPreview && (
+                    <img src={logoPreview} alt="Logo" className="w-12 h-12 rounded-lg object-cover border border-border" />
+                  )}
+                  <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-sm">
+                    <Upload className="w-4 h-4" /> העלה לוגו
+                    <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
+                  </label>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-sm font-medium mb-1 block">צבע ראשי</label>
+                  <div className="flex items-center gap-2">
+                    <input type="color" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+                    <Input value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} dir="ltr" className="flex-1" />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">צבע משני</label>
+                  <div className="flex items-center gap-2">
+                    <input type="color" value={secondaryColor} onChange={(e) => setSecondaryColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+                    <Input value={secondaryColor} onChange={(e) => setSecondaryColor(e.target.value)} dir="ltr" className="flex-1" />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">צבע רקע</label>
+                  <div className="flex items-center gap-2">
+                    <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+                    <Input value={bgColor} onChange={(e) => setBgColor(e.target.value)} dir="ltr" className="flex-1" />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">צבע טקסט</label>
+                  <div className="flex items-center gap-2">
+                    <input type="color" value={textColor} onChange={(e) => setTextColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+                    <Input value={textColor} onChange={(e) => setTextColor(e.target.value)} dir="ltr" className="flex-1" />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">הודעת פתיחה</label>
+                <Textarea value={welcomeMsg} onChange={(e) => setWelcomeMsg(e.target.value)} rows={2} />
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">הודעת נטישה (Exit Intent)</label>
+                <Textarea value={exitMsg} onChange={(e) => setExitMsg(e.target.value)} rows={2} />
+              </div>
+              <Button type="submit" className="w-full gradient-cta text-primary-foreground h-11">
+                {editingBiz ? "עדכן עסק" : "צור עסק"}
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center py-12">
+          <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : businesses.length === 0 ? (
+        <div className="text-center py-16 bg-card rounded-xl border border-border">
+          <p className="text-muted-foreground text-lg mb-2">עדיין אין עסקים</p>
+          <p className="text-muted-foreground text-sm">לחץ על "הוסף עסק" כדי להתחיל</p>
+        </div>
+      ) : (
+        <div className="grid gap-4">
+          {businesses.map((biz) => (
+            <div key={biz.id} className="bg-card rounded-xl border border-border p-5 flex items-center gap-4">
+              {biz.logo_url ? (
+                <img src={biz.logo_url} alt={biz.name} className="w-12 h-12 rounded-lg object-cover" />
+              ) : (
+                <div className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl" style={{ background: biz.primary_color }}>
+                  {TEMPLATES.find(t => t.value === biz.business_type)?.label.split(" ")[0] || "💼"}
+                </div>
+              )}
+              <div className="flex-1 min-w-0">
+                <div className="font-bold text-foreground truncate">{biz.name}</div>
+                <div className="text-sm text-muted-foreground flex items-center gap-2">
+                  <span className={`w-2 h-2 rounded-full ${biz.is_active ? "bg-green-500" : "bg-muted-foreground"}`} />
+                  {biz.is_active ? "פעיל" : "מושבת"}
+                  <span>•</span>
+                  <span>{TEMPLATES.find(t => t.value === biz.business_type)?.label || biz.business_type}</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-1">
+                <Button variant="ghost" size="icon" onClick={() => toggleActive(biz)} title={biz.is_active ? "השבת" : "הפעל"}>
+                  {biz.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => openEdit(biz)}>
+                  <Pencil className="w-4 h-4" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => deleteBiz(biz.id)} className="text-destructive hover:text-destructive">
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Businesses;

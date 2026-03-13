@@ -1,0 +1,186 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+import { MessageCircle, X, Phone, MoreVertical } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import type { Database } from "@/integrations/supabase/types";
+import { supabase } from "@/integrations/supabase/client";
+
+type Business = Database["public"]["Tables"]["businesses"]["Row"];
+
+interface ChatStep {
+  id: string;
+  messages: string[];
+  options: { label: string; nextStepId: string; value?: string }[];
+  collectField?: string;
+}
+
+interface Message {
+  id: string;
+  text: string;
+  sender: "bot" | "user";
+}
+
+interface EmbeddableChatWindowProps {
+  business: Business;
+}
+
+const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
+  const steps: ChatStep[] = (business.chat_steps as ChatStep[]) || [];
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [currentStep, setCurrentStep] = useState<ChatStep | null>(null);
+  const [isTyping, setIsTyping] = useState(false);
+  const [collected, setCollected] = useState<Record<string, string>>({});
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = useCallback(() => {
+    setTimeout(() => {
+      scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    }, 50);
+  }, []);
+
+  const addBotMessages = useCallback((step: ChatStep) => {
+    setIsTyping(true);
+    setCurrentStep(null);
+    let delay = 0;
+    step.messages.forEach((msg, i) => {
+      delay += i === 0 ? 600 : 800;
+      setTimeout(() => {
+        setMessages(prev => [...prev, { id: `bot-${Date.now()}-${i}`, text: msg, sender: "bot" }]);
+        scrollToBottom();
+        if (i === step.messages.length - 1) {
+          setTimeout(() => { setIsTyping(false); setCurrentStep(step); scrollToBottom(); }, 200);
+        }
+      }, delay);
+    });
+  }, [scrollToBottom]);
+
+  useEffect(() => {
+    if (steps.length === 0) {
+      // Use welcome message as fallback
+      setMessages([{ id: "welcome", text: business.welcome_message, sender: "bot" }]);
+      return;
+    }
+    const startStep = steps.find(s => s.id === "start");
+    if (startStep) addBotMessages(startStep);
+  }, [business.id]);
+
+  const handleSelect = useCallback((option: { label: string; nextStepId: string; value?: string }) => {
+    setMessages(prev => [...prev, { id: `user-${Date.now()}`, text: option.label, sender: "user" }]);
+    scrollToBottom();
+
+    if (option.value && currentStep?.collectField) {
+      setCollected(prev => ({ ...prev, [currentStep.collectField!]: option.value! }));
+    }
+
+    if (option.nextStepId === "whatsapp") {
+      // Save lead
+      supabase.from("leads").insert({
+        business_id: business.id,
+        collected_data: collected,
+        source_url: window.location.href,
+      });
+
+      const summary = Object.entries(collected).map(([k, v]) => `${k}: ${v}`).join(", ");
+      const text = encodeURIComponent(`שלום, אני מעוניין ב${business.name}. ${summary ? `פרטים: ${summary}` : ""}`);
+      window.open(`https://wa.me/${business.whatsapp_number}?text=${text}`, "_blank");
+      return;
+    }
+
+    const nextStep = steps.find(s => s.id === option.nextStepId);
+    if (nextStep) {
+      if (option.nextStepId === "start") setCollected({});
+      addBotMessages(nextStep);
+    }
+  }, [currentStep, collected, business, steps, addBotMessages, scrollToBottom]);
+
+  const styles = {
+    "--biz-primary": business.primary_color,
+    "--biz-secondary": business.secondary_color,
+    "--biz-bg": business.background_color,
+    "--biz-text": business.text_color,
+  } as React.CSSProperties;
+
+  return (
+    <div className="flex flex-col h-full w-full rounded-2xl overflow-hidden" style={{ ...styles, background: business.background_color, color: business.text_color }}>
+      {/* Header */}
+      <div className="px-4 py-3.5 flex items-center gap-3" dir="rtl" style={{ background: `linear-gradient(135deg, ${business.primary_color}, ${business.secondary_color})` }}>
+        {business.logo_url ? (
+          <img src={business.logo_url} alt={business.name} className="w-11 h-11 rounded-full object-cover border-2 border-white/20" />
+        ) : (
+          <div className="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center">
+            <MessageCircle className="w-5 h-5 text-white" />
+          </div>
+        )}
+        <div className="flex-1 min-w-0">
+          <div className="font-bold text-sm text-white truncate">{business.name}</div>
+          <div className="text-[11px] text-white/60 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
+            מחובר עכשיו • עונים מיד
+          </div>
+        </div>
+      </div>
+
+      {/* Chat area */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3" dir="rtl">
+        <AnimatePresence>
+          {messages.map(msg => (
+            <motion.div key={msg.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 300, damping: 25 }}>
+              <div className={`flex items-end gap-2 ${msg.sender === "bot" ? "justify-end" : "justify-start flex-row-reverse"}`}>
+                <div
+                  className="max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line"
+                  style={{
+                    background: msg.sender === "bot" ? `${business.primary_color}15` : business.primary_color,
+                    color: msg.sender === "bot" ? business.text_color : "#fff",
+                    borderRadius: msg.sender === "bot" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
+                  }}
+                >
+                  {msg.text}
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+        {isTyping && (
+          <div className="flex items-end gap-2 justify-end" dir="rtl">
+            <div className="rounded-2xl px-4 py-3 flex gap-1" style={{ background: `${business.primary_color}15` }}>
+              {[0, 1, 2].map(i => (
+                <span key={i} className="w-2 h-2 rounded-full animate-bounce" style={{ background: business.primary_color, animationDelay: `${i * 0.15}s` }} />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Quick replies */}
+      <AnimatePresence>
+        {currentStep && !isTyping && currentStep.options.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="px-4 pb-4 flex flex-wrap gap-2 justify-end"
+            dir="rtl"
+          >
+            {currentStep.options.map((opt, i) => (
+              <button
+                key={i}
+                onClick={() => handleSelect(opt)}
+                className="px-4 py-2 rounded-xl text-sm font-medium border transition-all hover:scale-[1.03]"
+                style={{
+                  borderColor: business.primary_color,
+                  color: business.primary_color,
+                  background: "transparent",
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = business.primary_color; e.currentTarget.style.color = "#fff"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = business.primary_color; }}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+export default EmbeddableChatWindow;

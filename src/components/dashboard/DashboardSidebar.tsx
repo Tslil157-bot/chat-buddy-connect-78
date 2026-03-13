@@ -1,0 +1,77 @@
+import { LayoutDashboard, Building2, BarChart3, Code, Settings, LogOut } from "lucide-react";
+import { NavLink } from "@/components/NavLink";
+import { useLocation } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarFooter,
+  useSidebar,
+} from "@/components/ui/sidebar";
+
+const items = [
+  { title: "סקירה כללית", url: "/dashboard", icon: LayoutDashboard },
+  { title: "העסקים שלי", url: "/dashboard/businesses", icon: Building2 },
+  { title: "לידים", url: "/dashboard/leads", icon: BarChart3 },
+  { title: "קוד הטמעה", url: "/dashboard/embed", icon: Code },
+  { title: "הגדרות", url: "/dashboard/settings", icon: Settings },
+];
+
+export function DashboardSidebar() {
+  const { state } = useSidebar();
+  const collapsed = state === "collapsed";
+  const location = useLocation();
+  const { signOut, user } = useAuth();
+
+  return (
+    <Sidebar collapsible="icon" side="right">
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-xs text-muted-foreground">
+            {!collapsed && "תפריט ראשי"}
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {items.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild>
+                    <NavLink
+                      to={item.url}
+                      end={item.url === "/dashboard"}
+                      className="hover:bg-muted/50"
+                      activeClassName="bg-accent text-accent-foreground font-medium"
+                    >
+                      <item.icon className="ml-2 h-4 w-4" />
+                      {!collapsed && <span>{item.title}</span>}
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter>
+        {!collapsed && (
+          <div className="px-3 py-2 text-xs text-muted-foreground truncate">
+            {user?.email}
+          </div>
+        )}
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={signOut} className="text-destructive hover:bg-destructive/10">
+              <LogOut className="ml-2 h-4 w-4" />
+              {!collapsed && <span>התנתק</span>}
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
