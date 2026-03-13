@@ -46,7 +46,6 @@ const features = [
 ];
 
 const Index = () => {
-  const [selected, setSelected] = useState<BusinessType | null>(null);
   const navigate = useNavigate();
 
   return (
