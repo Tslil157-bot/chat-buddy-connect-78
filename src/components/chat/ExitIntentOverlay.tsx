@@ -28,7 +28,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss }: ExitIntentO
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        onClick={() => { setShow(false); setDismissed(true); }}
+        onClick={handleDismiss}
       >
         {/* Blurred dark overlay */}
         <div className="absolute inset-0 bg-background/70 backdrop-blur-md" />
