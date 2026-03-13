@@ -15,10 +15,16 @@ interface Profile {
   created_at: string;
 }
 
+interface BusinessOption {
+  id: string;
+  name: string;
+}
+
 const Users = () => {
   const { user, isAdmin } = useAuth();
   const { toast } = useToast();
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [businesses, setBusinesses] = useState<BusinessOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -27,18 +33,20 @@ const Users = () => {
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [newName, setNewName] = useState("");
+  const [selectedBusiness, setSelectedBusiness] = useState("");
 
-  const fetchProfiles = async () => {
-    // Admin can see all profiles via an edge function or direct query
-    // Since RLS only allows users to see their own profile, we need a workaround
-    // For now, we'll use an edge function approach or list businesses owners
-    const { data } = await supabase.from("profiles").select("*").order("created_at", { ascending: false });
-    setProfiles(data || []);
+  const fetchData = async () => {
+    const [profilesRes, businessesRes] = await Promise.all([
+      supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+      supabase.from("businesses").select("id, name").order("name"),
+    ]);
+    setProfiles(profilesRes.data || []);
+    setBusinesses(businessesRes.data || []);
     setLoading(false);
   };
 
   useEffect(() => {
-    fetchProfiles();
+    fetchData();
   }, []);
 
   const handleCreateUser = async (e: React.FormEvent) => {
@@ -47,7 +55,12 @@ const Users = () => {
 
     try {
       const { data, error } = await supabase.functions.invoke("admin-create-user", {
-        body: { email: newEmail, password: newPassword, display_name: newName },
+        body: {
+          email: newEmail,
+          password: newPassword,
+          display_name: newName,
+          business_id: selectedBusiness || undefined,
+        },
       });
 
       if (error) throw error;
@@ -58,7 +71,8 @@ const Users = () => {
       setNewEmail("");
       setNewPassword("");
       setNewName("");
-      fetchProfiles();
+      setSelectedBusiness("");
+      fetchData();
     } catch (error: any) {
       toast({ title: "שגיאה ביצירת משתמש", description: error.message, variant: "destructive" });
     } finally {
@@ -104,6 +118,22 @@ const Users = () => {
               <div>
                 <label className="text-sm font-medium mb-1 block">סיסמה</label>
                 <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="לפחות 6 תווים" dir="ltr" required minLength={6} />
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">
+                  <Building2 className="w-4 h-4 inline ml-1" />
+                  שייך לעסק (אופציונלי)
+                </label>
+                <select
+                  value={selectedBusiness}
+                  onChange={(e) => setSelectedBusiness(e.target.value)}
+                  className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  <option value="">ללא שיוך</option>
+                  {businesses.map((b) => (
+                    <option key={b.id} value={b.id}>{b.name}</option>
+                  ))}
+                </select>
               </div>
               <Button type="submit" disabled={creating} className="w-full gradient-cta text-primary-foreground h-11">
                 {creating ? "יוצר..." : "צור משתמש"}
