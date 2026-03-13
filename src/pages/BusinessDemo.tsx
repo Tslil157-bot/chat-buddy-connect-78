@@ -146,18 +146,23 @@ const BusinessDemo = () => {
         transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
       >
         <Zap className="w-4 h-4 animate-pulse" />
-        <span className="hidden sm:inline">זו הדגמה – העבר/י את העכבר למעלה כדי לראות את הצ׳אט קופץ בנטישה!</span>
-        <span className="sm:hidden">הדגמה – גלול מהר למעלה לראות צ׳אט נטישה!</span>
+        <span className="hidden sm:inline">זו הדגמה – לחץ על ה-X כדי לראות את הצ׳אט קופץ בנטישה!</span>
+        <span className="sm:hidden">הדגמה – לחץ X לראות צ׳אט נטישה!</span>
         <button
-          onClick={() => navigate("/")}
-          className="flex items-center gap-1 bg-background/20 hover:bg-background/30 px-3 py-1 rounded-full text-xs transition-all backdrop-blur-sm"
+          onClick={() => setShowExitIntent(true)}
+          className="flex items-center gap-1 bg-background/20 hover:bg-background/30 w-7 h-7 rounded-full text-xs transition-all backdrop-blur-sm justify-center"
         >
-          <ArrowRight className="w-3 h-3" />
-          חזרה
+          <X className="w-4 h-4" />
         </button>
       </motion.div>
 
-      <ExitIntentOverlay businessType={businessType} onStartChat={() => { setWidgetOpen(true); setExitShown(true); }} />
+      {showExitIntent && (
+        <ExitIntentOverlay
+          businessType={businessType}
+          onStartChat={() => { setWidgetOpen(true); setExitShown(true); setShowExitIntent(false); }}
+          onDismiss={() => setShowExitIntent(false)}
+        />
+      )}
       {widgetOpen && <ChatWidget businessType={businessType} defaultOpen={exitShown} />}
 
       {/* Header */}
