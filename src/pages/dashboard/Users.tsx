@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { UserPlus, Users as UsersIcon, Shield, Building2 } from "lucide-react";
+import { UserPlus, Users as UsersIcon, Shield, Building2, Pencil } from "lucide-react";
 
 interface Profile {
   id: string;
@@ -18,6 +18,7 @@ interface Profile {
 interface BusinessOption {
   id: string;
   name: string;
+  owner_id: string;
 }
 
 const Users = () => {
@@ -35,13 +36,21 @@ const Users = () => {
   const [newName, setNewName] = useState("");
   const [selectedBusiness, setSelectedBusiness] = useState("");
 
+  // Edit user
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editingProfile, setEditingProfile] = useState<Profile | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editEmail, setEditEmail] = useState("");
+  const [editBusiness, setEditBusiness] = useState("");
+  const [saving, setSaving] = useState(false);
+
   const fetchData = async () => {
     const [profilesRes, businessesRes] = await Promise.all([
       supabase.from("profiles").select("*").order("created_at", { ascending: false }),
-      supabase.from("businesses").select("id, name").order("name"),
+      supabase.from("businesses").select("id, name, owner_id").order("name"),
     ]);
     setProfiles(profilesRes.data || []);
-    setBusinesses(businessesRes.data || []);
+    setBusinesses((businessesRes.data as BusinessOption[]) || []);
     setLoading(false);
   };
 
@@ -78,6 +87,50 @@ const Users = () => {
     } finally {
       setCreating(false);
     }
+  };
+
+  const openEditDialog = (profile: Profile) => {
+    setEditingProfile(profile);
+    setEditName(profile.display_name || "");
+    setEditEmail(profile.email || "");
+    // Find the business owned by this user
+    const ownedBusiness = businesses.find((b) => b.owner_id === profile.user_id);
+    setEditBusiness(ownedBusiness?.id || "");
+    setEditDialogOpen(true);
+  };
+
+  const handleEditUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingProfile) return;
+    setSaving(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke("admin-update-user", {
+        body: {
+          user_id: editingProfile.user_id,
+          display_name: editName,
+          email: editEmail !== editingProfile.email ? editEmail : undefined,
+          business_id: editBusiness,
+        },
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      toast({ title: "המשתמש עודכן בהצלחה! ✅" });
+      setEditDialogOpen(false);
+      setEditingProfile(null);
+      fetchData();
+    } catch (error: any) {
+      toast({ title: "שגיאה בעדכון משתמש", description: error.message, variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const getBusinessName = (userId: string) => {
+    const biz = businesses.find((b) => b.owner_id === userId);
+    return biz?.name;
   };
 
   if (!isAdmin) {
@@ -143,6 +196,44 @@ const Users = () => {
         </Dialog>
       </div>
 
+      {/* Edit User Dialog */}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-md" dir="rtl">
+          <DialogHeader>
+            <DialogTitle>עריכת משתמש</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleEditUser} className="space-y-4 mt-4">
+            <div>
+              <label className="text-sm font-medium mb-1 block">שם מלא</label>
+              <Input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="שם המשתמש" />
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-1 block">אימייל</label>
+              <Input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} placeholder="user@example.com" dir="ltr" />
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-1 block">
+                <Building2 className="w-4 h-4 inline ml-1" />
+                שייך לעסק
+              </label>
+              <select
+                value={editBusiness}
+                onChange={(e) => setEditBusiness(e.target.value)}
+                className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="">ללא שיוך</option>
+                {businesses.map((b) => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
+                ))}
+              </select>
+            </div>
+            <Button type="submit" disabled={saving} className="w-full gradient-cta text-primary-foreground h-11">
+              {saving ? "שומר..." : "שמור שינויים"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       {loading ? (
         <div className="flex justify-center py-12">
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -154,20 +245,32 @@ const Users = () => {
         </div>
       ) : (
         <div className="grid gap-3">
-          {profiles.map((profile) => (
-            <div key={profile.id} className="bg-card rounded-xl border border-border p-4 flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <UsersIcon className="w-5 h-5 text-primary" />
+          {profiles.map((profile) => {
+            const bizName = getBusinessName(profile.user_id);
+            return (
+              <div key={profile.id} className="bg-card rounded-xl border border-border p-4 flex items-center gap-4">
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                  <UsersIcon className="w-5 h-5 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-foreground truncate">{profile.display_name || "ללא שם"}</div>
+                  <div className="text-sm text-muted-foreground truncate">{profile.email}</div>
+                  {bizName && (
+                    <div className="text-xs text-primary flex items-center gap-1 mt-0.5">
+                      <Building2 className="w-3 h-3" />
+                      {bizName}
+                    </div>
+                  )}
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  {new Date(profile.created_at).toLocaleDateString("he-IL")}
+                </div>
+                <Button variant="ghost" size="icon" onClick={() => openEditDialog(profile)}>
+                  <Pencil className="w-4 h-4" />
+                </Button>
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="font-medium text-foreground truncate">{profile.display_name || "ללא שם"}</div>
-                <div className="text-sm text-muted-foreground truncate">{profile.email}</div>
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {new Date(profile.created_at).toLocaleDateString("he-IL")}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
