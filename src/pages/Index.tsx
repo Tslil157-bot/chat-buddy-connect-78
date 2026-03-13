@@ -2,7 +2,7 @@ import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, MousePoin
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 
-const businessTypes: { type: BusinessType; emoji: string; name: string; desc: string }[] = [
+const businessTypes: { type: string; emoji: string; name: string; desc: string }[] = [
   { type: "fruits", emoji: "🍎", name: "חנות פירות", desc: "סלי פירות, מבצעים" },
   { type: "realestate", emoji: "🏠", name: "נדל\"ן", desc: "קנייה, השכרה" },
   { type: "ambulance", emoji: "🚑", name: "אמבולנס", desc: "הסעות רפואיות" },
