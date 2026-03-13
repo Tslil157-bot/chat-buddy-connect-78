@@ -10,6 +10,8 @@ import PromotionsEditor from "@/components/dashboard/PromotionsEditor";
 import ChatPreview from "@/components/dashboard/ChatPreview";
 import type { Database } from "@/integrations/supabase/types";
 import type { Promotion } from "@/components/dashboard/PromotionsEditor";
+import { chatFlows, type BusinessType } from "@/data/chatFlows";
+import { RotateCcw } from "lucide-react";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
@@ -40,7 +42,24 @@ const BusinessEditor = () => {
         return;
       }
       setBusiness(data);
-      setChatSteps((data.chat_steps as unknown as ChatStep[]) || []);
+      const existingSteps = (data.chat_steps as unknown as ChatStep[]) || [];
+      // Auto-populate with defaults from chatFlows if empty
+      if (existingSteps.length === 0 && data.business_type) {
+        const flow = chatFlows[data.business_type as BusinessType];
+        if (flow) {
+          const defaultSteps: ChatStep[] = flow.steps.map(s => ({
+            id: s.id,
+            messages: [...s.messages],
+            options: s.options.map(o => ({ label: o.label, nextStepId: o.nextStepId, value: o.value })),
+            collectField: s.collectField,
+          }));
+          setChatSteps(defaultSteps);
+        } else {
+          setChatSteps(existingSteps);
+        }
+      } else {
+        setChatSteps(existingSteps);
+      }
       setPromotions((data.promotions as unknown as Promotion[]) || []);
       setLoading(false);
     };
@@ -86,6 +105,23 @@ const BusinessEditor = () => {
     );
   }
 
+  const loadDefaults = () => {
+    if (!business) return;
+    const flow = chatFlows[business.business_type as BusinessType];
+    if (!flow) {
+      toast({ title: "אין תבנית ברירת מחדל לסוג עסק זה", variant: "destructive" });
+      return;
+    }
+    const defaultSteps: ChatStep[] = flow.steps.map(s => ({
+      id: s.id,
+      messages: [...s.messages],
+      options: s.options.map(o => ({ label: o.label, nextStepId: o.nextStepId, value: o.value })),
+      collectField: s.collectField,
+    }));
+    setChatSteps(defaultSteps);
+    toast({ title: "תבנית ברירת מחדל נטענה ✅" });
+  };
+
   if (!business) return null;
 
   return (
@@ -100,10 +136,16 @@ const BusinessEditor = () => {
             <p className="text-sm text-muted-foreground">ניהול תוכן הצ'אט</p>
           </div>
         </div>
-        <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground">
-          <Save className="w-4 h-4 ml-2" />
-          {saving ? "שומר..." : "שמור שינויים"}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button onClick={loadDefaults} variant="outline" size="sm">
+            <RotateCcw className="w-4 h-4 ml-1" />
+            טען ברירת מחדל
+          </Button>
+          <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground">
+            <Save className="w-4 h-4 ml-2" />
+            {saving ? "שומר..." : "שמור שינויים"}
+          </Button>
+        </div>
       </div>
 
       <Tabs defaultValue="steps" className="w-full">
