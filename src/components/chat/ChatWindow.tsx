@@ -217,13 +217,7 @@ export const ChatWidget = ({ businessType, defaultOpen = false }: { businessType
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
           >
             <div className="relative">
-              <button
-                onClick={() => setOpen(false)}
-                className="absolute -top-2 -right-2 z-10 w-8 h-8 rounded-full bg-foreground text-background flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <ChatWindow businessType={businessType} />
+              <ChatWindow businessType={businessType} onClose={() => setOpen(false)} />
             </div>
           </motion.div>
         )}
