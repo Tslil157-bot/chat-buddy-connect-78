@@ -103,6 +103,10 @@ const BusinessDemo = () => {
   const flow = chatFlows[businessType];
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
     const timer = setTimeout(() => setWidgetOpen(true), 2000);
     return () => clearTimeout(timer);
   }, []);
