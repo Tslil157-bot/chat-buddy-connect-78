@@ -3,26 +3,45 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index.tsx";
 import BusinessDemo from "./pages/BusinessDemo.tsx";
+import Auth from "./pages/Auth.tsx";
+import DashboardLayout from "./pages/dashboard/DashboardLayout.tsx";
+import Overview from "./pages/dashboard/Overview.tsx";
+import Businesses from "./pages/dashboard/Businesses.tsx";
+import Leads from "./pages/dashboard/Leads.tsx";
+import EmbedCode from "./pages/dashboard/EmbedCode.tsx";
+import DashboardSettings from "./pages/dashboard/DashboardSettings.tsx";
+import EmbedWidget from "./pages/EmbedWidget.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/demo/:type" element={<BusinessDemo />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/demo/:type" element={<BusinessDemo />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/dashboard" element={<DashboardLayout />}>
+              <Route index element={<Overview />} />
+              <Route path="businesses" element={<Businesses />} />
+              <Route path="leads" element={<Leads />} />
+              <Route path="embed" element={<EmbedCode />} />
+              <Route path="settings" element={<DashboardSettings />} />
+            </Route>
+            <Route path="/embed/:businessId" element={<EmbedWidget />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 
