@@ -105,6 +105,23 @@ const BusinessEditor = () => {
     );
   }
 
+  const loadDefaults = () => {
+    if (!business) return;
+    const flow = chatFlows[business.business_type as BusinessType];
+    if (!flow) {
+      toast({ title: "אין תבנית ברירת מחדל לסוג עסק זה", variant: "destructive" });
+      return;
+    }
+    const defaultSteps: ChatStep[] = flow.steps.map(s => ({
+      id: s.id,
+      messages: [...s.messages],
+      options: s.options.map(o => ({ label: o.label, nextStepId: o.nextStepId, value: o.value })),
+      collectField: s.collectField,
+    }));
+    setChatSteps(defaultSteps);
+    toast({ title: "תבנית ברירת מחדל נטענה ✅" });
+  };
+
   if (!business) return null;
 
   return (
@@ -119,10 +136,16 @@ const BusinessEditor = () => {
             <p className="text-sm text-muted-foreground">ניהול תוכן הצ'אט</p>
           </div>
         </div>
-        <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground">
-          <Save className="w-4 h-4 ml-2" />
-          {saving ? "שומר..." : "שמור שינויים"}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button onClick={loadDefaults} variant="outline" size="sm">
+            <RotateCcw className="w-4 h-4 ml-1" />
+            טען ברירת מחדל
+          </Button>
+          <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground">
+            <Save className="w-4 h-4 ml-2" />
+            {saving ? "שומר..." : "שמור שינויים"}
+          </Button>
+        </div>
       </div>
 
       <Tabs defaultValue="steps" className="w-full">
