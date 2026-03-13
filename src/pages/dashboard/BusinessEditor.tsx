@@ -42,7 +42,24 @@ const BusinessEditor = () => {
         return;
       }
       setBusiness(data);
-      setChatSteps((data.chat_steps as unknown as ChatStep[]) || []);
+      const existingSteps = (data.chat_steps as unknown as ChatStep[]) || [];
+      // Auto-populate with defaults from chatFlows if empty
+      if (existingSteps.length === 0 && data.business_type) {
+        const flow = chatFlows[data.business_type as BusinessType];
+        if (flow) {
+          const defaultSteps: ChatStep[] = flow.steps.map(s => ({
+            id: s.id,
+            messages: [...s.messages],
+            options: s.options.map(o => ({ label: o.label, nextStepId: o.nextStepId, value: o.value })),
+            collectField: s.collectField,
+          }));
+          setChatSteps(defaultSteps);
+        } else {
+          setChatSteps(existingSteps);
+        }
+      } else {
+        setChatSteps(existingSteps);
+      }
       setPromotions((data.promotions as unknown as Promotion[]) || []);
       setLoading(false);
     };
