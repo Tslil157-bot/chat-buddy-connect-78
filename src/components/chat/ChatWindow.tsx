@@ -16,9 +16,10 @@ interface Message {
 interface ChatWindowProps {
   businessType: BusinessType;
   fullPage?: boolean;
+  onClose?: () => void;
 }
 
-const ChatWindow = ({ businessType, fullPage = false }: ChatWindowProps) => {
+const ChatWindow = ({ businessType, fullPage = false, onClose }: ChatWindowProps) => {
   const flow = chatFlows[businessType];
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentStep, setCurrentStep] = useState<ChatStep | null>(null);
@@ -146,6 +147,11 @@ const ChatWindow = ({ businessType, fullPage = false }: ChatWindowProps) => {
           <button className="w-8 h-8 rounded-full hover:bg-primary-foreground/10 flex items-center justify-center transition-colors">
             <MoreVertical className="w-4 h-4 text-primary-foreground/70" />
           </button>
+          {onClose && (
+            <button onClick={onClose} className="w-8 h-8 rounded-full hover:bg-primary-foreground/10 flex items-center justify-center transition-colors">
+              <X className="w-4 h-4 text-primary-foreground/70" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -211,13 +217,7 @@ export const ChatWidget = ({ businessType, defaultOpen = false }: { businessType
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
           >
             <div className="relative">
-              <button
-                onClick={() => setOpen(false)}
-                className="absolute -top-2 -right-2 z-10 w-8 h-8 rounded-full bg-foreground text-background flex items-center justify-center shadow-lg hover:scale-110 transition-transform"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <ChatWindow businessType={businessType} />
+              <ChatWindow businessType={businessType} onClose={() => setOpen(false)} />
             </div>
           </motion.div>
         )}
