@@ -217,7 +217,8 @@ const BusinessDemo = () => {
         animate={{ y: 0 }}
         transition={{ delay: 0.5 }}
       >
-        <span>🎯 זו הדגמה – העבר/י את העכבר למעלה כדי לראות את הצ׳אט קופץ בנטישה!</span>
+        <span className="hidden sm:inline">🎯 זו הדגמה – העבר/י את העכבר למעלה כדי לראות את הצ׳אט קופץ בנטישה!</span>
+        <span className="sm:hidden">🎯 הדגמה – גלול מהר למעלה או צא מהדף לראות את הצ׳אט קופץ!</span>
         <button
           onClick={() => navigate("/")}
           className="flex items-center gap-1 bg-primary-foreground/20 hover:bg-primary-foreground/30 px-3 py-1 rounded-full text-xs transition-colors"

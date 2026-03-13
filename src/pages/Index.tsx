@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, MousePointer } from "lucide-react";
 import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, ExternalLink, MousePointer } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
