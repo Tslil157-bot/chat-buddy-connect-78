@@ -19,7 +19,7 @@ interface ChatWindowProps {
   onClose?: () => void;
 }
 
-const ChatWindow = ({ businessType, fullPage = false }: ChatWindowProps) => {
+const ChatWindow = ({ businessType, fullPage = false, onClose }: ChatWindowProps) => {
   const flow = chatFlows[businessType];
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentStep, setCurrentStep] = useState<ChatStep | null>(null);
