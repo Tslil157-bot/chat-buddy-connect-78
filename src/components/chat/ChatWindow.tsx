@@ -192,8 +192,12 @@ const ChatWindow = ({ businessType, fullPage = false }: ChatWindowProps) => {
 
 export default ChatWindow;
 
-export const ChatWidget = ({ businessType }: { businessType: BusinessType }) => {
-  const [open, setOpen] = useState(false);
+export const ChatWidget = ({ businessType, defaultOpen = false }: { businessType: BusinessType; defaultOpen?: boolean }) => {
+  const [open, setOpen] = useState(defaultOpen);
+
+  useEffect(() => {
+    if (defaultOpen) setOpen(true);
+  }, [defaultOpen]);
 
   return (
     <div className="fixed bottom-6 left-6 z-50" dir="ltr">

@@ -229,10 +229,10 @@ const BusinessDemo = () => {
       </motion.div>
 
       {/* Exit intent overlay */}
-      <ExitIntentOverlay businessType={businessType} onStartChat={() => setWidgetOpen(true)} />
+      <ExitIntentOverlay businessType={businessType} onStartChat={() => { setWidgetOpen(true); setExitShown(true); }} />
 
       {/* Chat widget */}
-      {widgetOpen && <ChatWidget businessType={businessType} />}
+      {widgetOpen && <ChatWidget businessType={businessType} defaultOpen={exitShown} />}
 
       {/* Fake website header */}
       <header className={`pt-14 bg-gradient-to-l ${content.color} text-primary-foreground`}>
