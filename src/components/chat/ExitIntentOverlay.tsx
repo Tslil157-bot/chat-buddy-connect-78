@@ -1,5 +1,4 @@
 import { X, Sparkles, MessageCircle } from "lucide-react";
-import { X, Sparkles, MessageCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { BusinessType } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
