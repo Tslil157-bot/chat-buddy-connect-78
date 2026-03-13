@@ -10,6 +10,8 @@ import PromotionsEditor from "@/components/dashboard/PromotionsEditor";
 import ChatPreview from "@/components/dashboard/ChatPreview";
 import type { Database } from "@/integrations/supabase/types";
 import type { Promotion } from "@/components/dashboard/PromotionsEditor";
+import { chatFlows, type BusinessType } from "@/data/chatFlows";
+import { RotateCcw } from "lucide-react";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
