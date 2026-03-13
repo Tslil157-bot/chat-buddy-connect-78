@@ -13,6 +13,7 @@ import Businesses from "./pages/dashboard/Businesses.tsx";
 import Leads from "./pages/dashboard/Leads.tsx";
 import EmbedCode from "./pages/dashboard/EmbedCode.tsx";
 import DashboardSettings from "./pages/dashboard/DashboardSettings.tsx";
+import BusinessEditor from "./pages/dashboard/BusinessEditor.tsx";
 import EmbedWidget from "./pages/EmbedWidget.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
