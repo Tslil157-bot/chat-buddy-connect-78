@@ -55,7 +55,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss }: ExitIntentO
           />
 
           <button
-            onClick={() => { setShow(false); setDismissed(true); }}
+            onClick={handleDismiss}
             className="absolute top-4 left-4 w-8 h-8 rounded-full bg-muted/50 backdrop-blur-sm flex items-center justify-center hover:bg-muted transition-colors border border-border/30"
           >
             <X className="w-4 h-4 text-muted-foreground" />
