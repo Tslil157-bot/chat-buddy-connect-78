@@ -16,6 +16,7 @@ interface Message {
 interface ChatWindowProps {
   businessType: BusinessType;
   fullPage?: boolean;
+  onClose?: () => void;
 }
 
 const ChatWindow = ({ businessType, fullPage = false }: ChatWindowProps) => {
