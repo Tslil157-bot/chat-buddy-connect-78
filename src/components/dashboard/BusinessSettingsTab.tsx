@@ -32,6 +32,11 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
   const [siteUrl, setSiteUrl] = useState("");
   const [extracting, setExtracting] = useState(false);
 
+  // Push color changes to parent in real-time for live preview
+  useEffect(() => {
+    onLiveColorChange?.({ primary_color: primaryColor, secondary_color: secondaryColor, background_color: bgColor, text_color: textColor });
+  }, [primaryColor, secondaryColor, bgColor, textColor, onLiveColorChange]);
+
   const handleExtractColors = async () => {
     if (!siteUrl.trim()) {
       toast({ title: "הכנס כתובת אתר", variant: "destructive" });
