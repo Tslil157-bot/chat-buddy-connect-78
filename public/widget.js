@@ -9,7 +9,7 @@
   var businessId = script && script.getAttribute('data-business-id');
   if (!businessId) { console.error('ChatFlow: missing data-business-id'); return; }
 
-  var baseUrl = script.src.replace('/widget.js', '');
+  var baseUrl = script.src.split('/widget.js')[0];
   var SUPABASE_URL = 'https://uqmeorbrgeoltyzozcxo.supabase.co';
   var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVxbWVvcmJyZ2VvbHR5em96Y3hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzNTY5NTYsImV4cCI6MjA4ODkzMjk1Nn0.MnqTLba5SsS5aygLqdeNgoKTkfgHh90h9i9JXB7-r3k';
 
