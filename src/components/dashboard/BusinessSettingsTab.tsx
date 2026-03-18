@@ -139,6 +139,45 @@ const BusinessSettingsTab = ({ business, onUpdate }: BusinessSettingsTabProps) =
         </div>
       </div>
 
+      {/* Auto-extract colors from website */}
+      <div className="bg-muted/50 rounded-xl border border-border p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Sparkles className="w-4 h-4 text-primary" />
+          <label className="text-sm font-bold">ייבוא עיצוב מאתר</label>
+        </div>
+        <p className="text-xs text-muted-foreground mb-3">הכנס כתובת אתר ונייבא את צבעי העיצוב שלו אוטומטית לצ'אט</p>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Globe className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              value={siteUrl}
+              onChange={(e) => setSiteUrl(e.target.value)}
+              placeholder="www.example.com"
+              dir="ltr"
+              className="pr-9"
+            />
+          </div>
+          <Button
+            onClick={handleExtractColors}
+            disabled={extracting}
+            variant="outline"
+            className="gap-2 min-w-[120px]"
+          >
+            {extracting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                מייבא...
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" />
+                ייבא צבעים
+              </>
+            )}
+          </Button>
+        </div>
+      </div>
+
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="text-sm font-medium mb-1 block">צבע ראשי</label>
