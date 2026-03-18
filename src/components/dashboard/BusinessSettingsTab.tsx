@@ -1,0 +1,160 @@
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Upload } from "lucide-react";
+import type { Database } from "@/integrations/supabase/types";
+
+type Business = Database["public"]["Tables"]["businesses"]["Row"];
+
+interface BusinessSettingsTabProps {
+  business: Business;
+  onUpdate: (updated: Partial<Business>) => void;
+}
+
+const BusinessSettingsTab = ({ business, onUpdate }: BusinessSettingsTabProps) => {
+  const { toast } = useToast();
+  const [name, setName] = useState(business.name);
+  const [whatsapp, setWhatsapp] = useState(business.whatsapp_number);
+  const [primaryColor, setPrimaryColor] = useState(business.primary_color);
+  const [secondaryColor, setSecondaryColor] = useState(business.secondary_color);
+  const [bgColor, setBgColor] = useState(business.background_color);
+  const [textColor, setTextColor] = useState(business.text_color);
+  const [welcomeMsg, setWelcomeMsg] = useState(business.welcome_message);
+  const [exitMsg, setExitMsg] = useState(business.exit_intent_message);
+  const [idleMsg, setIdleMsg] = useState(business.idle_reminder_message);
+  const [logoPreview, setLogoPreview] = useState<string | null>(business.logo_url);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setLogoFile(file);
+      setLogoPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    let logoUrl = business.logo_url;
+
+    if (logoFile) {
+      const ext = logoFile.name.split(".").pop();
+      const path = `${business.owner_id}/${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from("logos").upload(path, logoFile);
+      if (uploadError) {
+        toast({ title: "שגיאה בהעלאת הלוגו", variant: "destructive" });
+        setSaving(false);
+        return;
+      }
+      const { data: { publicUrl } } = supabase.storage.from("logos").getPublicUrl(path);
+      logoUrl = publicUrl;
+    }
+
+    const updates = {
+      name,
+      whatsapp_number: whatsapp,
+      primary_color: primaryColor,
+      secondary_color: secondaryColor,
+      background_color: bgColor,
+      text_color: textColor,
+      welcome_message: welcomeMsg,
+      exit_intent_message: exitMsg,
+      idle_reminder_message: idleMsg,
+      logo_url: logoUrl,
+    };
+
+    const { error } = await supabase
+      .from("businesses")
+      .update(updates)
+      .eq("id", business.id);
+
+    setSaving(false);
+    if (error) {
+      toast({ title: "שגיאה בשמירה", variant: "destructive" });
+      return;
+    }
+    toast({ title: "ההגדרות נשמרו בהצלחה! ✅" });
+    onUpdate({ ...updates, logo_url: logoUrl });
+  };
+
+  return (
+    <div className="space-y-5 max-w-xl" dir="rtl">
+      <div>
+        <label className="text-sm font-medium mb-1 block">שם העסק / שם הצ'אט</label>
+        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="שם העסק" />
+      </div>
+
+      <div>
+        <label className="text-sm font-medium mb-1 block">מספר WhatsApp</label>
+        <Input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="972501234567" dir="ltr" />
+      </div>
+
+      <div>
+        <label className="text-sm font-medium mb-1 block">לוגו</label>
+        <div className="flex items-center gap-3">
+          {logoPreview && (
+            <img src={logoPreview} alt="Logo" className="w-14 h-14 rounded-lg object-cover border border-border" />
+          )}
+          <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-sm">
+            <Upload className="w-4 h-4" /> העלה לוגו
+            <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="text-sm font-medium mb-1 block">צבע ראשי</label>
+          <div className="flex items-center gap-2">
+            <input type="color" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+            <Input value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} dir="ltr" className="flex-1" />
+          </div>
+        </div>
+        <div>
+          <label className="text-sm font-medium mb-1 block">צבע משני</label>
+          <div className="flex items-center gap-2">
+            <input type="color" value={secondaryColor} onChange={(e) => setSecondaryColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+            <Input value={secondaryColor} onChange={(e) => setSecondaryColor(e.target.value)} dir="ltr" className="flex-1" />
+          </div>
+        </div>
+        <div>
+          <label className="text-sm font-medium mb-1 block">צבע רקע</label>
+          <div className="flex items-center gap-2">
+            <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+            <Input value={bgColor} onChange={(e) => setBgColor(e.target.value)} dir="ltr" className="flex-1" />
+          </div>
+        </div>
+        <div>
+          <label className="text-sm font-medium mb-1 block">צבע טקסט</label>
+          <div className="flex items-center gap-2">
+            <input type="color" value={textColor} onChange={(e) => setTextColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+            <Input value={textColor} onChange={(e) => setTextColor(e.target.value)} dir="ltr" className="flex-1" />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label className="text-sm font-medium mb-1 block">הודעת פתיחה</label>
+        <Textarea value={welcomeMsg} onChange={(e) => setWelcomeMsg(e.target.value)} rows={2} />
+      </div>
+      <div>
+        <label className="text-sm font-medium mb-1 block">הודעת נטישה (Exit Intent)</label>
+        <Textarea value={exitMsg} onChange={(e) => setExitMsg(e.target.value)} rows={2} />
+      </div>
+      <div>
+        <label className="text-sm font-medium mb-1 block">הודעת תזכורת (Idle)</label>
+        <Textarea value={idleMsg} onChange={(e) => setIdleMsg(e.target.value)} rows={2} />
+      </div>
+
+      <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground w-full h-11">
+        {saving ? "שומר..." : "שמור הגדרות"}
+      </Button>
+    </div>
+  );
+};
+
+export default BusinessSettingsTab;
