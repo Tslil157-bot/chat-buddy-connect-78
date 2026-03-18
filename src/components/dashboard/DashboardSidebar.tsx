@@ -24,8 +24,7 @@ const adminItems = [
 ];
 
 const ownerItems = [
-  { title: "סקירה כללית", url: "/dashboard", icon: LayoutDashboard },
-  { title: "העסקים שלי", url: "/dashboard/businesses", icon: Building2 },
+  { title: "העסק שלי", url: "/dashboard/businesses", icon: Building2 },
   { title: "לידים", url: "/dashboard/leads", icon: BarChart3 },
   { title: "קוד הטמעה", url: "/dashboard/embed", icon: Code },
   { title: "הגדרות", url: "/dashboard/settings", icon: Settings },

@@ -4,10 +4,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowRight, Save, MessageSquare, Tag, Eye } from "lucide-react";
+import { ArrowRight, Save, MessageSquare, Tag, Eye, Settings } from "lucide-react";
 import ChatStepsEditor from "@/components/dashboard/ChatStepsEditor";
 import PromotionsEditor from "@/components/dashboard/PromotionsEditor";
 import ChatPreview from "@/components/dashboard/ChatPreview";
+import BusinessSettingsTab from "@/components/dashboard/BusinessSettingsTab";
 import type { Database } from "@/integrations/supabase/types";
 import type { Promotion } from "@/components/dashboard/PromotionsEditor";
 import { chatFlows, type BusinessType } from "@/data/chatFlows";
@@ -148,8 +149,11 @@ const BusinessEditor = () => {
         </div>
       </div>
 
-      <Tabs defaultValue="steps" className="w-full">
-        <TabsList className="w-full grid grid-cols-3">
+      <Tabs defaultValue="settings" className="w-full">
+        <TabsList className="w-full grid grid-cols-4">
+          <TabsTrigger value="settings" className="gap-1.5">
+            <Settings className="w-4 h-4" /> הגדרות
+          </TabsTrigger>
           <TabsTrigger value="steps" className="gap-1.5">
             <MessageSquare className="w-4 h-4" /> שלבי שיחה
           </TabsTrigger>
@@ -160,6 +164,13 @@ const BusinessEditor = () => {
             <Eye className="w-4 h-4" /> תצוגה מקדימה
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="settings" className="mt-4">
+          <BusinessSettingsTab
+            business={business}
+            onUpdate={(updated) => setBusiness((prev) => prev ? { ...prev, ...updated } : prev)}
+          />
+        </TabsContent>
 
         <TabsContent value="steps" className="mt-4">
           <ChatStepsEditor steps={chatSteps} onChange={setChatSteps} />
