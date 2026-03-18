@@ -43,6 +43,25 @@ const Users = () => {
   const [editEmail, setEditEmail] = useState("");
   const [editBusiness, setEditBusiness] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleDeleteUser = async (profile: Profile) => {
+    if (!confirm(`למחוק את המשתמש ${profile.display_name || profile.email}?`)) return;
+    setDeletingId(profile.user_id);
+    try {
+      const { data, error } = await supabase.functions.invoke("admin-delete-user", {
+        body: { user_id: profile.user_id },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      toast({ title: "המשתמש נמחק בהצלחה! 🗑️" });
+      fetchData();
+    } catch (error: any) {
+      toast({ title: "שגיאה במחיקת משתמש", description: error.message, variant: "destructive" });
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const fetchData = async () => {
     const [profilesRes, businessesRes] = await Promise.all([
