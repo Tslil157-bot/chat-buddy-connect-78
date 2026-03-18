@@ -295,6 +295,17 @@ const Users = () => {
                 <Button variant="ghost" size="icon" onClick={() => openEditDialog(profile)}>
                   <Pencil className="w-4 h-4" />
                 </Button>
+                {profile.user_id !== user?.id && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                    disabled={deletingId === profile.user_id}
+                    onClick={() => handleDeleteUser(profile)}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                )}
               </div>
             );
           })}
