@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, Eye, EyeOff, Upload, MessageSquare } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, EyeOff, Upload, MessageSquare, Store } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -41,7 +41,7 @@ const TEMPLATES = [
 ];
 
 const Businesses = () => {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [businesses, setBusinesses] = useState<Business[]>([]);
@@ -69,6 +69,13 @@ const Businesses = () => {
   };
 
   useEffect(() => { fetchBusinesses(); }, []);
+
+  // For non-admin owners with exactly one business, auto-redirect to editor
+  useEffect(() => {
+    if (!loading && !isAdmin && businesses.length === 1) {
+      navigate(`/dashboard/businesses/${businesses[0].id}/edit`, { replace: true });
+    }
+  }, [loading, isAdmin, businesses, navigate]);
 
   const resetForm = () => {
     setName(""); setWhatsapp(""); setBusinessType("general");
@@ -155,96 +162,100 @@ const Businesses = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">העסקים שלי</h1>
-          <p className="text-muted-foreground text-sm">נהל את העסקים וההגדרות שלהם</p>
+          <h1 className="text-2xl font-bold text-foreground">{isAdmin ? "ניהול עסקים" : "העסק שלי"}</h1>
+          <p className="text-muted-foreground text-sm">
+            {isAdmin ? "נהל את כל העסקים במערכת" : "צפה ונהל את העסק שהוקצה לך"}
+          </p>
         </div>
-        <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) resetForm(); }}>
-          <DialogTrigger asChild>
-            <Button className="gradient-cta text-primary-foreground">
-              <Plus className="w-4 h-4 ml-2" /> הוסף עסק
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto" dir="rtl">
-            <DialogHeader>
-              <DialogTitle>{editingBiz ? "עריכת עסק" : "הוספת עסק חדש"}</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-              <div>
-                <label className="text-sm font-medium mb-1 block">שם העסק</label>
-                <Input value={name} onChange={(e) => setName(e.target.value)} required placeholder="שם העסק" />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">מספר WhatsApp</label>
-                <Input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} required placeholder="972501234567" dir="ltr" />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">תבנית</label>
-                <select
-                  value={businessType}
-                  onChange={(e) => setBusinessType(e.target.value)}
-                  className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
-                >
-                  {TEMPLATES.map((t) => (
-                    <option key={t.value} value={t.value}>{t.label}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">לוגו</label>
-                <div className="flex items-center gap-3">
-                  {logoPreview && (
-                    <img src={logoPreview} alt="Logo" className="w-12 h-12 rounded-lg object-cover border border-border" />
-                  )}
-                  <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-sm">
-                    <Upload className="w-4 h-4" /> העלה לוגו
-                    <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
-                  </label>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-sm font-medium mb-1 block">צבע ראשי</label>
-                  <div className="flex items-center gap-2">
-                    <input type="color" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
-                    <Input value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} dir="ltr" className="flex-1" />
-                  </div>
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block">צבע משני</label>
-                  <div className="flex items-center gap-2">
-                    <input type="color" value={secondaryColor} onChange={(e) => setSecondaryColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
-                    <Input value={secondaryColor} onChange={(e) => setSecondaryColor(e.target.value)} dir="ltr" className="flex-1" />
-                  </div>
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block">צבע רקע</label>
-                  <div className="flex items-center gap-2">
-                    <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
-                    <Input value={bgColor} onChange={(e) => setBgColor(e.target.value)} dir="ltr" className="flex-1" />
-                  </div>
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block">צבע טקסט</label>
-                  <div className="flex items-center gap-2">
-                    <input type="color" value={textColor} onChange={(e) => setTextColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
-                    <Input value={textColor} onChange={(e) => setTextColor(e.target.value)} dir="ltr" className="flex-1" />
-                  </div>
-                </div>
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">הודעת פתיחה</label>
-                <Textarea value={welcomeMsg} onChange={(e) => setWelcomeMsg(e.target.value)} rows={2} />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">הודעת נטישה (Exit Intent)</label>
-                <Textarea value={exitMsg} onChange={(e) => setExitMsg(e.target.value)} rows={2} />
-              </div>
-              <Button type="submit" className="w-full gradient-cta text-primary-foreground h-11">
-                {editingBiz ? "עדכן עסק" : "צור עסק"}
+        {isAdmin && (
+          <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) resetForm(); }}>
+            <DialogTrigger asChild>
+              <Button className="gradient-cta text-primary-foreground">
+                <Plus className="w-4 h-4 ml-2" /> הוסף עסק
               </Button>
-            </form>
-          </DialogContent>
-        </Dialog>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto" dir="rtl">
+              <DialogHeader>
+                <DialogTitle>{editingBiz ? "עריכת עסק" : "הוספת עסק חדש"}</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+                <div>
+                  <label className="text-sm font-medium mb-1 block">שם העסק</label>
+                  <Input value={name} onChange={(e) => setName(e.target.value)} required placeholder="שם העסק" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">מספר WhatsApp</label>
+                  <Input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} required placeholder="972501234567" dir="ltr" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">תבנית</label>
+                  <select
+                    value={businessType}
+                    onChange={(e) => setBusinessType(e.target.value)}
+                    className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    {TEMPLATES.map((t) => (
+                      <option key={t.value} value={t.value}>{t.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">לוגו</label>
+                  <div className="flex items-center gap-3">
+                    {logoPreview && (
+                      <img src={logoPreview} alt="Logo" className="w-12 h-12 rounded-lg object-cover border border-border" />
+                    )}
+                    <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-sm">
+                      <Upload className="w-4 h-4" /> העלה לוגו
+                      <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
+                    </label>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-sm font-medium mb-1 block">צבע ראשי</label>
+                    <div className="flex items-center gap-2">
+                      <input type="color" value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+                      <Input value={primaryColor} onChange={(e) => setPrimaryColor(e.target.value)} dir="ltr" className="flex-1" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-1 block">צבע משני</label>
+                    <div className="flex items-center gap-2">
+                      <input type="color" value={secondaryColor} onChange={(e) => setSecondaryColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+                      <Input value={secondaryColor} onChange={(e) => setSecondaryColor(e.target.value)} dir="ltr" className="flex-1" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-1 block">צבע רקע</label>
+                    <div className="flex items-center gap-2">
+                      <input type="color" value={bgColor} onChange={(e) => setBgColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+                      <Input value={bgColor} onChange={(e) => setBgColor(e.target.value)} dir="ltr" className="flex-1" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-1 block">צבע טקסט</label>
+                    <div className="flex items-center gap-2">
+                      <input type="color" value={textColor} onChange={(e) => setTextColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+                      <Input value={textColor} onChange={(e) => setTextColor(e.target.value)} dir="ltr" className="flex-1" />
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">הודעת פתיחה</label>
+                  <Textarea value={welcomeMsg} onChange={(e) => setWelcomeMsg(e.target.value)} rows={2} />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">הודעת נטישה (Exit Intent)</label>
+                  <Textarea value={exitMsg} onChange={(e) => setExitMsg(e.target.value)} rows={2} />
+                </div>
+                <Button type="submit" className="w-full gradient-cta text-primary-foreground h-11">
+                  {editingBiz ? "עדכן עסק" : "צור עסק"}
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       {loading ? (
@@ -253,8 +264,13 @@ const Businesses = () => {
         </div>
       ) : businesses.length === 0 ? (
         <div className="text-center py-16 bg-card rounded-xl border border-border">
-          <p className="text-muted-foreground text-lg mb-2">עדיין אין עסקים</p>
-          <p className="text-muted-foreground text-sm">לחץ על "הוסף עסק" כדי להתחיל</p>
+          <Store className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+          <p className="text-muted-foreground text-lg mb-2">
+            {isAdmin ? "עדיין אין עסקים" : "לא שויך אליך עסק עדיין"}
+          </p>
+          <p className="text-muted-foreground text-sm">
+            {isAdmin ? 'לחץ על "הוסף עסק" כדי להתחיל' : "פנה למנהל המערכת לשיוך עסק"}
+          </p>
         </div>
       ) : (
         <div className="grid gap-4">
@@ -280,15 +296,19 @@ const Businesses = () => {
                 <Button variant="ghost" size="icon" onClick={() => navigate(`/dashboard/businesses/${biz.id}/edit`)} title="ניהול צ'אט ומבצעים">
                   <MessageSquare className="w-4 h-4" />
                 </Button>
-                <Button variant="ghost" size="icon" onClick={() => toggleActive(biz)} title={biz.is_active ? "השבת" : "הפעל"}>
-                  {biz.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                </Button>
-                <Button variant="ghost" size="icon" onClick={() => openEdit(biz)}>
-                  <Pencil className="w-4 h-4" />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={() => deleteBiz(biz.id)} className="text-destructive hover:text-destructive">
-                  <Trash2 className="w-4 h-4" />
-                </Button>
+                {isAdmin && (
+                  <>
+                    <Button variant="ghost" size="icon" onClick={() => toggleActive(biz)} title={biz.is_active ? "השבת" : "הפעל"}>
+                      {biz.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => openEdit(biz)}>
+                      <Pencil className="w-4 h-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => deleteBiz(biz.id)} className="text-destructive hover:text-destructive">
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           ))}
