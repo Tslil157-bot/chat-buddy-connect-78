@@ -144,7 +144,10 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
           </div>
         )}
         <div className="flex-1 min-w-0">
-          <div className="font-bold text-sm text-white truncate">{business.name}</div>
+          <div className="font-bold text-sm text-white truncate flex items-center gap-1.5">
+            {business.name}
+            <span className="text-[9px] font-semibold bg-white/20 px-1.5 py-0.5 rounded-full">צ׳אט חכם</span>
+          </div>
           <div className="text-[11px] text-white/60 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
             מחובר עכשיו • עונים מיד
