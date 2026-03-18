@@ -28,6 +28,39 @@ const BusinessSettingsTab = ({ business, onUpdate }: BusinessSettingsTabProps) =
   const [logoPreview, setLogoPreview] = useState<string | null>(business.logo_url);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
+  const [siteUrl, setSiteUrl] = useState("");
+  const [extracting, setExtracting] = useState(false);
+
+  const handleExtractColors = async () => {
+    if (!siteUrl.trim()) {
+      toast({ title: "הכנס כתובת אתר", variant: "destructive" });
+      return;
+    }
+
+    let url = siteUrl.trim();
+    if (!url.startsWith("http")) url = "https://" + url;
+
+    setExtracting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("extract-site-colors", {
+        body: { url },
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      setPrimaryColor(data.primary_color);
+      setSecondaryColor(data.secondary_color);
+      setBgColor(data.background_color);
+      setTextColor(data.text_color);
+
+      toast({ title: "הצבעים יובאו בהצלחה! 🎨", description: "הצבעים הותאמו לפי עיצוב האתר שלך" });
+    } catch (error: any) {
+      toast({ title: "שגיאה בייבוא צבעים", description: error.message, variant: "destructive" });
+    } finally {
+      setExtracting(false);
+    }
+  };
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
