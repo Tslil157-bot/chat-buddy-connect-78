@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { UserPlus, Users as UsersIcon, Shield, Building2, Pencil } from "lucide-react";
+import { UserPlus, Users as UsersIcon, Shield, Building2, Pencil, Trash2 } from "lucide-react";
 
 interface Profile {
   id: string;
