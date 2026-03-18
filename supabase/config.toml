@@ -2,3 +2,6 @@ project_id = "uqmeorbrgeoltyzozcxo"
 
 [functions.admin-create-user]
 verify_jwt = false
+
+[functions.extract-site-colors]
+verify_jwt = false
