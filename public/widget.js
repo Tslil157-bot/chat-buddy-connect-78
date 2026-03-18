@@ -10,8 +10,40 @@
   if (!businessId) { console.error('ChatFlow: missing data-business-id'); return; }
 
   var baseUrl = script.src.replace('/widget.js', '');
+  var SUPABASE_URL = 'https://uqmeorbrgeoltyzozcxo.supabase.co';
+  var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVxbWVvcmJyZ2VvbHR5em96Y3hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzNTY5NTYsImV4cCI6MjA4ODkzMjk1Nn0.MnqTLba5SsS5aygLqdeNgoKTkfgHh90h9i9JXB7-r3k';
+
+  // Default colors (fallback)
+  var colors = {
+    primary: '#7c3aed',
+    secondary: '#ec4899',
+    bg: '#ffffff',
+    text: '#1f2937'
+  };
+
   var chatSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
   var closeSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+
+  function makeGradient(c1, c2) {
+    return 'linear-gradient(135deg,' + c1 + ',' + c2 + ')';
+  }
+
+  function shadowColor(hex, alpha) {
+    // Convert hex to rgba
+    var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
+
+  function applyColors() {
+    var grad = makeGradient(colors.primary, colors.secondary);
+    var shadow = shadowColor(colors.primary, 0.4);
+    btn.style.background = grad;
+    btn.style.boxShadow = '0 8px 25px ' + shadow;
+    ctaBtn.style.background = grad;
+    ctaBtn.style.boxShadow = '0 4px 15px ' + shadow;
+    ctaBtn.onmouseenter = function() { ctaBtn.style.transform = 'scale(1.03)'; ctaBtn.style.boxShadow = '0 6px 20px ' + shadowColor(colors.primary, 0.5); };
+    ctaBtn.onmouseleave = function() { ctaBtn.style.transform = 'scale(1)'; ctaBtn.style.boxShadow = '0 4px 15px ' + shadow; };
+  }
 
   // ── Toggle button ──
   var btn = document.createElement('div');
@@ -53,8 +85,6 @@
   var ctaBtn = document.createElement('button');
   ctaBtn.textContent = 'כן, אני רוצה! 🎉';
   ctaBtn.style.cssText = 'background:linear-gradient(135deg,#7c3aed,#ec4899);color:white;border:none;padding:12px 32px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;width:100%;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 15px rgba(124,58,237,0.3);';
-  ctaBtn.onmouseenter = function() { ctaBtn.style.transform = 'scale(1.03)'; ctaBtn.style.boxShadow = '0 6px 20px rgba(124,58,237,0.4)'; };
-  ctaBtn.onmouseleave = function() { ctaBtn.style.transform = 'scale(1)'; ctaBtn.style.boxShadow = '0 4px 15px rgba(124,58,237,0.3)'; };
 
   var noBtn = document.createElement('button');
   noBtn.textContent = 'לא תודה';
@@ -68,6 +98,33 @@
   document.body.appendChild(container);
   document.body.appendChild(btn);
   document.body.appendChild(overlay);
+
+  // ── Fetch business colors from API ──
+  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message&is_active=eq.true', {
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_KEY
+    }
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    if (data && data.length > 0) {
+      var biz = data[0];
+      colors.primary = biz.primary_color || colors.primary;
+      colors.secondary = biz.secondary_color || colors.secondary;
+      colors.bg = biz.background_color || colors.bg;
+      colors.text = biz.text_color || colors.text;
+
+      // Update exit intent message if available
+      if (biz.exit_intent_message) {
+        var h3 = popup.querySelector('h3');
+        if (h3) h3.textContent = biz.exit_intent_message;
+      }
+
+      applyColors();
+    }
+  })
+  .catch(function() { /* use defaults */ });
 
   // ── State ──
   var chatOpen = false;
@@ -124,12 +181,10 @@
   });
 
   // ── Exit Intent Detection ──
-  // Desktop: mouse leaves top of page
   document.addEventListener('mouseout', function(e) {
     if (e.clientY <= 0) showExitOverlay();
   });
 
-  // Mobile: back button (popstate)
   var pushed = false;
   setTimeout(function() {
     if (!pushed) {
@@ -143,10 +198,8 @@
     history.pushState({ chatflow: true }, '');
   });
 
-  // Mobile: tab switch (visibility change)
   document.addEventListener('visibilitychange', function() {
     if (document.hidden) return;
-    // Show on return after being away
     setTimeout(function() { showExitOverlay(); }, 500);
   });
 
