@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -32,6 +32,7 @@ const BusinessEditor = () => {
   const [saving, setSaving] = useState(false);
   const [chatSteps, setChatSteps] = useState<ChatStep[]>([]);
   const [promotions, setPromotions] = useState<Promotion[]>([]);
+  const [liveColors, setLiveColors] = useState<{ primary_color: string; secondary_color: string; background_color: string; text_color: string } | null>(null);
 
   useEffect(() => {
     const fetch = async () => {
@@ -88,15 +89,20 @@ const BusinessEditor = () => {
     setBusiness((prev) => prev ? { ...prev, chat_steps: chatSteps as unknown as Business["chat_steps"], promotions: promotions as unknown as Business["promotions"] } : prev);
   };
 
-  // Build a preview business object with live edits
+  const handleLiveColorChange = useCallback((colors: { primary_color: string; secondary_color: string; background_color: string; text_color: string }) => {
+    setLiveColors(colors);
+  }, []);
+
+  // Build a preview business object with live edits including live colors
   const previewBusiness = useMemo(() => {
     if (!business) return null;
     return {
       ...business,
+      ...(liveColors || {}),
       chat_steps: chatSteps as unknown as Business["chat_steps"],
       promotions: promotions as unknown as Business["promotions"],
     };
-  }, [business, chatSteps, promotions]);
+  }, [business, chatSteps, promotions, liveColors]);
 
   if (loading) {
     return (
@@ -169,6 +175,7 @@ const BusinessEditor = () => {
           <BusinessSettingsTab
             business={business}
             onUpdate={(updated) => setBusiness((prev) => prev ? { ...prev, ...updated } : prev)}
+            onLiveColorChange={handleLiveColorChange}
           />
         </TabsContent>
 

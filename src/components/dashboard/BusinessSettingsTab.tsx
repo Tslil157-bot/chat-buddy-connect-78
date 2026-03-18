@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -12,9 +12,10 @@ type Business = Database["public"]["Tables"]["businesses"]["Row"];
 interface BusinessSettingsTabProps {
   business: Business;
   onUpdate: (updated: Partial<Business>) => void;
+  onLiveColorChange?: (colors: { primary_color: string; secondary_color: string; background_color: string; text_color: string }) => void;
 }
 
-const BusinessSettingsTab = ({ business, onUpdate }: BusinessSettingsTabProps) => {
+const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: BusinessSettingsTabProps) => {
   const { toast } = useToast();
   const [name, setName] = useState(business.name);
   const [whatsapp, setWhatsapp] = useState(business.whatsapp_number);
@@ -30,6 +31,11 @@ const BusinessSettingsTab = ({ business, onUpdate }: BusinessSettingsTabProps) =
   const [saving, setSaving] = useState(false);
   const [siteUrl, setSiteUrl] = useState("");
   const [extracting, setExtracting] = useState(false);
+
+  // Push color changes to parent in real-time for live preview
+  useEffect(() => {
+    onLiveColorChange?.({ primary_color: primaryColor, secondary_color: secondaryColor, background_color: bgColor, text_color: textColor });
+  }, [primaryColor, secondaryColor, bgColor, textColor, onLiveColorChange]);
 
   const handleExtractColors = async () => {
     if (!siteUrl.trim()) {
