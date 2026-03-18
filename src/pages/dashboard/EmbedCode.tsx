@@ -29,7 +29,10 @@ const EmbedCode = () => {
     });
   }, [user]);
 
-  const baseUrl = window.location.origin;
+  // Use published URL for embed codes, not preview URL
+  const baseUrl = window.location.hostname.includes('lovableproject.com')
+    ? window.location.origin.replace('lovableproject.com', 'lovable.app').replace(/--[^.]+/, '')
+    : window.location.origin;
 
   const scriptCode = (bizId: string) =>
 `<!-- ChatFlow Widget -->
