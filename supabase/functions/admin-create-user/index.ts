@@ -41,7 +41,22 @@ serve(async (req) => {
       user_metadata: { display_name: display_name || email.split("@")[0] },
     });
 
-    if (createError) throw createError;
+    if (createError) {
+      const message = createError.message || "Failed to create user";
+      if (message.toLowerCase().includes("already been registered")) {
+        return new Response(
+          JSON.stringify({
+            error: "האימייל כבר קיים במערכת",
+            code: "email_exists",
+            existing_user: true,
+          }),
+          {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          }
+        );
+      }
+      throw createError;
+    }
 
     // If a business_id was provided, assign ownership to the new user
     if (business_id && newUser.user) {

@@ -73,6 +73,14 @@ const Users = () => {
       });
 
       if (error) throw error;
+      if (data?.existing_user || data?.code === "email_exists") {
+        toast({
+          title: "האימייל כבר קיים",
+          description: "נסה אימייל אחר או ערוך את המשתמש הקיים.",
+          variant: "destructive",
+        });
+        return;
+      }
       if (data?.error) throw new Error(data.error);
 
       toast({ title: "המשתמש נוצר בהצלחה! 🎉" });
