@@ -95,8 +95,9 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   }, [business.id, business.welcome_message, steps, addBotMessages]);
 
   const handleSelect = useCallback((option: { label: string; nextStepId: string; value?: string }) => {
+    // Store Hebrew label (what the user actually clicked) for WhatsApp summary
     const nextCollected = option.value && currentStep?.collectField
-      ? { ...collected, [currentStep.collectField]: option.value }
+      ? { ...collected, [currentStep.collectField]: option.label }
       : collected;
 
     setMessages((prev) => [...prev, { id: `user-${Date.now()}`, text: option.label, sender: "user" }]);
@@ -113,8 +114,12 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
         source_url: window.location.href,
       });
 
-      const summary = Object.entries(nextCollected).map(([k, v]) => `${k}: ${v}`).join(", ");
-      const text = encodeURIComponent(`שלום, אני מעוניין ב${business.name}. ${summary ? `פרטים: ${summary}` : ""}`);
+      // Build WhatsApp message with all collected answers in Hebrew
+      const answers = Object.values(nextCollected);
+      const summary = answers.length > 0
+        ? "\n\nהבחירות שלי:\n" + answers.map((v, i) => `${i + 1}. ${v}`).join("\n")
+        : "";
+      const text = encodeURIComponent(`שלום, אני מעוניין/ת בשירות מ${business.name}.${summary}`);
       window.open(`https://wa.me/${business.whatsapp_number}?text=${text}`, "_blank");
       return;
     }
