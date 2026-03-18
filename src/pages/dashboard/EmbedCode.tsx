@@ -37,7 +37,7 @@ const EmbedCode = () => {
 <script>
   (function() {
     var s = document.createElement('script');
-    s.src = '${baseUrl}/widget.js?v=${Date.now()}';
+    s.src = '${publishedUrl}/widget.js?v=${Date.now()}';
     s.setAttribute('data-business-id', '${bizId}');
     s.async = true;
     document.body.appendChild(s);
