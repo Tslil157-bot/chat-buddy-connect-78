@@ -174,6 +174,7 @@ const BusinessEditor = () => {
           <BusinessSettingsTab
             business={business}
             onUpdate={(updated) => setBusiness((prev) => prev ? { ...prev, ...updated } : prev)}
+            onLiveColorChange={handleLiveColorChange}
           />
         </TabsContent>
 
