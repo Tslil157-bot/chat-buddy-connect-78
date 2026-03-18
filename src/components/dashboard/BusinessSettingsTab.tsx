@@ -4,7 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Upload } from "lucide-react";
+import { Upload, Globe, Sparkles, Loader2 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
@@ -28,6 +28,39 @@ const BusinessSettingsTab = ({ business, onUpdate }: BusinessSettingsTabProps) =
   const [logoPreview, setLogoPreview] = useState<string | null>(business.logo_url);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
+  const [siteUrl, setSiteUrl] = useState("");
+  const [extracting, setExtracting] = useState(false);
+
+  const handleExtractColors = async () => {
+    if (!siteUrl.trim()) {
+      toast({ title: "הכנס כתובת אתר", variant: "destructive" });
+      return;
+    }
+
+    let url = siteUrl.trim();
+    if (!url.startsWith("http")) url = "https://" + url;
+
+    setExtracting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("extract-site-colors", {
+        body: { url },
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      setPrimaryColor(data.primary_color);
+      setSecondaryColor(data.secondary_color);
+      setBgColor(data.background_color);
+      setTextColor(data.text_color);
+
+      toast({ title: "הצבעים יובאו בהצלחה! 🎨", description: "הצבעים הותאמו לפי עיצוב האתר שלך" });
+    } catch (error: any) {
+      toast({ title: "שגיאה בייבוא צבעים", description: error.message, variant: "destructive" });
+    } finally {
+      setExtracting(false);
+    }
+  };
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -103,6 +136,45 @@ const BusinessSettingsTab = ({ business, onUpdate }: BusinessSettingsTabProps) =
             <Upload className="w-4 h-4" /> העלה לוגו
             <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
           </label>
+        </div>
+      </div>
+
+      {/* Auto-extract colors from website */}
+      <div className="bg-muted/50 rounded-xl border border-border p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Sparkles className="w-4 h-4 text-primary" />
+          <label className="text-sm font-bold">ייבוא עיצוב מאתר</label>
+        </div>
+        <p className="text-xs text-muted-foreground mb-3">הכנס כתובת אתר ונייבא את צבעי העיצוב שלו אוטומטית לצ'אט</p>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Globe className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              value={siteUrl}
+              onChange={(e) => setSiteUrl(e.target.value)}
+              placeholder="www.example.com"
+              dir="ltr"
+              className="pr-9"
+            />
+          </div>
+          <Button
+            onClick={handleExtractColors}
+            disabled={extracting}
+            variant="outline"
+            className="gap-2 min-w-[120px]"
+          >
+            {extracting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                מייבא...
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" />
+                ייבא צבעים
+              </>
+            )}
+          </Button>
         </div>
       </div>
 
