@@ -29,14 +29,15 @@ const EmbedCode = () => {
     });
   }, [user]);
 
-  const baseUrl = window.location.origin;
+  // Always use the published URL for embed codes
+  const publishedUrl = 'https://chat-buddy-connect-78.lovable.app';
 
   const scriptCode = (bizId: string) =>
 `<!-- ChatFlow Widget -->
 <script>
   (function() {
     var s = document.createElement('script');
-    s.src = '${baseUrl}/widget.js?v=${Date.now()}';
+    s.src = '${publishedUrl}/widget.js?v=${Date.now()}';
     s.setAttribute('data-business-id', '${bizId}');
     s.async = true;
     document.body.appendChild(s);
@@ -46,7 +47,7 @@ const EmbedCode = () => {
   const iframeCode = (bizId: string) =>
 `<!-- ChatFlow Widget (iframe) -->
 <iframe
-  src="${baseUrl}/embed/${bizId}"
+  src="${publishedUrl}/embed/${bizId}"
   style="position:fixed;bottom:20px;left:20px;width:400px;height:550px;border:none;z-index:9999;border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,0.3);"
   allow="clipboard-write"
 ></iframe>`;
