@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { UserPlus, Users as UsersIcon, Shield, Building2, Pencil } from "lucide-react";
+import { UserPlus, Users as UsersIcon, Shield, Building2, Pencil, Trash2 } from "lucide-react";
 
 interface Profile {
   id: string;
@@ -43,6 +43,25 @@ const Users = () => {
   const [editEmail, setEditEmail] = useState("");
   const [editBusiness, setEditBusiness] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleDeleteUser = async (profile: Profile) => {
+    if (!confirm(`למחוק את המשתמש ${profile.display_name || profile.email}?`)) return;
+    setDeletingId(profile.user_id);
+    try {
+      const { data, error } = await supabase.functions.invoke("admin-delete-user", {
+        body: { user_id: profile.user_id },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      toast({ title: "המשתמש נמחק בהצלחה! 🗑️" });
+      fetchData();
+    } catch (error: any) {
+      toast({ title: "שגיאה במחיקת משתמש", description: error.message, variant: "destructive" });
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const fetchData = async () => {
     const [profilesRes, businessesRes] = await Promise.all([
@@ -276,6 +295,17 @@ const Users = () => {
                 <Button variant="ghost" size="icon" onClick={() => openEditDialog(profile)}>
                   <Pencil className="w-4 h-4" />
                 </Button>
+                {profile.user_id !== user?.id && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                    disabled={deletingId === profile.user_id}
+                    onClick={() => handleDeleteUser(profile)}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                )}
               </div>
             );
           })}
