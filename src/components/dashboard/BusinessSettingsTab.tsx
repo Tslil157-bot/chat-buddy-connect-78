@@ -15,7 +15,7 @@ interface BusinessSettingsTabProps {
   onLiveColorChange?: (colors: { primary_color: string; secondary_color: string; background_color: string; text_color: string }) => void;
 }
 
-const BusinessSettingsTab = ({ business, onUpdate }: BusinessSettingsTabProps) => {
+const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: BusinessSettingsTabProps) => {
   const { toast } = useToast();
   const [name, setName] = useState(business.name);
   const [whatsapp, setWhatsapp] = useState(business.whatsapp_number);
