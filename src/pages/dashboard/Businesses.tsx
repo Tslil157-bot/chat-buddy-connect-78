@@ -77,14 +77,22 @@ const Businesses = () => {
         body: { url },
       });
       if (error || data?.error) {
-        toast({ title: "לא הצלחנו לטעון צבעים מהאתר", description: data?.error || error?.message, variant: "destructive" });
+        toast({ title: "לא הצלחנו לטעון עיצוב מהאתר", description: data?.error || error?.message, variant: "destructive" });
         return;
       }
+      // Apply colors
       if (data.primary_color) setPrimaryColor(data.primary_color);
       if (data.secondary_color) setSecondaryColor(data.secondary_color);
       if (data.background_color) setBgColor(data.background_color);
       if (data.text_color) setTextColor(data.text_color);
-      toast({ title: "הצבעים נטענו בהצלחה מהאתר! 🎨" });
+      // Apply branding & content
+      if (data.business_name && !name) setName(data.business_name);
+      if (data.welcome_message) setWelcomeMsg(data.welcome_message);
+      if (data.exit_intent_message) setExitMsg(data.exit_intent_message);
+      if (data.logo_url) setLogoPreview(data.logo_url);
+
+      const description = data.design_style ? `סגנון: ${data.design_style}` : "הצבעים הותאמו לפי עיצוב האתר שלך";
+      toast({ title: "העיצוב נטען בהצלחה מהאתר! 🎨", description });
     } catch (err) {
       toast({ title: "שגיאה בטעינת האתר", variant: "destructive" });
     } finally {
@@ -235,7 +243,7 @@ const Businesses = () => {
                       className="shrink-0"
                     >
                       {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe className="w-4 h-4" />}
-                      <span className="mr-1">{extracting ? "טוען..." : "טען צבעים"}</span>
+                      <span className="mr-1">{extracting ? "טוען..." : "טען עיצוב"}</span>
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">נטען את צבעי האתר אוטומטית לעיצוב הצ׳אט</p>

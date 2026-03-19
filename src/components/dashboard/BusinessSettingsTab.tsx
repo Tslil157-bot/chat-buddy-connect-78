@@ -60,9 +60,16 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       setBgColor(data.background_color);
       setTextColor(data.text_color);
 
-      toast({ title: "הצבעים יובאו בהצלחה! 🎨", description: "הצבעים הותאמו לפי עיצוב האתר שלך" });
+      // Apply branding & content
+      if (data.business_name) setName(data.business_name);
+      if (data.welcome_message) setWelcomeMsg(data.welcome_message);
+      if (data.exit_intent_message) setExitMsg(data.exit_intent_message);
+      if (data.logo_url) setLogoPreview(data.logo_url);
+
+      const description = data.design_style ? `סגנון: ${data.design_style}` : "הצבעים הותאמו לפי עיצוב האתר שלך";
+      toast({ title: "העיצוב יובא בהצלחה! 🎨", description });
     } catch (error: any) {
-      toast({ title: "שגיאה בייבוא צבעים", description: error.message, variant: "destructive" });
+      toast({ title: "שגיאה בייבוא עיצוב", description: error.message, variant: "destructive" });
     } finally {
       setExtracting(false);
     }
@@ -151,7 +158,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
           <Sparkles className="w-4 h-4 text-primary" />
           <label className="text-sm font-bold">ייבוא עיצוב מאתר</label>
         </div>
-        <p className="text-xs text-muted-foreground mb-3">הכנס כתובת אתר ונייבא את צבעי העיצוב שלו אוטומטית לצ'אט</p>
+        <p className="text-xs text-muted-foreground mb-3">הכנס כתובת אתר ונייבא את העיצוב המלא שלו אוטומטית — צבעים, שם העסק, הודעות ולוגו</p>
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Globe className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -177,7 +184,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
             ) : (
               <>
                 <Sparkles className="w-4 h-4" />
-                ייבא צבעים
+                ייבא עיצוב
               </>
             )}
           </Button>

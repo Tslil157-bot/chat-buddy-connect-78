@@ -26,7 +26,7 @@ serve(async (req) => {
 
     const html = await siteRes.text();
 
-    // Extract relevant CSS/style info (limit to reasonable size for AI)
+    // Extract relevant CSS/style info
     const styleRegex = /<style[^>]*>([\s\S]*?)<\/style>/gi;
     const styles: string[] = [];
     let match;
@@ -52,10 +52,59 @@ serve(async (req) => {
     const themeColorMatch = html.match(/<meta[^>]*name=["']theme-color["'][^>]*content=["']([^"']+)["']/i);
     const themeColor = themeColorMatch ? themeColorMatch[1] : null;
 
-    // Build context for AI - truncate to avoid token limits
+    // Extract title
+    const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const siteTitle = titleMatch ? titleMatch[1].trim() : "";
+
+    // Extract meta description
+    const descMatch = html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i);
+    const siteDescription = descMatch ? descMatch[1] : "";
+
+    // Extract OG image / logo candidates
+    const ogImageMatch = html.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["']/i);
+    const ogImage = ogImageMatch ? ogImageMatch[1] : null;
+
+    // Try to find a logo
+    const logoMatches: string[] = [];
+    const logoRegex = /<img[^>]*(?:class|id|alt)[^>]*(?:logo|brand|header)[^>]*src=["']([^"']+)["']/gi;
+    while ((match = logoRegex.exec(html)) !== null) {
+      logoMatches.push(match[1]);
+    }
+    const logoRegex2 = /<img[^>]*src=["']([^"']+)["'][^>]*(?:class|id|alt)[^>]*(?:logo|brand|header)/gi;
+    while ((match = logoRegex2.exec(html)) !== null) {
+      logoMatches.push(match[1]);
+    }
+
+    // Extract visible text content (first ~2000 chars for context)
+    const bodyMatch = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+    let bodyText = "";
+    if (bodyMatch) {
+      bodyText = bodyMatch[1]
+        .replace(/<script[\s\S]*?<\/script>/gi, "")
+        .replace(/<style[\s\S]*?<\/style>/gi, "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 2000);
+    }
+
+    // Extract font-family declarations
+    const fontRegex = /font-family\s*:\s*([^;}"']+)/gi;
+    const fonts: string[] = [];
+    while ((match = fontRegex.exec(html)) !== null) {
+      fonts.push(match[1].trim());
+    }
+    // Google Fonts
+    const gfontRegex = /fonts\.googleapis\.com\/css2?\?family=([^"'&]+)/gi;
+    while ((match = gfontRegex.exec(html)) !== null) {
+      fonts.push(decodeURIComponent(match[1]).replace(/\+/g, " "));
+    }
+
+    // Build context for AI
     const styleSnippet = styles.join("\n").slice(0, 4000);
     const uniqueColors = [...new Set(inlineColors)].slice(0, 50).join(", ");
     const varsSnippet = [...new Set(cssVars)].slice(0, 40).join("; ");
+    const uniqueFonts = [...new Set(fonts)].slice(0, 10).join(", ");
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("AI API key not configured");
@@ -67,29 +116,46 @@ serve(async (req) => {
         "Authorization": `Bearer ${LOVABLE_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash-lite",
+        model: "google/gemini-2.5-flash",
         messages: [
           {
             role: "system",
-            content: `You are a design color extraction expert. Given website CSS data, extract the main color palette used by the site. Return ONLY a JSON object with these exact keys, all values as hex color codes:
+            content: `You are a design and branding extraction expert. Given website data, extract the full design identity. Return ONLY a JSON object with these exact keys:
 {
   "primary_color": "#...",
   "secondary_color": "#...",
   "background_color": "#...",
-  "text_color": "#..."
+  "text_color": "#...",
+  "business_name": "...",
+  "welcome_message": "...",
+  "exit_intent_message": "...",
+  "logo_url": "..." or null,
+  "design_style": "..."
 }
 
 Rules:
-- primary_color: The main brand/accent color (buttons, links, highlights)
-- secondary_color: A complementary accent color (hover states, secondary buttons)
-- background_color: The main page background color
-- text_color: The main body text color
+- primary_color: The main brand/accent color (buttons, links, highlights) as hex
+- secondary_color: A complementary accent color as hex
+- background_color: The main page background color as hex
+- text_color: The main body text color as hex
+- business_name: The business/brand name extracted from the site (Hebrew if available)
+- welcome_message: A friendly Hebrew welcome message for a chat widget, personalized with the business name, 1-2 sentences with emoji. Example: "שלום! 👋 ברוכים הבאים ל[שם העסק]. איך נוכל לעזור?"
+- exit_intent_message: A Hebrew exit-intent message encouraging the visitor to stay, personalized to the business. Include emoji. Example: "חכה! 🎁 יש לנו הצעה מיוחדת בשבילך"
+- logo_url: Full absolute URL to the business logo if found, or null
+- design_style: A brief Hebrew description of the site's design style (e.g. "מודרני ומינימליסטי עם פינות מעוגלות" or "חם ונעים עם צבעים טבעיים")
 - Return ONLY the JSON object, no markdown, no explanation`
           },
           {
             role: "user",
             content: `Website URL: ${url}
+Site Title: ${siteTitle}
+Meta Description: ${siteDescription}
 ${themeColor ? `Meta theme-color: ${themeColor}` : ""}
+
+Logo candidates: ${logoMatches.slice(0, 3).join(", ") || "none found"}
+OG Image: ${ogImage || "none"}
+
+Fonts used: ${uniqueFonts || "not detected"}
 
 CSS Custom Properties found:
 ${varsSnippet}
@@ -98,11 +164,14 @@ Colors found in styles:
 ${uniqueColors}
 
 CSS Styles (excerpt):
-${styleSnippet}`
+${styleSnippet}
+
+Page text content (excerpt):
+${bodyText.slice(0, 1000)}`
           }
         ],
-        temperature: 0.1,
-        max_tokens: 200,
+        temperature: 0.2,
+        max_tokens: 500,
       }),
     });
 
@@ -114,22 +183,31 @@ ${styleSnippet}`
     const aiData = await aiRes.json();
     const content = aiData.choices?.[0]?.message?.content || "";
 
-    // Parse JSON from response (handle possible markdown wrapping)
+    // Parse JSON from response
     const jsonMatch = content.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error("Could not parse color data from AI response");
+    if (!jsonMatch) throw new Error("Could not parse design data from AI response");
 
-    const colors = JSON.parse(jsonMatch[0]);
+    const result = JSON.parse(jsonMatch[0]);
 
-    // Validate all required fields exist and are hex colors
+    // Validate color fields
     const hexRegex = /^#[0-9a-fA-F]{3,8}$/;
-    const required = ["primary_color", "secondary_color", "background_color", "text_color"];
-    for (const key of required) {
-      if (!colors[key] || !hexRegex.test(colors[key])) {
-        throw new Error(`Invalid color for ${key}: ${colors[key]}`);
+    const colorFields = ["primary_color", "secondary_color", "background_color", "text_color"];
+    for (const key of colorFields) {
+      if (!result[key] || !hexRegex.test(result[key])) {
+        throw new Error(`Invalid color for ${key}: ${result[key]}`);
       }
     }
 
-    return new Response(JSON.stringify(colors), {
+    // Resolve relative logo URL to absolute
+    if (result.logo_url && !result.logo_url.startsWith("http")) {
+      try {
+        result.logo_url = new URL(result.logo_url, url).href;
+      } catch {
+        result.logo_url = null;
+      }
+    }
+
+    return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
