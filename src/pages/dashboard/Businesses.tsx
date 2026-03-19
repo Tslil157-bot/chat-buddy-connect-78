@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, Eye, EyeOff, Upload, MessageSquare, Store } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, EyeOff, Upload, MessageSquare, Store, Globe, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -37,6 +37,8 @@ const Businesses = () => {
   const [exitMsg, setExitMsg] = useState("חכה! יש לנו הצעה מיוחדת בשבילך 🎁");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [siteUrl, setSiteUrl] = useState("");
+  const [extracting, setExtracting] = useState(false);
 
   const fetchBusinesses = async () => {
     const { data } = await supabase.from("businesses").select("*").order("created_at", { ascending: false });
@@ -60,6 +62,34 @@ const Businesses = () => {
     setWelcomeMsg("שלום! 👋 איך אפשר לעזור?");
     setExitMsg("חכה! יש לנו הצעה מיוחדת בשבילך 🎁");
     setLogoFile(null); setLogoPreview(null); setEditingBiz(null);
+    setSiteUrl("");
+  };
+
+  const extractColorsFromSite = async () => {
+    if (!siteUrl.trim()) return;
+    setExtracting(true);
+    try {
+      let url = siteUrl.trim();
+      if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        url = `https://${url}`;
+      }
+      const { data, error } = await supabase.functions.invoke("extract-site-colors", {
+        body: { url },
+      });
+      if (error || data?.error) {
+        toast({ title: "לא הצלחנו לטעון צבעים מהאתר", description: data?.error || error?.message, variant: "destructive" });
+        return;
+      }
+      if (data.primary_color) setPrimaryColor(data.primary_color);
+      if (data.secondary_color) setSecondaryColor(data.secondary_color);
+      if (data.background_color) setBgColor(data.background_color);
+      if (data.text_color) setTextColor(data.text_color);
+      toast({ title: "הצבעים נטענו בהצלחה מהאתר! 🎨" });
+    } catch (err) {
+      toast({ title: "שגיאה בטעינת האתר", variant: "destructive" });
+    } finally {
+      setExtracting(false);
+    }
   };
 
   const openEdit = (biz: Business) => {
@@ -186,6 +216,29 @@ const Businesses = () => {
                       <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
                     </label>
                   </div>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">ייבוא עיצוב מאתר</label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      value={siteUrl}
+                      onChange={(e) => setSiteUrl(e.target.value)}
+                      placeholder="הכניסי כתובת אתר, למשל: www.example.co.il"
+                      dir="ltr"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={extractColorsFromSite}
+                      disabled={extracting || !siteUrl.trim()}
+                      className="shrink-0"
+                    >
+                      {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe className="w-4 h-4" />}
+                      <span className="mr-1">{extracting ? "טוען..." : "טען צבעים"}</span>
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">נטען את צבעי האתר אוטומטית לעיצוב הצ׳אט</p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
