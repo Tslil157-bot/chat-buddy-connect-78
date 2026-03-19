@@ -146,6 +146,7 @@ const Businesses = () => {
       primary_color: primaryColor, secondary_color: secondaryColor,
       background_color: bgColor, text_color: textColor,
       welcome_message: welcomeMsg, exit_intent_message: exitMsg,
+      idle_reminder_message: idleMsg,
       logo_url: logoUrl, owner_id: user.id,
     };
 
