@@ -33,6 +33,8 @@ const Categories = () => {
     setValue(cat.value);
     setLabel(cat.label);
     setEmoji(cat.emoji);
+    setDescription(cat.description);
+    setGroupName(cat.group_name);
     setDialogOpen(true);
   };
 
