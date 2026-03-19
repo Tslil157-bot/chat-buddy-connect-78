@@ -113,6 +113,7 @@ export type Database = {
       leads: {
         Row: {
           business_id: string
+          chat_history: Json
           collected_data: Json
           created_at: string
           id: string
@@ -122,6 +123,7 @@ export type Database = {
         }
         Insert: {
           business_id: string
+          chat_history?: Json
           collected_data?: Json
           created_at?: string
           id?: string
@@ -131,6 +133,7 @@ export type Database = {
         }
         Update: {
           business_id?: string
+          chat_history?: Json
           collected_data?: Json
           created_at?: string
           id?: string

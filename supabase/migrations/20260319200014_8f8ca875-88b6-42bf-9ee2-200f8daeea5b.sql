@@ -1,0 +1,1 @@
+ALTER TABLE public.leads ADD COLUMN chat_history jsonb NOT NULL DEFAULT '[]'::jsonb;
