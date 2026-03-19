@@ -202,38 +202,6 @@ const Businesses = () => {
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4 mt-4">
                 <div>
-                  <label className="text-sm font-medium mb-1 block">שם העסק</label>
-                  <Input value={name} onChange={(e) => setName(e.target.value)} required placeholder="שם העסק" />
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block">מספר WhatsApp</label>
-                  <Input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} required placeholder="972501234567" dir="ltr" />
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block">תבנית</label>
-                  <select
-                    value={businessType}
-                    onChange={(e) => setBusinessType(e.target.value)}
-                    className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
-                  >
-                    {categories.map((t) => (
-                      <option key={t.value} value={t.value}>{t.emoji} {t.label}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block">לוגו</label>
-                  <div className="flex items-center gap-3">
-                    {logoPreview && (
-                      <img src={logoPreview} alt="Logo" className="w-12 h-12 rounded-lg object-cover border border-border" />
-                    )}
-                    <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-sm">
-                      <Upload className="w-4 h-4" /> העלה לוגו
-                      <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
-                    </label>
-                  </div>
-                </div>
-                <div>
                   <label className="text-sm font-medium mb-1 block">ייבוא עיצוב מאתר</label>
                   <div className="flex items-center gap-2">
                     <Input
@@ -254,7 +222,33 @@ const Businesses = () => {
                       <span className="mr-1">{extracting ? "טוען..." : "טען עיצוב"}</span>
                     </Button>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">נטען את צבעי האתר אוטומטית לעיצוב הצ׳אט</p>
+                  <p className="text-xs text-muted-foreground mt-1">נטען את עיצוב האתר, לוגו, צבעים והודעות אוטומטית</p>
+                </div>
+                {logoPreview && (
+                  <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-muted/30">
+                    <img src={logoPreview} alt="Logo" className="w-14 h-14 rounded-lg object-cover border border-border" />
+                    <span className="text-sm text-muted-foreground">לוגו נטען מהאתר</span>
+                  </div>
+                )}
+                <div>
+                  <label className="text-sm font-medium mb-1 block">שם העסק</label>
+                  <Input value={name} onChange={(e) => setName(e.target.value)} required placeholder="שם העסק" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">מספר WhatsApp</label>
+                  <Input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} required placeholder="972501234567" dir="ltr" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">תבנית</label>
+                  <select
+                    value={businessType}
+                    onChange={(e) => setBusinessType(e.target.value)}
+                    className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    {categories.map((t) => (
+                      <option key={t.value} value={t.value}>{t.emoji} {t.label}</option>
+                    ))}
+                  </select>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
