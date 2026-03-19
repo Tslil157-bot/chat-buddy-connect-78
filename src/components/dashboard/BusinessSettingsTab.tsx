@@ -184,7 +184,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
             ) : (
               <>
                 <Sparkles className="w-4 h-4" />
-                ייבא צבעים
+                ייבא עיצוב
               </>
             )}
           </Button>
