@@ -64,14 +64,31 @@ serve(async (req) => {
     const ogImageMatch = html.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["']/i);
     const ogImage = ogImageMatch ? ogImageMatch[1] : null;
 
-    // Try to find a logo
+    // Try to find a logo - multiple strategies
     const logoMatches: string[] = [];
+    // Strategy 1: img tags with logo/brand in class/id/alt (src after attribute)
     const logoRegex = /<img[^>]*(?:class|id|alt)[^>]*(?:logo|brand|header)[^>]*src=["']([^"']+)["']/gi;
     while ((match = logoRegex.exec(html)) !== null) {
       logoMatches.push(match[1]);
     }
+    // Strategy 2: img tags with src before class/id/alt
     const logoRegex2 = /<img[^>]*src=["']([^"']+)["'][^>]*(?:class|id|alt)[^>]*(?:logo|brand|header)/gi;
     while ((match = logoRegex2.exec(html)) !== null) {
+      logoMatches.push(match[1]);
+    }
+    // Strategy 3: img src containing "logo" in the filename/path
+    const logoRegex3 = /<img[^>]*src=["']([^"']*logo[^"']*?)["']/gi;
+    while ((match = logoRegex3.exec(html)) !== null) {
+      logoMatches.push(match[1]);
+    }
+    // Strategy 4: link rel="icon" or link rel="apple-touch-icon"
+    const faviconRegex = /<link[^>]*rel=["'](?:icon|apple-touch-icon|shortcut icon)["'][^>]*href=["']([^"']+)["']/gi;
+    while ((match = faviconRegex.exec(html)) !== null) {
+      logoMatches.push(match[1]);
+    }
+    // Strategy 5: SVG inside header/nav that might be a logo
+    const svgLogoRegex = /<(?:header|nav)[^>]*>[\s\S]*?<img[^>]*src=["']([^"']+)["']/gi;
+    while ((match = svgLogoRegex.exec(html)) !== null) {
       logoMatches.push(match[1]);
     }
 
