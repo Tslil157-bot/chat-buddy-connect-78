@@ -1506,4 +1506,76 @@ export const chatFlows: Record<BusinessType, ChatFlow> = {
       ]},
     ],
   },
+  hotel: {
+    businessType: "hotel",
+    businessName: "מלון / צימר",
+    businessEmoji: "🏨",
+    greeting: "שלום! 👋 ברוכים הבאים. איך נוכל לעזור לכם עם הזמנת נופש?",
+    exitIntentMessage: "רגע! יש לנו הצעות נופש מיוחדות 🌴",
+    idleReminderMessage: "מה תרצו להזמין? יש לנו חבילות נופש מדהימות! 🏖️",
+    whatsappNumber: "972500000000",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! 👋 ברוכים הבאים.", "איך נוכל לעזור לכם היום?"],
+        options: [
+          { label: "🏖️ הזמנת חדר / צימר", nextStepId: "room_type", value: "הזמנה" },
+          { label: "📋 בירור זמינות", nextStepId: "dates", value: "זמינות" },
+          { label: "💰 מבצעים והטבות", nextStepId: "deals", value: "מבצעים" },
+          { label: "❓ שאלה כללית", nextStepId: "summary", value: "שאלה" },
+        ],
+        collectField: "סוג_פנייה",
+      },
+      {
+        id: "room_type",
+        messages: ["מעולה! 🏨 איזה סוג חדר מעניין אתכם?"],
+        options: [
+          { label: "🛏️ חדר זוגי", nextStepId: "dates", value: "זוגי" },
+          { label: "👨‍👩‍👧‍👦 חדר משפחתי", nextStepId: "dates", value: "משפחתי" },
+          { label: "💎 סוויטה / פרימיום", nextStepId: "dates", value: "סוויטה" },
+          { label: "🏡 יחידה עצמאית", nextStepId: "dates", value: "יחידה" },
+        ],
+        collectField: "סוג_חדר",
+      },
+      {
+        id: "dates",
+        messages: ["מתי תרצו להגיע? 📅"],
+        options: [
+          { label: "השבוע", nextStepId: "guests", value: "השבוע" },
+          { label: "סוף שבוע הקרוב", nextStepId: "guests", value: "סופש" },
+          { label: "בשבועות הקרובים", nextStepId: "guests", value: "שבועות" },
+          { label: "עוד לא החלטנו", nextStepId: "guests", value: "גמיש" },
+        ],
+        collectField: "תאריך",
+      },
+      {
+        id: "guests",
+        messages: ["כמה אורחים? 👥"],
+        options: [
+          { label: "זוג", nextStepId: "summary", value: "2" },
+          { label: "זוג + ילדים", nextStepId: "summary", value: "משפחה" },
+          { label: "קבוצה (5+)", nextStepId: "summary", value: "קבוצה" },
+        ],
+        collectField: "אורחים",
+      },
+      {
+        id: "deals",
+        messages: ["יש לנו מבצעים מעולים! 🔥\nנשמח לשלוח לכם את ההצעות האחרונות ישירות ל-WhatsApp."],
+        isFinal: true,
+        options: [
+          { label: "📱 שלחו לי ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 חזרה להתחלה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "summary",
+        messages: ["מעולה! 🎉 נשמח לעזור.\nנציג שלנו יחזור אליכם עם כל הפרטים ב-WhatsApp!"],
+        isFinal: true,
+        options: [
+          { label: "📱 שלחו לי ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
 };
