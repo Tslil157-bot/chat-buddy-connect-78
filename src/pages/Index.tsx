@@ -1,36 +1,8 @@
 import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, MousePointer, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
-
-const businessTypes: { type: string; emoji: string; name: string; desc: string; category: string }[] = [
-  { type: "fruits", emoji: "🍎", name: "חנות פירות", desc: "סלי פירות, מבצעים", category: "קמעונאות" },
-  { type: "restaurant", emoji: "🍕", name: "מסעדה", desc: "הזמנות, משלוחים", category: "קמעונאות" },
-  { type: "flowers", emoji: "💐", name: "פרחים", desc: "זרים, משלוחים", category: "קמעונאות" },
-  { type: "pets", emoji: "🐾", name: "חיות מחמד", desc: "מזון, וטרינר", category: "קמעונאות" },
-  { type: "fashion", emoji: "👗", name: "אופנה", desc: "בוטיק, בגדים", category: "אופנה ויופי" },
-  { type: "headcovers", emoji: "🧕", name: "כיסויי ראש", desc: "מטפחות, טורבנים", category: "אופנה ויופי" },
-  { type: "jewelry", emoji: "💎", name: "תכשיטים", desc: "זהב, יהלומים", category: "אופנה ויופי" },
-  { type: "shoes", emoji: "👟", name: "נעליים", desc: "ספורט, אלגנט", category: "אופנה ויופי" },
-  { type: "beauty", emoji: "💅", name: "מכון יופי", desc: "טיפולים, תורים", category: "אופנה ויופי" },
-  { type: "cosmetics", emoji: "💄", name: "קוסמטיקה", desc: "איפור, טיפוח", category: "אופנה ויופי" },
-  { type: "realestate", emoji: "🏠", name: "נדל\"ן", desc: "קנייה, השכרה", category: "שירותים" },
-  { type: "lawyer", emoji: "⚖️", name: "עורך דין", desc: "ייעוץ משפטי", category: "שירותים" },
-  { type: "insurance", emoji: "🛡️", name: "ביטוח", desc: "רכב, דירה, בריאות", category: "שירותים" },
-  { type: "cleaning", emoji: "🧹", name: "ניקיון", desc: "דירות, משרדים", category: "שירותים" },
-  { type: "photography", emoji: "📸", name: "צלם", desc: "חתונות, אירועים", category: "שירותים" },
-  { type: "travel", emoji: "✈️", name: "נסיעות", desc: "חופשות, דילים", category: "שירותים" },
-  { type: "ambulance", emoji: "🚑", name: "אמבולנס", desc: "הסעות רפואיות", category: "בריאות וספורט" },
-  { type: "clinic", emoji: "🦷", name: "מרפאת שיניים", desc: "בדיקות, טיפולים", category: "בריאות וספורט" },
-  { type: "gym", emoji: "💪", name: "חדר כושר", desc: "מנויים, חוגים", category: "בריאות וספורט" },
-  { type: "cellular", emoji: "📱", name: "מוקד סלולר", desc: "חבילות, שדרוגים", category: "טכנולוגיה ובית" },
-  { type: "electronics", emoji: "🖥️", name: "אלקטרוניקה", desc: "מחשבים, גאדג׳טים", category: "טכנולוגיה ובית" },
-  { type: "furniture", emoji: "🛋️", name: "רהיטים", desc: "סלון, חדר שינה", category: "טכנולוגיה ובית" },
-  { type: "baby", emoji: "👶", name: "תינוקות", desc: "עגלות, ביגוד", category: "טכנולוגיה ובית" },
-  { type: "garage", emoji: "🔧", name: "מוסך", desc: "טיפולים, תיקונים", category: "טכנולוגיה ובית" },
-];
-
-const categories = ["הכל", "קמעונאות", "אופנה ויופי", "שירותים", "בריאות וספורט", "טכנולוגיה ובית"];
+import { useState, useMemo } from "react";
+import { useCategories } from "@/hooks/useCategories";
 
 const stats = [
   { value: "95%", label: "שיעור מענה" },
@@ -47,11 +19,17 @@ const features = [
 
 const Index = () => {
   const navigate = useNavigate();
+  const { categories: dbCategories, loading } = useCategories();
   const [activeCategory, setActiveCategory] = useState("הכל");
 
+  const groupNames = useMemo(() => {
+    const groups = [...new Set(dbCategories.map(c => c.group_name))];
+    return ["הכל", ...groups];
+  }, [dbCategories]);
+
   const filteredTypes = activeCategory === "הכל"
-    ? businessTypes
-    : businessTypes.filter((b) => b.category === activeCategory);
+    ? dbCategories
+    : dbCategories.filter((b) => b.group_name === activeCategory);
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden" dir="rtl">
@@ -154,7 +132,7 @@ const Index = () => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
         >
-          {categories.map((cat) => (
+          {groupNames.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
@@ -176,8 +154,8 @@ const Index = () => {
         >
           {filteredTypes.map((biz, i) => (
             <motion.button
-              key={biz.type}
-              onClick={() => navigate(`/demo/${biz.type}`)}
+              key={biz.id}
+              onClick={() => navigate(`/demo/${biz.value}`)}
               layout
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -189,8 +167,8 @@ const Index = () => {
                 {biz.emoji}
               </div>
               <div className="text-center">
-                <span className="text-sm font-bold text-foreground block">{biz.name}</span>
-                <span className="text-[11px] text-muted-foreground leading-tight">{biz.desc}</span>
+                <span className="text-sm font-bold text-foreground block">{biz.label}</span>
+                <span className="text-[11px] text-muted-foreground leading-tight">{biz.description}</span>
               </div>
               <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" style={{ background: "radial-gradient(circle at 50% 0%, hsl(262 83% 58% / 0.08) 0%, transparent 70%)" }} />
               <ArrowLeft className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:translate-x-[-4px] absolute bottom-3 left-3" />
