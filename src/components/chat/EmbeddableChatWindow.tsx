@@ -237,8 +237,8 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
               ✨ צ׳אט חכם
             </span>
           </div>
-          <div className="text-xs flex items-center gap-1.5 mt-0.5" style={{ color: "rgba(255,255,255,0.7)" }}>
-            <span className="w-2 h-2 rounded-full bg-green-400 inline-block" />
+          <div className="text-sm font-semibold flex items-center gap-1.5 mt-0.5" style={{ color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,0.4)" }}>
+            <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: "#4ade80", boxShadow: "0 0 6px #4ade80" }} />
             מחובר עכשיו • עונים מיד
           </div>
         </div>
