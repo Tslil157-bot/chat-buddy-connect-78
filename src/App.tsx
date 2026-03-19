@@ -15,6 +15,7 @@ import EmbedCode from "./pages/dashboard/EmbedCode.tsx";
 import DashboardSettings from "./pages/dashboard/DashboardSettings.tsx";
 import BusinessEditor from "./pages/dashboard/BusinessEditor.tsx";
 import Users from "./pages/dashboard/Users.tsx";
+import Categories from "./pages/dashboard/Categories.tsx";
 import EmbedWidget from "./pages/EmbedWidget.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
