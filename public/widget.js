@@ -203,11 +203,51 @@
     setTimeout(function() { showExitOverlay(); }, 500);
   });
 
-  // ── Mobile responsive ──
-  if (window.innerWidth <= 500) {
-    container.style.width = 'calc(100vw - 20px)';
-    container.style.height = 'calc(100vh - 100px)';
-    container.style.left = '10px';
-    container.style.bottom = '80px';
+  // ── Responsive layout ──
+  function applyResponsive() {
+    var w = window.innerWidth;
+    if (w <= 480) {
+      // Mobile: full width
+      container.style.width = 'calc(100vw - 16px)';
+      container.style.height = 'calc(100vh - 100px)';
+      container.style.maxHeight = 'calc(100vh - 100px)';
+      container.style.left = '8px';
+      container.style.right = '8px';
+      container.style.bottom = '80px';
+      container.style.borderRadius = '12px';
+      btn.style.width = '52px';
+      btn.style.height = '52px';
+      btn.style.bottom = '16px';
+      btn.style.left = '16px';
+    } else if (w <= 768) {
+      // Tablet: slightly smaller
+      container.style.width = '340px';
+      container.style.height = '480px';
+      container.style.maxHeight = 'calc(100vh - 110px)';
+      container.style.left = '16px';
+      container.style.right = 'auto';
+      container.style.bottom = '85px';
+      container.style.borderRadius = '16px';
+      btn.style.width = '56px';
+      btn.style.height = '56px';
+      btn.style.bottom = '18px';
+      btn.style.left = '18px';
+    } else {
+      // Desktop
+      container.style.width = '380px';
+      container.style.height = '520px';
+      container.style.maxHeight = 'calc(100vh - 120px)';
+      container.style.left = '20px';
+      container.style.right = 'auto';
+      container.style.bottom = '90px';
+      container.style.borderRadius = '16px';
+      btn.style.width = '60px';
+      btn.style.height = '60px';
+      btn.style.bottom = '20px';
+      btn.style.left = '20px';
+    }
   }
+
+  applyResponsive();
+  window.addEventListener('resize', applyResponsive);
 })();
