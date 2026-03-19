@@ -60,9 +60,16 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       setBgColor(data.background_color);
       setTextColor(data.text_color);
 
-      toast({ title: "הצבעים יובאו בהצלחה! 🎨", description: "הצבעים הותאמו לפי עיצוב האתר שלך" });
+      // Apply branding & content
+      if (data.business_name) setName(data.business_name);
+      if (data.welcome_message) setWelcomeMsg(data.welcome_message);
+      if (data.exit_intent_message) setExitMsg(data.exit_intent_message);
+      if (data.logo_url) setLogoPreview(data.logo_url);
+
+      const description = data.design_style ? `סגנון: ${data.design_style}` : "הצבעים הותאמו לפי עיצוב האתר שלך";
+      toast({ title: "העיצוב יובא בהצלחה! 🎨", description });
     } catch (error: any) {
-      toast({ title: "שגיאה בייבוא צבעים", description: error.message, variant: "destructive" });
+      toast({ title: "שגיאה בייבוא עיצוב", description: error.message, variant: "destructive" });
     } finally {
       setExtracting(false);
     }
