@@ -182,26 +182,29 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
 
     if (option.nextStepId === "whatsapp") {
       const timeOnPage = Math.round((Date.now() - pageLoadTime.current) / 1000);
-      // Build chat history from messages + the last user selection
       const chatHistory = [...messages, { id: `user-${Date.now()}`, text: option.label, sender: "user" }]
         .map(m => ({ text: m.text, sender: m.sender }));
-      supabase.from("leads").insert({
-        business_id: business.id,
-        collected_data: nextCollected,
-        source_url: window.location.href,
-        trigger_type: triggerType,
-        time_on_page_seconds: timeOnPage,
-        chat_history: chatHistory,
-      } as any).then(({ error }) => {
-        if (error) console.error("Lead insert error:", error);
-        else console.log("Lead saved successfully");
-      });
+      
       const answers = Object.values(nextCollected);
       const summary = answers.length > 0
         ? "\n\nהבחירות שלי:\n" + answers.map((v, i) => `${i + 1}. ${v}`).join("\n")
         : "";
-      const text = encodeURIComponent(`שלום, אני מעוניין/ת בשירות מ${business.name}.${summary}`);
-      window.open(`https://wa.me/${business.whatsapp_number}?text=${text}`, "_blank");
+      const waUrl = `https://wa.me/${business.whatsapp_number}?text=${encodeURIComponent(`שלום, אני מעוניין/ת בשירות מ${business.name}.${summary}`)}`;
+
+      // Save lead FIRST, then open WhatsApp (fixes mobile where page navigates away)
+      try {
+        await supabase.from("leads").insert({
+          business_id: business.id,
+          collected_data: nextCollected,
+          source_url: window.location.href,
+          trigger_type: triggerType,
+          time_on_page_seconds: timeOnPage,
+          chat_history: chatHistory,
+        } as any);
+      } catch (e) {
+        console.error("Lead insert error:", e);
+      }
+      window.open(waUrl, "_blank");
       return;
     }
 
