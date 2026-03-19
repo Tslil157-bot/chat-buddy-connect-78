@@ -17,7 +17,9 @@ export type Database = {
       business_categories: {
         Row: {
           created_at: string
+          description: string
           emoji: string
+          group_name: string
           id: string
           label: string
           sort_order: number
@@ -25,7 +27,9 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          description?: string
           emoji?: string
+          group_name?: string
           id?: string
           label: string
           sort_order?: number
@@ -33,7 +37,9 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          description?: string
           emoji?: string
+          group_name?: string
           id?: string
           label?: string
           sort_order?: number
