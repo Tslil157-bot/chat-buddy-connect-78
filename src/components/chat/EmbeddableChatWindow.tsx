@@ -168,7 +168,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     return () => window.removeEventListener("message", handler);
   }, [startChat]);
 
-  const handleSelect = useCallback((option: { label: string; nextStepId: string; value?: string }) => {
+  const handleSelect = useCallback(async (option: { label: string; nextStepId: string; value?: string }) => {
     const nextCollected = option.value && currentStep?.collectField
       ? { ...collected, [currentStep.collectField]: option.label }
       : collected;
