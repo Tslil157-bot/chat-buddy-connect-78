@@ -110,18 +110,48 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     });
   }, [scrollToBottom]);
 
-  useEffect(() => {
+  const startChat = useCallback((useReminder = false) => {
     setMessages([]);
     setCurrentStep(null);
     setCollected({});
     setIsTyping(false);
+
+    if (useReminder && business.idle_reminder_message) {
+      // Show reminder message first, then proceed to start step
+      setMessages([{ id: "reminder", text: business.idle_reminder_message, sender: "bot" }]);
+      setTimeout(() => {
+        const startStep = steps.find((step) => step.id === "start") || steps[0];
+        if (startStep) {
+          // Show start step options without repeating start messages
+          setCurrentStep(startStep);
+          scrollToBottom();
+        }
+      }, 800);
+      return;
+    }
+
     if (steps.length === 0) {
       setMessages([{ id: "welcome", text: business.welcome_message, sender: "bot" }]);
       return;
     }
     const startStep = steps.find((step) => step.id === "start") || steps[0];
     if (startStep) addBotMessages(startStep);
-  }, [business.id, business.welcome_message, steps, addBotMessages]);
+  }, [business, steps, addBotMessages, scrollToBottom]);
+
+  useEffect(() => {
+    startChat(false);
+  }, [business.id, startChat]);
+
+  // Listen for exit-intent message from parent widget
+  useEffect(() => {
+    const handler = (e: MessageEvent) => {
+      if (e.data?.type === "chatflow-exit-intent") {
+        startChat(true);
+      }
+    };
+    window.addEventListener("message", handler);
+    return () => window.removeEventListener("message", handler);
+  }, [startChat]);
 
   const handleSelect = useCallback((option: { label: string; nextStepId: string; value?: string }) => {
     const nextCollected = option.value && currentStep?.collectField

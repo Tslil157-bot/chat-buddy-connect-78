@@ -215,7 +215,14 @@
   }
 
   btn.addEventListener('click', function() { if (chatOpen) closeChat(); else openChat(); });
-  ctaBtn.addEventListener('click', function() { hideExitOverlay(); setTimeout(openChat, 200); });
+  ctaBtn.addEventListener('click', function() {
+    hideExitOverlay();
+    setTimeout(function() {
+      openChat();
+      // Tell iframe to show reminder message instead of regular start
+      iframe.contentWindow.postMessage({ type: 'chatflow-exit-intent' }, '*');
+    }, 200);
+  });
   closeBtn.addEventListener('click', hideExitOverlay);
   noBtn.addEventListener('click', hideExitOverlay);
   overlay.addEventListener('click', function(e) { if (e.target === overlay) hideExitOverlay(); });
