@@ -35,6 +35,7 @@ const Businesses = () => {
   const [textColor, setTextColor] = useState("#f2f2f2");
   const [welcomeMsg, setWelcomeMsg] = useState("שלום! 👋 איך אפשר לעזור?");
   const [exitMsg, setExitMsg] = useState("חכה! יש לנו הצעה מיוחדת בשבילך 🎁");
+  const [idleMsg, setIdleMsg] = useState("עדיין כאן? נשמח לעזור! 😊");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [siteUrl, setSiteUrl] = useState("");
@@ -61,6 +62,7 @@ const Businesses = () => {
     setBgColor("#0f0f11"); setTextColor("#f2f2f2");
     setWelcomeMsg("שלום! 👋 איך אפשר לעזור?");
     setExitMsg("חכה! יש לנו הצעה מיוחדת בשבילך 🎁");
+    setIdleMsg("עדיין כאן? נשמח לעזור! 😊");
     setLogoFile(null); setLogoPreview(null); setEditingBiz(null);
     setSiteUrl("");
   };
@@ -89,6 +91,7 @@ const Businesses = () => {
       if (data.business_name && !name) setName(data.business_name);
       if (data.welcome_message) setWelcomeMsg(data.welcome_message);
       if (data.exit_intent_message) setExitMsg(data.exit_intent_message);
+      if (data.idle_reminder_message) setIdleMsg(data.idle_reminder_message);
       if (data.logo_url) setLogoPreview(data.logo_url);
 
       const description = data.design_style ? `סגנון: ${data.design_style}` : "הצבעים הותאמו לפי עיצוב האתר שלך";
@@ -107,6 +110,7 @@ const Businesses = () => {
     setSecondaryColor(biz.secondary_color); setBgColor(biz.background_color);
     setTextColor(biz.text_color); setWelcomeMsg(biz.welcome_message);
     setExitMsg(biz.exit_intent_message);
+    setIdleMsg(biz.idle_reminder_message);
     setLogoPreview(biz.logo_url); setLogoFile(null);
     setDialogOpen(true);
   };
@@ -142,6 +146,7 @@ const Businesses = () => {
       primary_color: primaryColor, secondary_color: secondaryColor,
       background_color: bgColor, text_color: textColor,
       welcome_message: welcomeMsg, exit_intent_message: exitMsg,
+      idle_reminder_message: idleMsg,
       logo_url: logoUrl, owner_id: user.id,
     };
 
@@ -285,6 +290,10 @@ const Businesses = () => {
                 <div>
                   <label className="text-sm font-medium mb-1 block">הודעת נטישה (Exit Intent)</label>
                   <Textarea value={exitMsg} onChange={(e) => setExitMsg(e.target.value)} rows={2} />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">הודעת תזכורת (Idle)</label>
+                  <Textarea value={idleMsg} onChange={(e) => setIdleMsg(e.target.value)} rows={2} />
                 </div>
                 <Button type="submit" className="w-full gradient-cta text-primary-foreground h-11">
                   {editingBiz ? "עדכן עסק" : "צור עסק"}
