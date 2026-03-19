@@ -267,25 +267,32 @@
   // ── Responsive layout ──
   function applyResponsive() {
     var w = window.innerWidth;
+    var h = window.innerHeight;
     if (w <= 480) {
+      // Mobile: use safe area insets, account for URL bar
+      var btnSize = 52;
+      var btnBottom = 16;
+      var gap = 10;
       container.style.width = 'calc(100vw - 16px)';
-      container.style.height = 'calc(100vh - 100px)';
-      container.style.maxHeight = 'calc(100vh - 100px)';
+      container.style.height = (h - btnSize - btnBottom - gap - 8) + 'px';
+      container.style.maxHeight = 'calc(100dvh - 80px)';
       container.style.left = '8px';
       container.style.right = '8px';
-      container.style.bottom = '80px';
+      container.style.bottom = (btnSize + btnBottom + gap) + 'px';
+      container.style.top = 'auto';
       container.style.borderRadius = '12px';
-      btn.style.width = '52px';
-      btn.style.height = '52px';
-      btn.style.bottom = '16px';
+      btn.style.width = btnSize + 'px';
+      btn.style.height = btnSize + 'px';
+      btn.style.bottom = btnBottom + 'px';
       btn.style.left = '16px';
     } else if (w <= 768) {
       container.style.width = '340px';
       container.style.height = '480px';
-      container.style.maxHeight = 'calc(100vh - 110px)';
+      container.style.maxHeight = 'calc(100dvh - 110px)';
       container.style.left = '16px';
       container.style.right = 'auto';
       container.style.bottom = '85px';
+      container.style.top = 'auto';
       container.style.borderRadius = '16px';
       btn.style.width = '56px';
       btn.style.height = '56px';
@@ -298,6 +305,7 @@
       container.style.left = '20px';
       container.style.right = 'auto';
       container.style.bottom = '90px';
+      container.style.top = 'auto';
       container.style.borderRadius = '16px';
       btn.style.width = '60px';
       btn.style.height = '60px';
