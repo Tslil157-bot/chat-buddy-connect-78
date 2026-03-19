@@ -181,11 +181,14 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     }
 
     if (option.nextStepId === "whatsapp") {
+      const timeOnPage = Math.round((Date.now() - pageLoadTime.current) / 1000);
       supabase.from("leads").insert({
         business_id: business.id,
         collected_data: nextCollected,
         source_url: window.location.href,
-      });
+        trigger_type: triggerType,
+        time_on_page_seconds: timeOnPage,
+      } as any);
       const answers = Object.values(nextCollected);
       const summary = answers.length > 0
         ? "\n\nהבחירות שלי:\n" + answers.map((v, i) => `${i + 1}. ${v}`).join("\n")
