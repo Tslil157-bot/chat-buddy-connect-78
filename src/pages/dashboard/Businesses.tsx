@@ -256,7 +256,7 @@ const Businesses = () => {
                 <img src={biz.logo_url} alt={biz.name} className="w-12 h-12 rounded-lg object-cover" />
               ) : (
                 <div className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl" style={{ background: biz.primary_color }}>
-                  {TEMPLATES.find(t => t.value === biz.business_type)?.label.split(" ")[0] || "💼"}
+                  {categories.find(t => t.value === biz.business_type)?.emoji || "💼"}
                 </div>
               )}
               <div className="flex-1 min-w-0">
