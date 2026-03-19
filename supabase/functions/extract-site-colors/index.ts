@@ -64,14 +64,31 @@ serve(async (req) => {
     const ogImageMatch = html.match(/<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']+)["']/i);
     const ogImage = ogImageMatch ? ogImageMatch[1] : null;
 
-    // Try to find a logo
+    // Try to find a logo - multiple strategies
     const logoMatches: string[] = [];
+    // Strategy 1: img tags with logo/brand in class/id/alt (src after attribute)
     const logoRegex = /<img[^>]*(?:class|id|alt)[^>]*(?:logo|brand|header)[^>]*src=["']([^"']+)["']/gi;
     while ((match = logoRegex.exec(html)) !== null) {
       logoMatches.push(match[1]);
     }
+    // Strategy 2: img tags with src before class/id/alt
     const logoRegex2 = /<img[^>]*src=["']([^"']+)["'][^>]*(?:class|id|alt)[^>]*(?:logo|brand|header)/gi;
     while ((match = logoRegex2.exec(html)) !== null) {
+      logoMatches.push(match[1]);
+    }
+    // Strategy 3: img src containing "logo" in the filename/path
+    const logoRegex3 = /<img[^>]*src=["']([^"']*logo[^"']*?)["']/gi;
+    while ((match = logoRegex3.exec(html)) !== null) {
+      logoMatches.push(match[1]);
+    }
+    // Strategy 4: link rel="icon" or link rel="apple-touch-icon"
+    const faviconRegex = /<link[^>]*rel=["'](?:icon|apple-touch-icon|shortcut icon)["'][^>]*href=["']([^"']+)["']/gi;
+    while ((match = faviconRegex.exec(html)) !== null) {
+      logoMatches.push(match[1]);
+    }
+    // Strategy 5: SVG inside header/nav that might be a logo
+    const svgLogoRegex = /<(?:header|nav)[^>]*>[\s\S]*?<img[^>]*src=["']([^"']+)["']/gi;
+    while ((match = svgLogoRegex.exec(html)) !== null) {
       logoMatches.push(match[1]);
     }
 
@@ -143,7 +160,7 @@ Rules:
 - welcome_message: A friendly Hebrew welcome message for a chat widget, personalized with the business name, 1-2 sentences with emoji. Example: "שלום! 👋 ברוכים הבאים ל[שם העסק]. איך נוכל לעזור?"
 - exit_intent_message: A DIFFERENT Hebrew message that appears when the visitor tries to leave the site. It should be persuasive, create urgency, and be specific to what the business offers. It must NOT be similar to the welcome_message. Include emoji. Examples: "רגע! ⏳ לפני שעוזבים - יש לנו מבצע מיוחד על [מוצר/שירות רלוונטי]!" or "לא לפספס! 🔥 הזמינו עכשיו וקבלו הנחה בלעדית"
 - idle_reminder_message: A Hebrew sales-oriented opening question that invites the visitor to start shopping or choosing a product/service. It should feel like a salesperson greeting them and asking what they're looking for. Be specific to what the business sells. Include emoji. Examples: "מה תרצו להזמין היום? 🛒" or "איזה מוצר מעניין אתכם? 😊 יש לנו מבחר ענק!" or "מחפשים משהו ספציפי? 🔍 ספרו לנו ונעזור למצוא!"
-- logo_url: Full absolute URL to the business logo if found, or null
+- logo_url: Full absolute URL to the business logo if found. IMPORTANT: Try hard to find a logo - check the logo candidates list, OG image, and favicon. If a logo candidate or OG image is available, use it. Only return null if absolutely nothing is found. Prefer actual logo images over favicons.
 - design_style: A brief Hebrew description of the site's design style (e.g. "מודרני ומינימליסטי עם פינות מעוגלות" or "חם ונעים עם צבעים טבעיים")
 - Return ONLY the JSON object, no markdown, no explanation`
           },
@@ -154,8 +171,9 @@ Site Title: ${siteTitle}
 Meta Description: ${siteDescription}
 ${themeColor ? `Meta theme-color: ${themeColor}` : ""}
 
-Logo candidates: ${logoMatches.slice(0, 3).join(", ") || "none found"}
+Logo candidates: ${[...new Set(logoMatches)].slice(0, 8).join(", ") || "none found"}
 OG Image: ${ogImage || "none"}
+Favicon/Icons found: check logo candidates list above
 
 Fonts used: ${uniqueFonts || "not detected"}
 
