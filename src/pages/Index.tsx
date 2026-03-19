@@ -154,8 +154,8 @@ const Index = () => {
         >
           {filteredTypes.map((biz, i) => (
             <motion.button
-              key={biz.type}
-              onClick={() => navigate(`/demo/${biz.type}`)}
+              key={biz.id}
+              onClick={() => navigate(`/demo/${biz.value}`)}
               layout
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -167,8 +167,8 @@ const Index = () => {
                 {biz.emoji}
               </div>
               <div className="text-center">
-                <span className="text-sm font-bold text-foreground block">{biz.name}</span>
-                <span className="text-[11px] text-muted-foreground leading-tight">{biz.desc}</span>
+                <span className="text-sm font-bold text-foreground block">{biz.label}</span>
+                <span className="text-[11px] text-muted-foreground leading-tight">{biz.description}</span>
               </div>
               <div className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" style={{ background: "radial-gradient(circle at 50% 0%, hsl(262 83% 58% / 0.08) 0%, transparent 70%)" }} />
               <ArrowLeft className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:translate-x-[-4px] absolute bottom-3 left-3" />
