@@ -62,6 +62,34 @@ const Businesses = () => {
     setWelcomeMsg("שלום! 👋 איך אפשר לעזור?");
     setExitMsg("חכה! יש לנו הצעה מיוחדת בשבילך 🎁");
     setLogoFile(null); setLogoPreview(null); setEditingBiz(null);
+    setSiteUrl("");
+  };
+
+  const extractColorsFromSite = async () => {
+    if (!siteUrl.trim()) return;
+    setExtracting(true);
+    try {
+      let url = siteUrl.trim();
+      if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        url = `https://${url}`;
+      }
+      const { data, error } = await supabase.functions.invoke("extract-site-colors", {
+        body: { url },
+      });
+      if (error || data?.error) {
+        toast({ title: "לא הצלחנו לטעון צבעים מהאתר", description: data?.error || error?.message, variant: "destructive" });
+        return;
+      }
+      if (data.primary_color) setPrimaryColor(data.primary_color);
+      if (data.secondary_color) setSecondaryColor(data.secondary_color);
+      if (data.background_color) setBgColor(data.background_color);
+      if (data.text_color) setTextColor(data.text_color);
+      toast({ title: "הצבעים נטענו בהצלחה מהאתר! 🎨" });
+    } catch (err) {
+      toast({ title: "שגיאה בטעינת האתר", variant: "destructive" });
+    } finally {
+      setExtracting(false);
+    }
   };
 
   const openEdit = (biz: Business) => {
