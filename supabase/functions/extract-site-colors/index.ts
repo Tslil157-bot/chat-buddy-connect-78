@@ -129,6 +129,7 @@ serve(async (req) => {
   "business_name": "...",
   "welcome_message": "...",
   "exit_intent_message": "...",
+  "idle_reminder_message": "...",
   "logo_url": "..." or null,
   "design_style": "..."
 }
@@ -140,7 +141,8 @@ Rules:
 - text_color: The main body text color as hex
 - business_name: The business/brand name extracted from the site (Hebrew if available)
 - welcome_message: A friendly Hebrew welcome message for a chat widget, personalized with the business name, 1-2 sentences with emoji. Example: "שלום! 👋 ברוכים הבאים ל[שם העסק]. איך נוכל לעזור?"
-- exit_intent_message: A Hebrew exit-intent message encouraging the visitor to stay, personalized to the business. Include emoji. Example: "חכה! 🎁 יש לנו הצעה מיוחדת בשבילך"
+- exit_intent_message: A DIFFERENT Hebrew message that appears when the visitor tries to leave the site. It should be persuasive, create urgency, and be specific to what the business offers. It must NOT be similar to the welcome_message. Include emoji. Examples: "רגע! ⏳ לפני שעוזבים - יש לנו מבצע מיוחד על [מוצר/שירות רלוונטי]!" or "לא לפספס! 🔥 הזמינו עכשיו וקבלו הנחה בלעדית"
+- idle_reminder_message: A gentle Hebrew reminder for when the visitor is idle in the chat. Should be warm and encouraging, personalized to the business. Include emoji. Example: "עדיין כאן? 😊 נשמח לעזור לך למצוא את מה שאת/ה מחפש/ת ב[שם העסק]"
 - logo_url: Full absolute URL to the business logo if found, or null
 - design_style: A brief Hebrew description of the site's design style (e.g. "מודרני ומינימליסטי עם פינות מעוגלות" or "חם ונעים עם צבעים טבעיים")
 - Return ONLY the JSON object, no markdown, no explanation`
