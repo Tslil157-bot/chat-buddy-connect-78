@@ -23,6 +23,8 @@ const Categories = () => {
     setValue("");
     setLabel("");
     setEmoji("💼");
+    setDescription("");
+    setGroupName("כללי");
     setEditing(null);
   };
 
