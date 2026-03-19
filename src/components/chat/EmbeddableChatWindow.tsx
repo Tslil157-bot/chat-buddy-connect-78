@@ -205,15 +205,23 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
         }}
       >
         {business.logo_url ? (
-          <img
-            src={business.logo_url}
-            alt={business.name}
-            className="w-11 h-11 rounded-full object-cover"
-            style={{ border: "2px solid rgba(255,255,255,0.25)" }}
-          />
+          <div
+            className="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center shrink-0"
+            style={{
+              background: "rgba(255,255,255,0.9)",
+              border: "2px solid rgba(255,255,255,0.3)",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+            }}
+          >
+            <img
+              src={business.logo_url}
+              alt={business.name}
+              className="w-full h-full object-contain p-1"
+            />
+          </div>
         ) : (
           <div
-            className="w-11 h-11 rounded-full flex items-center justify-center"
+            className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
             style={{ background: "rgba(255,255,255,0.15)" }}
           >
             <MessageCircle className="w-5 h-5 text-white" />
