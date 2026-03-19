@@ -73,9 +73,10 @@
     var logoContainer = popup.querySelector('.cf-exit-logo');
     if (!logoContainer) return;
     if (logoUrl) {
-      logoContainer.innerHTML = '<img src="' + logoUrl + '" style="width:64px;height:64px;border-radius:16px;object-fit:cover;border:2px solid ' + colors.primary + '30;" />';
+      logoContainer.innerHTML = '<div style="width:72px;height:72px;border-radius:18px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.12);border:3px solid ' + colors.primary + '25;background:' + colors.bg + ';display:flex;align-items:center;justify-content:center;">' +
+        '<img src="' + logoUrl + '" style="width:100%;height:100%;object-fit:contain;padding:6px;" /></div>';
     } else {
-      logoContainer.innerHTML = '<div style="width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:' + makeGradient(colors.primary, colors.secondary) + ';">' +
+      logoContainer.innerHTML = '<div style="width:72px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:' + makeGradient(colors.primary, colors.secondary) + ';box-shadow:0 8px 30px ' + shadowColor(colors.primary, 0.4) + ';">' +
         '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>';
     }
   }
