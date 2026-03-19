@@ -64,6 +64,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       if (data.business_name) setName(data.business_name);
       if (data.welcome_message) setWelcomeMsg(data.welcome_message);
       if (data.exit_intent_message) setExitMsg(data.exit_intent_message);
+      if (data.idle_reminder_message) setIdleMsg(data.idle_reminder_message);
       if (data.logo_url) setLogoPreview(data.logo_url);
 
       const description = data.design_style ? `סגנון: ${data.design_style}` : "הצבעים הותאמו לפי עיצוב האתר שלך";
