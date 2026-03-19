@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useCategories } from "@/hooks/useCategories";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,38 +13,13 @@ import type { Database } from "@/integrations/supabase/types";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
-const TEMPLATES = [
-  { value: "fruits", label: "🍎 חנות פירות" },
-  { value: "realestate", label: "🏠 נדל\"ן" },
-  { value: "restaurant", label: "🍕 מסעדה" },
-  { value: "beauty", label: "💅 מכון יופי" },
-  { value: "gym", label: "💪 חדר כושר" },
-  { value: "lawyer", label: "⚖️ עורך דין" },
-  { value: "dental", label: "🦷 מרפאת שיניים" },
-  { value: "cleaning", label: "🧹 ניקיון" },
-  { value: "garage", label: "🔧 מוסך" },
-  { value: "insurance", label: "🛡️ ביטוח" },
-  { value: "photographer", label: "📸 צלם" },
-  { value: "pets", label: "🐾 חיות מחמד" },
-  { value: "flowers", label: "💐 חנות פרחים" },
-  { value: "travel", label: "✈️ סוכנות נסיעות" },
-  { value: "fashion", label: "👗 אופנה" },
-  { value: "headcovers", label: "🧕 כיסויי ראש" },
-  { value: "jewelry", label: "💎 תכשיטים" },
-  { value: "shoes", label: "👟 נעליים" },
-  { value: "electronics", label: "📱 אלקטרוניקה" },
-  { value: "furniture", label: "🛋️ רהיטים" },
-  { value: "cosmetics", label: "💄 קוסמטיקה" },
-  { value: "baby", label: "👶 תינוקות" },
-  { value: "ambulance", label: "🚑 אמבולנס" },
-  { value: "cellular", label: "📱 סלולר" },
-  { value: "general", label: "💼 כללי" },
-];
+// Categories are now loaded dynamically from the database
 
 const Businesses = () => {
   const { user, isAdmin } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { categories } = useCategories();
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -194,8 +170,8 @@ const Businesses = () => {
                     onChange={(e) => setBusinessType(e.target.value)}
                     className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
                   >
-                    {TEMPLATES.map((t) => (
-                      <option key={t.value} value={t.value}>{t.label}</option>
+                    {categories.map((t) => (
+                      <option key={t.value} value={t.value}>{t.emoji} {t.label}</option>
                     ))}
                   </select>
                 </div>
@@ -280,7 +256,7 @@ const Businesses = () => {
                 <img src={biz.logo_url} alt={biz.name} className="w-12 h-12 rounded-lg object-cover" />
               ) : (
                 <div className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl" style={{ background: biz.primary_color }}>
-                  {TEMPLATES.find(t => t.value === biz.business_type)?.label.split(" ")[0] || "💼"}
+                  {categories.find(t => t.value === biz.business_type)?.emoji || "💼"}
                 </div>
               )}
               <div className="flex-1 min-w-0">
@@ -289,7 +265,7 @@ const Businesses = () => {
                   <span className={`w-2 h-2 rounded-full ${biz.is_active ? "bg-green-500" : "bg-muted-foreground"}`} />
                   {biz.is_active ? "פעיל" : "מושבת"}
                   <span>•</span>
-                  <span>{TEMPLATES.find(t => t.value === biz.business_type)?.label || biz.business_type}</span>
+                  <span>{categories.find(t => t.value === biz.business_type)?.label || biz.business_type}</span>
                 </div>
               </div>
               <div className="flex items-center gap-1">
