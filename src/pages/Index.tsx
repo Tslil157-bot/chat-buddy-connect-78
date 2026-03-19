@@ -61,20 +61,20 @@ const Index = () => {
       <div className="fixed bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-brand-pink/5 blur-[100px] pointer-events-none animate-pulse-glow" style={{ animationDelay: "1s" }} />
 
       {/* Hero */}
-      <div className="relative z-10 max-w-4xl mx-auto px-4 pt-14 pb-6 text-center">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 pt-16 pb-8 text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm font-medium mb-6 glow-ring">
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-foreground">הצ׳אט בוט שמגדיל מכירות</span>
+          <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full glass text-base font-bold mb-8 glow-ring">
+            <Sparkles className="w-5 h-5 text-primary" />
+            <span className="text-foreground">הצ׳אט בוט החכם שמגדיל מכירות</span>
           </div>
         </motion.div>
 
         <motion.h1
-          className="text-4xl sm:text-6xl lg:text-7xl font-black mb-5 leading-[1.1] tracking-tight font-display"
+          className="text-5xl sm:text-7xl lg:text-8xl font-black mb-7 leading-[1.05] tracking-tight font-display"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1 }}
@@ -85,60 +85,59 @@ const Index = () => {
         </motion.h1>
 
         <motion.p
-          className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto mb-8 leading-relaxed"
+          className="text-muted-foreground text-lg sm:text-2xl max-w-3xl mx-auto mb-10 leading-relaxed font-medium"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          צ׳אט מכירתי שעובד 24/7 – הלקוח רק לוחץ על תשובות מוכנות
-          והמערכת מובילה אותו עד לסגירה ב-WhatsApp
+          צ׳אט מכירתי אוטומטי שעובד <strong className="text-foreground">24/7</strong> — הלקוח רק לוחץ על תשובות מוכנות
+          <br className="hidden sm:block" />
+          והמערכת מובילה אותו עד לסגירה ב-<strong className="text-foreground">WhatsApp</strong>
         </motion.p>
 
         {/* Stats */}
         <motion.div
-          className="grid grid-cols-4 gap-2 sm:gap-6 max-w-lg mx-auto mb-8"
+          className="grid grid-cols-4 gap-3 sm:gap-6 max-w-xl mx-auto mb-10"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
         >
           {stats.map((s) => (
-            <div key={s.label} className="p-3 rounded-xl glass-strong text-center">
-              <div className="text-xl sm:text-2xl font-black text-gradient font-display">{s.value}</div>
-              <div className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">{s.label}</div>
+            <div key={s.label} className="p-4 rounded-2xl glass-strong text-center">
+              <div className="text-2xl sm:text-3xl font-black text-gradient font-display">{s.value}</div>
+              <div className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium">{s.label}</div>
             </div>
           ))}
         </motion.div>
 
-        {/* Feature pills */}
+        {/* Feature cards */}
         <motion.div
-          className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto mb-10"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
           {features.map((f) => (
-            <div key={f.title} className="flex items-center gap-2 px-4 py-2.5 rounded-full glass-strong">
-              <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center flex-shrink-0">
-                <f.icon className="w-4 h-4 text-primary-foreground" />
+            <div key={f.title} className="flex flex-col items-center gap-3 p-6 rounded-2xl glass-strong text-center">
+              <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center shadow-float">
+                <f.icon className="w-7 h-7 text-primary-foreground" />
               </div>
-              <div className="text-right">
-                <div className="text-xs font-bold text-foreground leading-tight">{f.title}</div>
-                <div className="text-[10px] text-muted-foreground leading-tight">{f.desc}</div>
-              </div>
+              <div className="text-lg font-extrabold text-foreground">{f.title}</div>
+              <div className="text-sm text-muted-foreground leading-relaxed">{f.desc}</div>
             </div>
           ))}
         </motion.div>
 
         {/* Exit intent CTA */}
         <motion.div
-          className="max-w-md mx-auto mb-6 p-3 rounded-2xl glass-strong border border-primary/20"
+          className="max-w-lg mx-auto mb-8 p-4 rounded-2xl glass-strong border border-primary/20"
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, delay: 0.5 }}
         >
-          <div className="flex items-center gap-2 justify-center">
-            <MousePointer className="w-4 h-4 text-primary" />
-            <p className="text-xs text-muted-foreground">
+          <div className="flex items-center gap-3 justify-center">
+            <MousePointer className="w-5 h-5 text-primary" />
+            <p className="text-sm sm:text-base text-muted-foreground">
               <strong className="text-foreground">🚀 קופץ בזמן נטישה!</strong>{" "}
               בחר/י תחום למטה כדי לחוות את זה 👇
             </p>
