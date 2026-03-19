@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { format } from "date-fns";
 import { he } from "date-fns/locale";
-import { Download, Search, MousePointerClick, MessageCircle } from "lucide-react";
+import { Download, Search, MousePointerClick, MessageCircle, Eye, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+interface ChatMessage {
+  text: string;
+  sender: "bot" | "user";
+}
 
 interface Lead {
   id: string;
@@ -25,6 +36,7 @@ interface Lead {
   created_at: string;
   trigger_type: string;
   time_on_page_seconds: number | null;
+  chat_history: ChatMessage[];
   business_name?: string;
 }
 
@@ -38,6 +50,7 @@ const Leads = () => {
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
   const [businessFilter, setBusinessFilter] = useState<string>("all");
   const [businessNames, setBusinessNames] = useState<{ id: string; name: string }[]>([]);
+  const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -59,6 +72,7 @@ const Leads = () => {
         collected_data: l.collected_data as Record<string, string>,
         trigger_type: (l as any).trigger_type || "chat",
         time_on_page_seconds: (l as any).time_on_page_seconds ?? null,
+        chat_history: ((l as any).chat_history as ChatMessage[]) || [],
       })));
       setLoading(false);
     };
@@ -87,7 +101,6 @@ const Leads = () => {
     return true;
   });
 
-  // Get all unique collected_data keys for dynamic columns
   const allDataKeys = [...new Set(filteredLeads.flatMap(l => Object.keys(l.collected_data)))];
 
   const exportCSV = () => {
@@ -202,11 +215,12 @@ const Leads = () => {
                 ))}
                 <TableHead className="text-right">עמוד מקור</TableHead>
                 <TableHead className="text-right">זמן בעמוד</TableHead>
+                <TableHead className="text-right">שיחה</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredLeads.map((lead) => (
-                <TableRow key={lead.id}>
+                <TableRow key={lead.id} className="cursor-pointer" onClick={() => setSelectedLead(lead)}>
                   <TableCell className="text-sm whitespace-nowrap">
                     {format(new Date(lead.created_at), "dd/MM/yyyy HH:mm", { locale: he })}
                   </TableCell>
@@ -230,10 +244,16 @@ const Leads = () => {
                     </TableCell>
                   ))}
                   <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate" title={lead.source_url || ""}>
-                    {lead.source_url ? new URL(lead.source_url).pathname : "—"}
+                    {lead.source_url ? (() => { try { return new URL(lead.source_url).pathname; } catch { return lead.source_url; } })() : "—"}
                   </TableCell>
                   <TableCell className="text-sm">
                     {lead.trigger_type === "exit_intent" ? formatTime(lead.time_on_page_seconds) : "—"}
+                  </TableCell>
+                  <TableCell>
+                    <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={(e) => { e.stopPropagation(); setSelectedLead(lead); }}>
+                      <Eye className="w-3.5 h-3.5" />
+                      צפה
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -241,6 +261,79 @@ const Leads = () => {
           </Table>
         </div>
       )}
+
+      {/* Chat History Dialog */}
+      <Dialog open={!!selectedLead} onOpenChange={(open) => !open && setSelectedLead(null)}>
+        <DialogContent className="max-w-md max-h-[80vh] overflow-hidden flex flex-col" dir="rtl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <MessageCircle className="w-5 h-5 text-primary" />
+              שיחת צ׳אט — {selectedLead?.business_name}
+            </DialogTitle>
+            <div className="flex items-center gap-3 text-xs text-muted-foreground pt-1">
+              <span>{selectedLead && format(new Date(selectedLead.created_at), "dd/MM/yyyy HH:mm", { locale: he })}</span>
+              {selectedLead?.trigger_type === "exit_intent" ? (
+                <Badge variant="destructive" className="gap-1 text-xs">
+                  <MousePointerClick className="w-3 h-3" />
+                  נטישה
+                </Badge>
+              ) : (
+                <Badge variant="secondary" className="gap-1 text-xs">
+                  <MessageCircle className="w-3 h-3" />
+                  צ׳אט
+                </Badge>
+              )}
+            </div>
+          </DialogHeader>
+
+          <div className="flex-1 overflow-y-auto space-y-3 py-4 px-1">
+            {selectedLead?.chat_history && selectedLead.chat_history.length > 0 ? (
+              selectedLead.chat_history.map((msg, i) => (
+                <div
+                  key={i}
+                  className={`flex ${msg.sender === "user" ? "justify-start" : "justify-end"}`}
+                >
+                  <div
+                    className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                      msg.sender === "user"
+                        ? "bg-primary text-primary-foreground rounded-br-sm"
+                        : "bg-muted text-foreground rounded-bl-sm"
+                    }`}
+                  >
+                    {msg.text}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-muted-foreground text-sm">אין היסטוריית שיחה זמינה</p>
+                <p className="text-muted-foreground text-xs mt-1">לידים שנאספו לפני העדכון לא כוללים היסטוריה</p>
+              </div>
+            )}
+          </div>
+
+          {/* Collected Data Summary */}
+          {selectedLead && Object.keys(selectedLead.collected_data).length > 0 && (
+            <div className="border-t border-border pt-3 space-y-2">
+              <p className="text-xs font-semibold text-muted-foreground">נתונים שנאספו:</p>
+              <div className="grid grid-cols-2 gap-2">
+                {Object.entries(selectedLead.collected_data).map(([key, value]) => (
+                  <div key={key} className="text-sm">
+                    <span className="text-muted-foreground">{key}: </span>
+                    <span className="text-foreground font-medium">{value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {selectedLead?.source_url && (
+            <div className="border-t border-border pt-2">
+              <p className="text-xs text-muted-foreground truncate">מקור: {selectedLead.source_url}</p>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

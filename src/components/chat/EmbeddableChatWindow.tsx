@@ -182,12 +182,16 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
 
     if (option.nextStepId === "whatsapp") {
       const timeOnPage = Math.round((Date.now() - pageLoadTime.current) / 1000);
+      // Build chat history from messages + the last user selection
+      const chatHistory = [...messages, { id: `user-${Date.now()}`, text: option.label, sender: "user" }]
+        .map(m => ({ text: m.text, sender: m.sender }));
       supabase.from("leads").insert({
         business_id: business.id,
         collected_data: nextCollected,
         source_url: window.location.href,
         trigger_type: triggerType,
         time_on_page_seconds: timeOnPage,
+        chat_history: chatHistory,
       } as any).then(({ error }) => {
         if (error) console.error("Lead insert error:", error);
         else console.log("Lead saved successfully");
