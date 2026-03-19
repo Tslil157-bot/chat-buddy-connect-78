@@ -13,33 +13,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
-const TEMPLATES = [
-  { value: "fruits", label: "🍎 חנות פירות" },
-  { value: "realestate", label: "🏠 נדל\"ן" },
-  { value: "restaurant", label: "🍕 מסעדה" },
-  { value: "beauty", label: "💅 מכון יופי" },
-  { value: "gym", label: "💪 חדר כושר" },
-  { value: "lawyer", label: "⚖️ עורך דין" },
-  { value: "dental", label: "🦷 מרפאת שיניים" },
-  { value: "cleaning", label: "🧹 ניקיון" },
-  { value: "garage", label: "🔧 מוסך" },
-  { value: "insurance", label: "🛡️ ביטוח" },
-  { value: "photographer", label: "📸 צלם" },
-  { value: "pets", label: "🐾 חיות מחמד" },
-  { value: "flowers", label: "💐 חנות פרחים" },
-  { value: "travel", label: "✈️ סוכנות נסיעות" },
-  { value: "fashion", label: "👗 אופנה" },
-  { value: "headcovers", label: "🧕 כיסויי ראש" },
-  { value: "jewelry", label: "💎 תכשיטים" },
-  { value: "shoes", label: "👟 נעליים" },
-  { value: "electronics", label: "📱 אלקטרוניקה" },
-  { value: "furniture", label: "🛋️ רהיטים" },
-  { value: "cosmetics", label: "💄 קוסמטיקה" },
-  { value: "baby", label: "👶 תינוקות" },
-  { value: "ambulance", label: "🚑 אמבולנס" },
-  { value: "cellular", label: "📱 סלולר" },
-  { value: "general", label: "💼 כללי" },
-];
+// Categories are now loaded dynamically from the database
 
 const Businesses = () => {
   const { user, isAdmin } = useAuth();
