@@ -110,6 +110,14 @@ const Categories = () => {
                 <label className="text-sm font-medium mb-1 block">אמוג׳י</label>
                 <Input value={emoji} onChange={(e) => setEmoji(e.target.value)} required placeholder="💼" className="text-2xl w-20" />
               </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">תיאור קצר</label>
+                <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="למשל: סלי פירות, מבצעים" />
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">קבוצה</label>
+                <Input value={groupName} onChange={(e) => setGroupName(e.target.value)} required placeholder="למשל: קמעונאות" />
+              </div>
               <Button type="submit" className="w-full gradient-cta text-primary-foreground h-11">
                 {editing ? "עדכן" : "הוסף"}
               </Button>
