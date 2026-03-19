@@ -224,7 +224,15 @@ const Businesses = () => {
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">נטען את עיצוב האתר, לוגו, צבעים והודעות אוטומטית</p>
                 </div>
-                {logoPreview && (
+                {extracting && (
+                  <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-muted/30 animate-pulse">
+                    <div className="w-14 h-14 rounded-lg bg-muted flex items-center justify-center">
+                      <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+                    </div>
+                    <span className="text-sm text-muted-foreground">טוען לוגו ועיצוב מהאתר...</span>
+                  </div>
+                )}
+                {!extracting && logoPreview && (
                   <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-muted/30">
                     <img src={logoPreview} alt="Logo" className="w-14 h-14 rounded-lg object-cover border border-border" />
                     <span className="text-sm text-muted-foreground">לוגו נטען מהאתר</span>
