@@ -16,6 +16,8 @@ const Categories = () => {
   const [value, setValue] = useState("");
   const [label, setLabel] = useState("");
   const [emoji, setEmoji] = useState("💼");
+  const [description, setDescription] = useState("");
+  const [groupName, setGroupName] = useState("כללי");
 
   const resetForm = () => {
     setValue("");
