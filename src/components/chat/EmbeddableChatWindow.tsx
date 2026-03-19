@@ -62,7 +62,9 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   const [currentStep, setCurrentStep] = useState<ChatStep | null>(null);
   const [isTyping, setIsTyping] = useState(false);
   const [collected, setCollected] = useState<Record<string, string>>({});
+  const [triggerType, setTriggerType] = useState<"chat" | "exit_intent">("chat");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const pageLoadTime = useRef(Date.now());
 
   const bgIsLight = useMemo(() => isLightColor(business.background_color), [business.background_color]);
   const primaryIsLight = useMemo(() => isLightColor(business.primary_color), [business.primary_color]);
