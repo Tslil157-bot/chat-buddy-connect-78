@@ -170,8 +170,8 @@ const Businesses = () => {
                     onChange={(e) => setBusinessType(e.target.value)}
                     className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
                   >
-                    {TEMPLATES.map((t) => (
-                      <option key={t.value} value={t.value}>{t.label}</option>
+                    {categories.map((t) => (
+                      <option key={t.value} value={t.value}>{t.emoji} {t.label}</option>
                     ))}
                   </select>
                 </div>
