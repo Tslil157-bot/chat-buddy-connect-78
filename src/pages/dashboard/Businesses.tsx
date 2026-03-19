@@ -37,6 +37,8 @@ const Businesses = () => {
   const [exitMsg, setExitMsg] = useState("חכה! יש לנו הצעה מיוחדת בשבילך 🎁");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [siteUrl, setSiteUrl] = useState("");
+  const [extracting, setExtracting] = useState(false);
 
   const fetchBusinesses = async () => {
     const { data } = await supabase.from("businesses").select("*").order("created_at", { ascending: false });
