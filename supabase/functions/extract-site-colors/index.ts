@@ -160,7 +160,7 @@ Rules:
 - welcome_message: A friendly Hebrew welcome message for a chat widget, personalized with the business name, 1-2 sentences with emoji. Example: "שלום! 👋 ברוכים הבאים ל[שם העסק]. איך נוכל לעזור?"
 - exit_intent_message: A DIFFERENT Hebrew message that appears when the visitor tries to leave the site. It should be persuasive, create urgency, and be specific to what the business offers. It must NOT be similar to the welcome_message. Include emoji. Examples: "רגע! ⏳ לפני שעוזבים - יש לנו מבצע מיוחד על [מוצר/שירות רלוונטי]!" or "לא לפספס! 🔥 הזמינו עכשיו וקבלו הנחה בלעדית"
 - idle_reminder_message: A Hebrew sales-oriented opening question that invites the visitor to start shopping or choosing a product/service. It should feel like a salesperson greeting them and asking what they're looking for. Be specific to what the business sells. Include emoji. Examples: "מה תרצו להזמין היום? 🛒" or "איזה מוצר מעניין אתכם? 😊 יש לנו מבחר ענק!" or "מחפשים משהו ספציפי? 🔍 ספרו לנו ונעזור למצוא!"
-- logo_url: Full absolute URL to the business logo if found, or null
+- logo_url: Full absolute URL to the business logo if found. IMPORTANT: Try hard to find a logo - check the logo candidates list, OG image, and favicon. If a logo candidate or OG image is available, use it. Only return null if absolutely nothing is found. Prefer actual logo images over favicons.
 - design_style: A brief Hebrew description of the site's design style (e.g. "מודרני ומינימליסטי עם פינות מעוגלות" or "חם ונעים עם צבעים טבעיים")
 - Return ONLY the JSON object, no markdown, no explanation`
           },
