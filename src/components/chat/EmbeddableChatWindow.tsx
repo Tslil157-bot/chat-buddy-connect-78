@@ -231,22 +231,22 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
         ) : (
           <div
             className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-            style={{ background: "rgba(255,255,255,0.15)" }}
+            style={{ background: headerIconFallbackBg }}
           >
-            <MessageCircle className="w-5 h-5 text-white" />
+            <MessageCircle className="w-5 h-5" style={{ color: headerIconColor }} />
           </div>
         )}
         <div className="flex-1 min-w-0">
-          <div className="font-extrabold text-lg text-white truncate flex items-center gap-2">
+          <div className="font-extrabold text-lg truncate flex items-center gap-2" style={{ color: headerTextColor }}>
             {business.name}
             <span
               className="text-xs font-bold px-2.5 py-1 rounded-full tracking-wide"
-              style={{ background: "rgba(255,255,255,0.25)", boxShadow: "0 2px 8px rgba(0,0,0,0.15)" }}
+              style={{ background: headerBadgeBg, color: headerTextColor, boxShadow: "0 2px 8px rgba(0,0,0,0.15)" }}
             >
               ✨ צ׳אט חכם
             </span>
           </div>
-          <div className="text-sm font-semibold flex items-center gap-1.5 mt-0.5" style={{ color: "#fff", textShadow: "0 1px 3px rgba(0,0,0,0.4)" }}>
+          <div className="text-sm font-semibold flex items-center gap-1.5 mt-0.5" style={{ color: headerSubTextColor, textShadow: headerTextShadow }}>
             <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: "#4ade80", boxShadow: "0 0 6px #4ade80" }} />
             מחובר עכשיו • עונים מיד
           </div>
