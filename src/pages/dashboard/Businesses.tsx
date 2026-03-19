@@ -139,6 +139,9 @@ const Businesses = () => {
       }
       const { data: { publicUrl } } = supabase.storage.from("logos").getPublicUrl(path);
       logoUrl = publicUrl;
+    } else if (logoPreview && logoPreview.startsWith("http")) {
+      // Use logo URL extracted from the site
+      logoUrl = logoPreview;
     }
 
     const payload = {
