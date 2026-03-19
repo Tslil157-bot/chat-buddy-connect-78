@@ -215,7 +215,30 @@ const Businesses = () => {
                       <Upload className="w-4 h-4" /> העלה לוגו
                       <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
                     </label>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">ייבוא עיצוב מאתר</label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      value={siteUrl}
+                      onChange={(e) => setSiteUrl(e.target.value)}
+                      placeholder="הכניסי כתובת אתר, למשל: www.example.co.il"
+                      dir="ltr"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={extractColorsFromSite}
+                      disabled={extracting || !siteUrl.trim()}
+                      className="shrink-0"
+                    >
+                      {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe className="w-4 h-4" />}
+                      <span className="mr-1">{extracting ? "טוען..." : "טען צבעים"}</span>
+                    </Button>
                   </div>
+                  <p className="text-xs text-muted-foreground mt-1">נטען את צבעי האתר אוטומטית לעיצוב הצ׳אט</p>
+                </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
