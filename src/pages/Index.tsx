@@ -132,7 +132,7 @@ const Index = () => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
         >
-          {categories.map((cat) => (
+          {groupNames.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
