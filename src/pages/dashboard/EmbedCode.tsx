@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Copy, Check, Code, Sparkles, MessageCircle, Zap, Shield, Globe, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import EmbedAnimatedDemo from "@/components/dashboard/EmbedAnimatedDemo";
 
 interface Business {
   id: string;
