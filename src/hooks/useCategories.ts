@@ -7,6 +7,8 @@ export interface BusinessCategory {
   label: string;
   emoji: string;
   sort_order: number;
+  description: string;
+  group_name: string;
 }
 
 export function useCategories() {

@@ -1,36 +1,8 @@
 import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, MousePointer, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
-
-const businessTypes: { type: string; emoji: string; name: string; desc: string; category: string }[] = [
-  { type: "fruits", emoji: "🍎", name: "חנות פירות", desc: "סלי פירות, מבצעים", category: "קמעונאות" },
-  { type: "restaurant", emoji: "🍕", name: "מסעדה", desc: "הזמנות, משלוחים", category: "קמעונאות" },
-  { type: "flowers", emoji: "💐", name: "פרחים", desc: "זרים, משלוחים", category: "קמעונאות" },
-  { type: "pets", emoji: "🐾", name: "חיות מחמד", desc: "מזון, וטרינר", category: "קמעונאות" },
-  { type: "fashion", emoji: "👗", name: "אופנה", desc: "בוטיק, בגדים", category: "אופנה ויופי" },
-  { type: "headcovers", emoji: "🧕", name: "כיסויי ראש", desc: "מטפחות, טורבנים", category: "אופנה ויופי" },
-  { type: "jewelry", emoji: "💎", name: "תכשיטים", desc: "זהב, יהלומים", category: "אופנה ויופי" },
-  { type: "shoes", emoji: "👟", name: "נעליים", desc: "ספורט, אלגנט", category: "אופנה ויופי" },
-  { type: "beauty", emoji: "💅", name: "מכון יופי", desc: "טיפולים, תורים", category: "אופנה ויופי" },
-  { type: "cosmetics", emoji: "💄", name: "קוסמטיקה", desc: "איפור, טיפוח", category: "אופנה ויופי" },
-  { type: "realestate", emoji: "🏠", name: "נדל\"ן", desc: "קנייה, השכרה", category: "שירותים" },
-  { type: "lawyer", emoji: "⚖️", name: "עורך דין", desc: "ייעוץ משפטי", category: "שירותים" },
-  { type: "insurance", emoji: "🛡️", name: "ביטוח", desc: "רכב, דירה, בריאות", category: "שירותים" },
-  { type: "cleaning", emoji: "🧹", name: "ניקיון", desc: "דירות, משרדים", category: "שירותים" },
-  { type: "photography", emoji: "📸", name: "צלם", desc: "חתונות, אירועים", category: "שירותים" },
-  { type: "travel", emoji: "✈️", name: "נסיעות", desc: "חופשות, דילים", category: "שירותים" },
-  { type: "ambulance", emoji: "🚑", name: "אמבולנס", desc: "הסעות רפואיות", category: "בריאות וספורט" },
-  { type: "clinic", emoji: "🦷", name: "מרפאת שיניים", desc: "בדיקות, טיפולים", category: "בריאות וספורט" },
-  { type: "gym", emoji: "💪", name: "חדר כושר", desc: "מנויים, חוגים", category: "בריאות וספורט" },
-  { type: "cellular", emoji: "📱", name: "מוקד סלולר", desc: "חבילות, שדרוגים", category: "טכנולוגיה ובית" },
-  { type: "electronics", emoji: "🖥️", name: "אלקטרוניקה", desc: "מחשבים, גאדג׳טים", category: "טכנולוגיה ובית" },
-  { type: "furniture", emoji: "🛋️", name: "רהיטים", desc: "סלון, חדר שינה", category: "טכנולוגיה ובית" },
-  { type: "baby", emoji: "👶", name: "תינוקות", desc: "עגלות, ביגוד", category: "טכנולוגיה ובית" },
-  { type: "garage", emoji: "🔧", name: "מוסך", desc: "טיפולים, תיקונים", category: "טכנולוגיה ובית" },
-];
-
-const categories = ["הכל", "קמעונאות", "אופנה ויופי", "שירותים", "בריאות וספורט", "טכנולוגיה ובית"];
+import { useState, useMemo } from "react";
+import { useCategories } from "@/hooks/useCategories";
 
 const stats = [
   { value: "95%", label: "שיעור מענה" },
