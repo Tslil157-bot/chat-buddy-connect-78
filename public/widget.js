@@ -13,25 +13,22 @@
   var SUPABASE_URL = 'https://uqmeorbrgeoltyzozcxo.supabase.co';
   var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVxbWVvcmJyZ2VvbHR5em96Y3hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzNTY5NTYsImV4cCI6MjA4ODkzMjk1Nn0.MnqTLba5SsS5aygLqdeNgoKTkfgHh90h9i9JXB7-r3k';
 
-  // Default colors (fallback)
-  var colors = {
-    primary: '#7c3aed',
-    secondary: '#ec4899',
-    bg: '#ffffff',
-    text: '#1f2937'
-  };
+  var colors = { primary: '#7c3aed', secondary: '#ec4899', bg: '#ffffff', text: '#1f2937' };
+  var logoUrl = '';
+  var bizName = '';
+  var exitMsg = 'רגע לפני שעוזבים!';
 
   var chatSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
   var closeSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
 
-  function makeGradient(c1, c2) {
-    return 'linear-gradient(135deg,' + c1 + ',' + c2 + ')';
-  }
-
+  function makeGradient(c1, c2) { return 'linear-gradient(135deg,' + c1 + ',' + c2 + ')'; }
   function shadowColor(hex, alpha) {
-    // Convert hex to rgba
     var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
     return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
+  function isLight(hex) {
+    var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+    return (r*299+g*587+b*114)/1000 > 128;
   }
 
   function applyColors() {
@@ -39,10 +36,47 @@
     var shadow = shadowColor(colors.primary, 0.4);
     btn.style.background = grad;
     btn.style.boxShadow = '0 8px 25px ' + shadow;
+
+    // Update overlay to match business branding
+    var bgLight = isLight(colors.bg);
+    overlay.style.background = bgLight ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.7)';
+    popup.style.background = colors.bg;
+    popup.style.color = colors.text;
+    popup.style.boxShadow = '0 25px 60px ' + shadowColor(colors.primary, 0.3);
+
+    // Update popup accent bar
+    if (accentBar) accentBar.style.background = grad;
+
+    // Update heading
+    var h3 = popup.querySelector('.cf-exit-title');
+    if (h3) h3.style.color = colors.text;
+    var sub = popup.querySelector('.cf-exit-sub');
+    if (sub) sub.style.color = bgLight ? '#6b7280' : 'rgba(255,255,255,0.6)';
+
+    // CTA button
     ctaBtn.style.background = grad;
+    ctaBtn.style.color = isLight(colors.primary) ? '#1a1a1a' : '#ffffff';
     ctaBtn.style.boxShadow = '0 4px 15px ' + shadow;
     ctaBtn.onmouseenter = function() { ctaBtn.style.transform = 'scale(1.03)'; ctaBtn.style.boxShadow = '0 6px 20px ' + shadowColor(colors.primary, 0.5); };
     ctaBtn.onmouseleave = function() { ctaBtn.style.transform = 'scale(1)'; ctaBtn.style.boxShadow = '0 4px 15px ' + shadow; };
+
+    // No button
+    noBtn.style.color = bgLight ? '#9ca3af' : 'rgba(255,255,255,0.4)';
+    closeBtn.style.color = bgLight ? '#999' : 'rgba(255,255,255,0.5)';
+
+    // Update logo in overlay
+    updateOverlayLogo();
+  }
+
+  function updateOverlayLogo() {
+    var logoContainer = popup.querySelector('.cf-exit-logo');
+    if (!logoContainer) return;
+    if (logoUrl) {
+      logoContainer.innerHTML = '<img src="' + logoUrl + '" style="width:64px;height:64px;border-radius:16px;object-fit:cover;border:2px solid ' + colors.primary + '30;" />';
+    } else {
+      logoContainer.innerHTML = '<div style="width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:' + makeGradient(colors.primary, colors.secondary) + ';">' +
+        '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>';
+    }
   }
 
   // ── Toggle button ──
@@ -67,30 +101,50 @@
   // ── Exit Intent Overlay ──
   var overlay = document.createElement('div');
   overlay.id = 'chatflow-exit-overlay';
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);z-index:100000;display:none;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s;';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:100000;display:none;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s;';
 
   var popup = document.createElement('div');
-  popup.style.cssText = 'background:white;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;text-align:center;position:relative;box-shadow:0 25px 60px rgba(0,0,0,0.3);transform:translateY(30px);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);direction:rtl;';
+  popup.style.cssText = 'background:white;border-radius:24px;padding:36px 28px 28px;max-width:360px;width:90%;text-align:center;position:relative;box-shadow:0 25px 60px rgba(0,0,0,0.3);transform:translateY(30px);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);direction:rtl;overflow:hidden;';
+
+  // Accent bar at top
+  var accentBar = document.createElement('div');
+  accentBar.style.cssText = 'position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#7c3aed,#ec4899);';
+  popup.appendChild(accentBar);
 
   var closeBtn = document.createElement('button');
   closeBtn.innerHTML = '✕';
-  closeBtn.style.cssText = 'position:absolute;top:12px;left:12px;background:none;border:none;font-size:18px;color:#999;cursor:pointer;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background 0.2s;';
-  closeBtn.onmouseenter = function() { closeBtn.style.background = '#f3f4f6'; };
+  closeBtn.style.cssText = 'position:absolute;top:12px;left:12px;background:none;border:none;font-size:18px;color:#999;cursor:pointer;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background 0.2s;z-index:2;';
+  closeBtn.onmouseenter = function() { closeBtn.style.background = 'rgba(128,128,128,0.15)'; };
   closeBtn.onmouseleave = function() { closeBtn.style.background = 'none'; };
 
-  popup.innerHTML = '<div style="font-size:48px;margin-bottom:12px;">🎁</div>' +
-    '<h3 style="font-size:20px;font-weight:700;color:#1f2937;margin:0 0 8px;">רגע לפני שעוזבים!</h3>' +
-    '<p style="font-size:14px;color:#6b7280;margin:0 0 20px;line-height:1.6;">יש לנו הצעה מיוחדת בשבילך.<br>רוצה לשמוע עליה?</p>';
+  // Build popup content
+  var logoDiv = document.createElement('div');
+  logoDiv.className = 'cf-exit-logo';
+  logoDiv.style.cssText = 'margin-bottom:16px;display:flex;justify-content:center;';
+  logoDiv.innerHTML = '<div style="width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7c3aed,#ec4899);"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>';
+
+  var titleEl = document.createElement('h3');
+  titleEl.className = 'cf-exit-title';
+  titleEl.style.cssText = 'font-size:20px;font-weight:700;color:#1f2937;margin:0 0 8px;line-height:1.4;';
+  titleEl.textContent = exitMsg;
+
+  var subEl = document.createElement('p');
+  subEl.className = 'cf-exit-sub';
+  subEl.style.cssText = 'font-size:14px;color:#6b7280;margin:0 0 24px;line-height:1.6;';
+  subEl.textContent = 'לא תרצה לפספס את זה! 🔥';
 
   var ctaBtn = document.createElement('button');
   ctaBtn.textContent = 'כן, אני רוצה! 🎉';
-  ctaBtn.style.cssText = 'background:linear-gradient(135deg,#7c3aed,#ec4899);color:white;border:none;padding:12px 32px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;width:100%;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 15px rgba(124,58,237,0.3);';
+  ctaBtn.style.cssText = 'background:linear-gradient(135deg,#7c3aed,#ec4899);color:white;border:none;padding:14px 32px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;width:100%;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 15px rgba(124,58,237,0.3);';
 
   var noBtn = document.createElement('button');
-  noBtn.textContent = 'לא תודה';
-  noBtn.style.cssText = 'background:none;border:none;color:#9ca3af;font-size:13px;cursor:pointer;margin-top:12px;padding:8px;';
+  noBtn.textContent = 'אולי אחר כך';
+  noBtn.style.cssText = 'background:none;border:none;color:#9ca3af;font-size:13px;cursor:pointer;margin-top:12px;padding:8px;width:100%;';
 
   popup.appendChild(closeBtn);
+  popup.appendChild(logoDiv);
+  popup.appendChild(titleEl);
+  popup.appendChild(subEl);
   popup.appendChild(ctaBtn);
   popup.appendChild(noBtn);
   overlay.appendChild(popup);
@@ -99,12 +153,9 @@
   document.body.appendChild(btn);
   document.body.appendChild(overlay);
 
-  // ── Fetch business colors from API ──
-  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message&is_active=eq.true', {
-    headers: {
-      'apikey': SUPABASE_KEY,
-      'Authorization': 'Bearer ' + SUPABASE_KEY
-    }
+  // ── Fetch business data from API ──
+  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name&is_active=eq.true', {
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
   })
   .then(function(res) { return res.json(); })
   .then(function(data) {
@@ -114,13 +165,12 @@
       colors.secondary = biz.secondary_color || colors.secondary;
       colors.bg = biz.background_color || colors.bg;
       colors.text = biz.text_color || colors.text;
-
-      // Update exit intent message if available
+      logoUrl = biz.logo_url || '';
+      bizName = biz.name || '';
       if (biz.exit_intent_message) {
-        var h3 = popup.querySelector('h3');
-        if (h3) h3.textContent = biz.exit_intent_message;
+        exitMsg = biz.exit_intent_message;
+        titleEl.textContent = exitMsg;
       }
-
       applyColors();
     }
   })
@@ -164,33 +214,22 @@
     setTimeout(function() { overlay.style.display = 'none'; }, 300);
   }
 
-  // ── Toggle click ──
-  btn.addEventListener('click', function() {
-    if (chatOpen) closeChat(); else openChat();
-  });
-
-  // ── Exit overlay actions ──
-  ctaBtn.addEventListener('click', function() {
-    hideExitOverlay();
-    setTimeout(openChat, 200);
-  });
+  btn.addEventListener('click', function() { if (chatOpen) closeChat(); else openChat(); });
+  ctaBtn.addEventListener('click', function() { hideExitOverlay(); setTimeout(openChat, 200); });
   closeBtn.addEventListener('click', hideExitOverlay);
   noBtn.addEventListener('click', hideExitOverlay);
-  overlay.addEventListener('click', function(e) {
-    if (e.target === overlay) hideExitOverlay();
-  });
+  overlay.addEventListener('click', function(e) { if (e.target === overlay) hideExitOverlay(); });
 
   // ── Exit Intent Detection ──
+  // Mouse leave top of page
   document.addEventListener('mouseout', function(e) {
     if (e.clientY <= 0) showExitOverlay();
   });
 
+  // Back button
   var pushed = false;
   setTimeout(function() {
-    if (!pushed) {
-      history.pushState({ chatflow: true }, '');
-      pushed = true;
-    }
+    if (!pushed) { history.pushState({ chatflow: true }, ''); pushed = true; }
   }, 3000);
   window.addEventListener('popstate', function(e) {
     if (e.state && e.state.chatflow) return;
@@ -198,16 +237,30 @@
     history.pushState({ chatflow: true }, '');
   });
 
+  // Tab visibility
   document.addEventListener('visibilitychange', function() {
     if (document.hidden) return;
     setTimeout(function() { showExitOverlay(); }, 500);
+  });
+
+  // Mobile: fast scroll up detection
+  var lastScrollY = window.scrollY;
+  var scrollTick = false;
+  window.addEventListener('scroll', function() {
+    if (scrollTick) return;
+    scrollTick = true;
+    requestAnimationFrame(function() {
+      var diff = lastScrollY - window.scrollY;
+      if (diff > 200 && window.scrollY < 100) showExitOverlay();
+      lastScrollY = window.scrollY;
+      scrollTick = false;
+    });
   });
 
   // ── Responsive layout ──
   function applyResponsive() {
     var w = window.innerWidth;
     if (w <= 480) {
-      // Mobile: full width
       container.style.width = 'calc(100vw - 16px)';
       container.style.height = 'calc(100vh - 100px)';
       container.style.maxHeight = 'calc(100vh - 100px)';
@@ -220,7 +273,6 @@
       btn.style.bottom = '16px';
       btn.style.left = '16px';
     } else if (w <= 768) {
-      // Tablet: slightly smaller
       container.style.width = '340px';
       container.style.height = '480px';
       container.style.maxHeight = 'calc(100vh - 110px)';
@@ -233,7 +285,6 @@
       btn.style.bottom = '18px';
       btn.style.left = '18px';
     } else {
-      // Desktop
       container.style.width = '380px';
       container.style.height = '520px';
       container.style.maxHeight = 'calc(100vh - 120px)';
