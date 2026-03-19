@@ -216,13 +216,14 @@
     setTimeout(function() { overlay.style.display = 'none'; }, 300);
   }
 
+  var pageLoadTimestamp = Date.now();
   btn.addEventListener('click', function() { if (chatOpen) closeChat(); else openChat(); });
   ctaBtn.addEventListener('click', function() {
     hideExitOverlay();
     setTimeout(function() {
       openChat();
-      // Tell iframe to show reminder message instead of regular start
-      iframe.contentWindow.postMessage({ type: 'chatflow-exit-intent' }, '*');
+      var timeOnPage = Math.round((Date.now() - pageLoadTimestamp) / 1000);
+      iframe.contentWindow.postMessage({ type: 'chatflow-exit-intent', timeOnPage: timeOnPage }, '*');
     }, 200);
   });
   closeBtn.addEventListener('click', hideExitOverlay);
