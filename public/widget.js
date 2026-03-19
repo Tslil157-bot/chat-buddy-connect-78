@@ -56,7 +56,7 @@
   // ── Chat iframe container ──
   var container = document.createElement('div');
   container.id = 'chatflow-container';
-  container.style.cssText = 'position:fixed;bottom:90px;left:20px;width:380px;height:520px;border:none;z-index:99999;border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,0.3);overflow:hidden;display:none;transition:opacity 0.3s,transform 0.3s;opacity:0;transform:translateY(20px);';
+  container.style.cssText = 'position:fixed;bottom:90px;left:20px;width:380px;height:520px;max-height:calc(100vh - 120px);border:none;z-index:99999;border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,0.3);overflow:hidden;display:none;transition:opacity 0.3s,transform 0.3s;opacity:0;transform:translateY(20px);';
 
   var iframe = document.createElement('iframe');
   iframe.src = baseUrl + '/embed/' + businessId;
