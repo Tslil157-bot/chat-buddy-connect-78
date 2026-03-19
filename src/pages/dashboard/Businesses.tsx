@@ -215,6 +215,7 @@ const Businesses = () => {
                       <Upload className="w-4 h-4" /> העלה לוגו
                       <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
                     </label>
+                  </div>
                 </div>
                 <div>
                   <label className="text-sm font-medium mb-1 block">ייבוא עיצוב מאתר</label>
