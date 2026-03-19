@@ -265,7 +265,7 @@ const Businesses = () => {
                   <span className={`w-2 h-2 rounded-full ${biz.is_active ? "bg-green-500" : "bg-muted-foreground"}`} />
                   {biz.is_active ? "פעיל" : "מושבת"}
                   <span>•</span>
-                  <span>{TEMPLATES.find(t => t.value === biz.business_type)?.label || biz.business_type}</span>
+                  <span>{categories.find(t => t.value === biz.business_type)?.label || biz.business_type}</span>
                 </div>
               </div>
               <div className="flex items-center gap-1">
