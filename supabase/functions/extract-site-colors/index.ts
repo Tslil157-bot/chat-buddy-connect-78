@@ -171,8 +171,9 @@ Site Title: ${siteTitle}
 Meta Description: ${siteDescription}
 ${themeColor ? `Meta theme-color: ${themeColor}` : ""}
 
-Logo candidates: ${logoMatches.slice(0, 3).join(", ") || "none found"}
+Logo candidates: ${[...new Set(logoMatches)].slice(0, 8).join(", ") || "none found"}
 OG Image: ${ogImage || "none"}
+Favicon/Icons found: check logo candidates list above
 
 Fonts used: ${uniqueFonts || "not detected"}
 
