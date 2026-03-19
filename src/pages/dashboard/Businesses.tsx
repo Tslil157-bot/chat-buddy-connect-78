@@ -240,7 +240,6 @@ const Businesses = () => {
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">נטען את צבעי האתר אוטומטית לעיצוב הצ׳אט</p>
                 </div>
-                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="text-sm font-medium mb-1 block">צבע ראשי</label>
