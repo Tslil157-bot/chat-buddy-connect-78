@@ -157,6 +157,10 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   useEffect(() => {
     const handler = (e: MessageEvent) => {
       if (e.data?.type === "chatflow-exit-intent") {
+        setTriggerType("exit_intent");
+        if (e.data.timeOnPage) {
+          pageLoadTime.current = Date.now() - (e.data.timeOnPage * 1000);
+        }
         startChat(true);
       }
     };
