@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Send } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Database } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,15 +24,28 @@ interface EmbeddableChatWindowProps {
   business: Business;
 }
 
+/** Compute a lighter/darker variant for contrast */
+function lightenHex(hex: string, amount: number): string {
+  const num = parseInt(hex.replace("#", ""), 16);
+  const r = Math.min(255, ((num >> 16) & 0xff) + amount);
+  const g = Math.min(255, ((num >> 8) & 0xff) + amount);
+  const b = Math.min(255, (num & 0xff) + amount);
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, "0")}`;
+}
+
+function isLightColor(hex: string): boolean {
+  const num = parseInt(hex.replace("#", ""), 16);
+  const r = (num >> 16) & 0xff;
+  const g = (num >> 8) & 0xff;
+  const b = num & 0xff;
+  return (r * 299 + g * 587 + b * 114) / 1000 > 128;
+}
+
 const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   const fallbackFlow = chatFlows[business.business_type as BusinessType];
   const steps = useMemo<ChatStep[]>(() => {
     const storedSteps = (business.chat_steps as unknown as ChatStep[]) || [];
-
-    if (storedSteps.length > 0) {
-      return storedSteps;
-    }
-
+    if (storedSteps.length > 0) return storedSteps;
     return fallbackFlow?.steps.map((step) => ({
       id: step.id,
       messages: [...step.messages],
@@ -51,6 +64,25 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   const [collected, setCollected] = useState<Record<string, string>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  const bgIsLight = useMemo(() => isLightColor(business.background_color), [business.background_color]);
+  const primaryIsLight = useMemo(() => isLightColor(business.primary_color), [business.primary_color]);
+
+  // Compute derived colors
+  const botBubbleBg = useMemo(() => {
+    return bgIsLight
+      ? lightenHex(business.primary_color, 200) // very light tint on light bg
+      : `${business.primary_color}20`; // transparent on dark bg
+  }, [business.primary_color, bgIsLight]);
+
+  const optionTextColor = useMemo(() => {
+    // Ensure options are visible against the background
+    return bgIsLight ? business.primary_color : lightenHex(business.primary_color, 80);
+  }, [business.primary_color, bgIsLight]);
+
+  const optionBorderColor = useMemo(() => {
+    return bgIsLight ? `${business.primary_color}60` : `${business.primary_color}80`;
+  }, [business.primary_color, bgIsLight]);
+
   const scrollToBottom = useCallback(() => {
     setTimeout(() => {
       scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -67,7 +99,6 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       setTimeout(() => {
         setMessages((prev) => [...prev, { id: `bot-${Date.now()}-${i}`, text: msg, sender: "bot" }]);
         scrollToBottom();
-
         if (i === step.messages.length - 1) {
           setTimeout(() => {
             setIsTyping(false);
@@ -84,18 +115,15 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     setCurrentStep(null);
     setCollected({});
     setIsTyping(false);
-
     if (steps.length === 0) {
       setMessages([{ id: "welcome", text: business.welcome_message, sender: "bot" }]);
       return;
     }
-
     const startStep = steps.find((step) => step.id === "start") || steps[0];
     if (startStep) addBotMessages(startStep);
   }, [business.id, business.welcome_message, steps, addBotMessages]);
 
   const handleSelect = useCallback((option: { label: string; nextStepId: string; value?: string }) => {
-    // Store Hebrew label (what the user actually clicked) for WhatsApp summary
     const nextCollected = option.value && currentStep?.collectField
       ? { ...collected, [currentStep.collectField]: option.label }
       : collected;
@@ -113,8 +141,6 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
         collected_data: nextCollected,
         source_url: window.location.href,
       });
-
-      // Build WhatsApp message with all collected answers in Hebrew
       const answers = Object.values(nextCollected);
       const summary = answers.length > 0
         ? "\n\nהבחירות שלי:\n" + answers.map((v, i) => `${i + 1}. ${v}`).join("\n")
@@ -131,45 +157,76 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     }
   }, [currentStep, collected, business, steps, addBotMessages, scrollToBottom]);
 
-  const styles = {
-    "--biz-primary": business.primary_color,
-    "--biz-secondary": business.secondary_color,
-    "--biz-bg": business.background_color,
-    "--biz-text": business.text_color,
-  } as React.CSSProperties;
-
   return (
-    <div className="flex flex-col h-full w-full rounded-2xl overflow-hidden" style={{ ...styles, background: business.background_color, color: business.text_color }}>
-      <div className="px-4 py-3.5 flex items-center gap-3" dir="rtl" style={{ background: `linear-gradient(135deg, ${business.primary_color}, ${business.secondary_color})` }}>
+    <div
+      className="flex flex-col h-full w-full overflow-hidden"
+      style={{
+        background: business.background_color,
+        color: business.text_color,
+        fontFamily: "'Heebo', 'Segoe UI', sans-serif",
+      }}
+    >
+      {/* Header */}
+      <div
+        className="px-4 py-3.5 flex items-center gap-3 shrink-0"
+        dir="rtl"
+        style={{
+          background: `linear-gradient(135deg, ${business.primary_color}, ${business.secondary_color})`,
+        }}
+      >
         {business.logo_url ? (
-          <img src={business.logo_url} alt={business.name} className="w-11 h-11 rounded-full object-cover border-2 border-white/20" />
+          <img
+            src={business.logo_url}
+            alt={business.name}
+            className="w-11 h-11 rounded-full object-cover"
+            style={{ border: "2px solid rgba(255,255,255,0.25)" }}
+          />
         ) : (
-          <div className="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center">
+          <div
+            className="w-11 h-11 rounded-full flex items-center justify-center"
+            style={{ background: "rgba(255,255,255,0.15)" }}
+          >
             <MessageCircle className="w-5 h-5 text-white" />
           </div>
         )}
         <div className="flex-1 min-w-0">
           <div className="font-bold text-sm text-white truncate flex items-center gap-1.5">
             {business.name}
-            <span className="text-[9px] font-semibold bg-white/20 px-1.5 py-0.5 rounded-full">צ׳אט חכם</span>
+            <span
+              className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full"
+              style={{ background: "rgba(255,255,255,0.2)" }}
+            >
+              צ׳אט חכם
+            </span>
           </div>
-          <div className="text-[11px] text-white/60 flex items-center gap-1.5">
+          <div className="text-[11px] flex items-center gap-1.5" style={{ color: "rgba(255,255,255,0.6)" }}>
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
             מחובר עכשיו • עונים מיד
           </div>
         </div>
       </div>
 
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3" dir="rtl">
+      {/* Messages */}
+      <div
+        ref={scrollRef}
+        className="flex-1 overflow-y-auto px-4 py-4 space-y-3"
+        dir="rtl"
+        style={{ minHeight: 0 }}
+      >
         <AnimatePresence>
           {messages.map((msg) => (
-            <motion.div key={msg.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 300, damping: 25 }}>
+            <motion.div
+              key={msg.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+            >
               <div className={`flex items-end gap-2 ${msg.sender === "bot" ? "justify-end" : "justify-start flex-row-reverse"}`}>
                 <div
-                  className="max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line"
+                  className="max-w-[78%] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line"
                   style={{
-                    background: msg.sender === "bot" ? `${business.primary_color}15` : business.primary_color,
-                    color: msg.sender === "bot" ? business.text_color : "#fff",
+                    background: msg.sender === "bot" ? botBubbleBg : business.primary_color,
+                    color: msg.sender === "bot" ? business.text_color : (primaryIsLight ? "#1a1a1a" : "#fff"),
                     borderRadius: msg.sender === "bot" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
                   }}
                 >
@@ -182,45 +239,61 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
 
         {isTyping && (
           <div className="flex items-end gap-2 justify-end" dir="rtl">
-            <div className="rounded-2xl px-4 py-3 flex gap-1" style={{ background: `${business.primary_color}15` }}>
+            <div className="rounded-2xl px-4 py-3 flex gap-1" style={{ background: botBubbleBg }}>
               {[0, 1, 2].map((i) => (
-                <span key={i} className="w-2 h-2 rounded-full animate-bounce" style={{ background: business.primary_color, animationDelay: `${i * 0.15}s` }} />
+                <span
+                  key={i}
+                  className="w-2 h-2 rounded-full animate-bounce"
+                  style={{ background: business.primary_color, animationDelay: `${i * 0.15}s` }}
+                />
               ))}
             </div>
           </div>
         )}
       </div>
 
+      {/* Quick reply options - ALWAYS visible when available */}
       <AnimatePresence>
         {currentStep && !isTyping && currentStep.options.length > 0 && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="px-4 pb-4 flex flex-wrap gap-2 justify-end"
+            exit={{ opacity: 0, y: 15 }}
+            className="shrink-0 px-4 pb-4 pt-2 flex flex-wrap gap-2 justify-end"
             dir="rtl"
+            style={{
+              borderTop: `1px solid ${business.primary_color}15`,
+              background: business.background_color,
+            }}
           >
             {currentStep.options.map((opt, i) => (
-              <button
+              <motion.button
                 key={i}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: i * 0.05 }}
                 onClick={() => handleSelect(opt)}
-                className="px-4 py-2 rounded-xl text-sm font-medium border transition-all hover:scale-[1.03]"
+                className="px-4 py-2.5 rounded-xl text-sm font-medium transition-all"
                 style={{
-                  borderColor: business.primary_color,
-                  color: business.primary_color,
+                  border: `1.5px solid ${optionBorderColor}`,
+                  color: optionTextColor,
                   background: "transparent",
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.background = business.primary_color;
-                  e.currentTarget.style.color = "#fff";
+                  e.currentTarget.style.color = primaryIsLight ? "#1a1a1a" : "#fff";
+                  e.currentTarget.style.borderColor = business.primary_color;
+                  e.currentTarget.style.transform = "scale(1.03)";
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.background = "transparent";
-                  e.currentTarget.style.color = business.primary_color;
+                  e.currentTarget.style.color = optionTextColor;
+                  e.currentTarget.style.borderColor = optionBorderColor;
+                  e.currentTarget.style.transform = "scale(1)";
                 }}
               >
                 {opt.label}
-              </button>
+              </motion.button>
             ))}
           </motion.div>
         )}
@@ -230,4 +303,3 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
 };
 
 export default EmbeddableChatWindow;
-
