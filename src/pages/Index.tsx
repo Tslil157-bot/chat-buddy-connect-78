@@ -124,6 +124,9 @@ const Index = () => {
         </motion.div>
       </div>
 
+      {/* Pricing */}
+      <PricingSection />
+
       {/* Category filter + Grid */}
       <div className="relative z-10 max-w-5xl mx-auto px-4 pb-16">
         {/* Category tabs */}
@@ -177,9 +180,6 @@ const Index = () => {
           ))}
         </motion.div>
       </div>
-
-      {/* Pricing */}
-      <PricingSection />
     </div>
   );
 };
