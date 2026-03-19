@@ -243,7 +243,7 @@ const Businesses = () => {
                       className="shrink-0"
                     >
                       {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe className="w-4 h-4" />}
-                      <span className="mr-1">{extracting ? "טוען..." : "טען צבעים"}</span>
+                      <span className="mr-1">{extracting ? "טוען..." : "טען עיצוב"}</span>
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">נטען את צבעי האתר אוטומטית לעיצוב הצ׳אט</p>
