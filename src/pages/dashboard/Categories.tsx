@@ -56,7 +56,7 @@ const Categories = () => {
       const maxOrder = categories.length > 0 ? Math.max(...categories.map(c => c.sort_order)) : 0;
       const { error } = await supabase
         .from("business_categories")
-        .insert({ value: value.trim(), label: label.trim(), emoji, sort_order: maxOrder + 1 });
+        .insert({ value: value.trim(), label: label.trim(), emoji, description: description.trim(), group_name: groupName.trim(), sort_order: maxOrder + 1 });
       if (error) {
         if (error.code === "23505") {
           toast({ title: "ערך הקטגוריה כבר קיים", variant: "destructive" });
