@@ -45,7 +45,7 @@ const Categories = () => {
     if (editing) {
       const { error } = await supabase
         .from("business_categories")
-        .update({ value: value.trim(), label: label.trim(), emoji })
+        .update({ value: value.trim(), label: label.trim(), emoji, description: description.trim(), group_name: groupName.trim() })
         .eq("id", editing.id);
       if (error) {
         toast({ title: "שגיאה בעדכון", variant: "destructive" });
