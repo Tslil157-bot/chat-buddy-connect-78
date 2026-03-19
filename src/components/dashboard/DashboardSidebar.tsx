@@ -20,6 +20,7 @@ const adminItems = [
   { title: "לידים", url: "/dashboard/leads", icon: BarChart3 },
   { title: "קוד הטמעה", url: "/dashboard/embed", icon: Code },
   { title: "משתמשים", url: "/dashboard/users", icon: Users },
+  { title: "קטגוריות", url: "/dashboard/categories", icon: Tags },
   { title: "הגדרות", url: "/dashboard/settings", icon: Settings },
 ];
 

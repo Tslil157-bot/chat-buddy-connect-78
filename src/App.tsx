@@ -39,6 +39,7 @@ const App = () => (
               <Route path="leads" element={<Leads />} />
               <Route path="embed" element={<EmbedCode />} />
               <Route path="users" element={<Users />} />
+              <Route path="categories" element={<Categories />} />
               <Route path="settings" element={<DashboardSettings />} />
             </Route>
             <Route path="/embed/:businessId" element={<EmbedWidget />} />
