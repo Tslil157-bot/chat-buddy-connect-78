@@ -158,7 +158,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
           <Sparkles className="w-4 h-4 text-primary" />
           <label className="text-sm font-bold">ייבוא עיצוב מאתר</label>
         </div>
-        <p className="text-xs text-muted-foreground mb-3">הכנס כתובת אתר ונייבא את צבעי העיצוב שלו אוטומטית לצ'אט</p>
+        <p className="text-xs text-muted-foreground mb-3">הכנס כתובת אתר ונייבא את העיצוב המלא שלו אוטומטית — צבעים, שם העסק, הודעות ולוגו</p>
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Globe className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
