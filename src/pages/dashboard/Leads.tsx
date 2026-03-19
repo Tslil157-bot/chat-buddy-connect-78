@@ -3,11 +3,19 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { format } from "date-fns";
 import { he } from "date-fns/locale";
-import { Download, Search, Building2, ChevronDown, ChevronUp, CalendarDays, Filter } from "lucide-react";
+import { Download, Search, MousePointerClick, MessageCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { motion, AnimatePresence } from "framer-motion";
+import { Badge } from "@/components/ui/badge";
 import { startOfDay, startOfWeek, startOfMonth, isAfter } from "date-fns";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 interface Lead {
   id: string;
@@ -15,6 +23,8 @@ interface Lead {
   collected_data: Record<string, string>;
   source_url: string | null;
   created_at: string;
+  trigger_type: string;
+  time_on_page_seconds: number | null;
   business_name?: string;
 }
 
@@ -25,7 +35,6 @@ const Leads = () => {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
   const [businessFilter, setBusinessFilter] = useState<string>("all");
   const [businessNames, setBusinessNames] = useState<{ id: string; name: string }[]>([]);
@@ -44,7 +53,13 @@ const Leads = () => {
         .in("business_id", businesses.map(b => b.id))
         .order("created_at", { ascending: false });
 
-      setLeads((data || []).map(l => ({ ...l, business_name: bizMap[l.business_id], collected_data: l.collected_data as Record<string, string> })));
+      setLeads((data || []).map(l => ({
+        ...l,
+        business_name: bizMap[l.business_id],
+        collected_data: l.collected_data as Record<string, string>,
+        trigger_type: (l as any).trigger_type || "chat",
+        time_on_page_seconds: (l as any).time_on_page_seconds ?? null,
+      })));
       setLoading(false);
     };
     fetchLeads();
@@ -61,14 +76,9 @@ const Leads = () => {
   };
 
   const filteredLeads = leads.filter(l => {
-    // Date filter
     const threshold = getDateThreshold(dateFilter);
     if (threshold && !isAfter(new Date(l.created_at), threshold)) return false;
-
-    // Business filter
     if (businessFilter !== "all" && l.business_id !== businessFilter) return false;
-
-    // Text search
     const searchLower = search.toLowerCase();
     if (searchLower) {
       return l.business_name?.toLowerCase().includes(searchLower) ||
@@ -77,33 +87,20 @@ const Leads = () => {
     return true;
   });
 
-  // Group leads by business name
-  const groupedLeads = filteredLeads.reduce<Record<string, Lead[]>>((acc, lead) => {
-    const name = lead.business_name || "ללא עסק";
-    if (!acc[name]) acc[name] = [];
-    acc[name].push(lead);
-    return acc;
-  }, {});
-
-  const toggleGroup = (name: string) => {
-    setCollapsedGroups(prev => {
-      const next = new Set(prev);
-      if (next.has(name)) next.delete(name);
-      else next.add(name);
-      return next;
-    });
-  };
+  // Get all unique collected_data keys for dynamic columns
+  const allDataKeys = [...new Set(filteredLeads.flatMap(l => Object.keys(l.collected_data)))];
 
   const exportCSV = () => {
     const data = filteredLeads;
     if (data.length === 0) return;
-    const allKeys = [...new Set(data.flatMap(l => Object.keys(l.collected_data)))];
-    const header = ["תאריך", "עסק", ...allKeys, "מקור"].join(",");
+    const header = ["תאריך", "עסק", "סוג", ...allDataKeys, "עמוד מקור", "זמן בעמוד (שניות)"].join(",");
     const rows = data.map(l => [
       format(new Date(l.created_at), "dd/MM/yyyy HH:mm"),
       l.business_name || "",
-      ...allKeys.map(k => l.collected_data[k] || ""),
+      l.trigger_type === "exit_intent" ? "נטישה" : "צ'אט",
+      ...allDataKeys.map(k => l.collected_data[k] || ""),
       l.source_url || "",
+      l.time_on_page_seconds ?? "",
     ].join(","));
     const csv = [header, ...rows].join("\n");
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
@@ -111,6 +108,14 @@ const Leads = () => {
     link.href = URL.createObjectURL(blob);
     link.download = `leads_${format(new Date(), "yyyyMMdd")}.csv`;
     link.click();
+  };
+
+  const formatTime = (seconds: number | null) => {
+    if (seconds === null || seconds === undefined) return "—";
+    if (seconds < 60) return `${seconds} שנ׳`;
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins} דק׳ ${secs > 0 ? `${secs} שנ׳` : ""}`.trim();
   };
 
   const dateFilterOptions: { key: DateFilter; label: string }[] = [
@@ -145,7 +150,6 @@ const Leads = () => {
         </div>
 
         <div className="flex gap-2">
-          {/* Date filter pills */}
           <div className="flex rounded-lg border border-border overflow-hidden">
             {dateFilterOptions.map((opt) => (
               <button
@@ -162,7 +166,6 @@ const Leads = () => {
             ))}
           </div>
 
-          {/* Business filter */}
           {businessNames.length > 1 && (
             <select
               value={businessFilter}
@@ -182,71 +185,60 @@ const Leads = () => {
         <div className="flex justify-center py-12">
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
-      ) : Object.keys(groupedLeads).length === 0 ? (
+      ) : filteredLeads.length === 0 ? (
         <div className="text-center py-16 bg-card rounded-xl border border-border">
           <p className="text-muted-foreground">{search || dateFilter !== "all" ? "לא נמצאו תוצאות" : "עדיין אין לידים"}</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {Object.entries(groupedLeads).map(([businessName, businessLeads]) => {
-            const isCollapsed = collapsedGroups.has(businessName);
-            return (
-              <div key={businessName} className="rounded-xl border border-border overflow-hidden bg-card">
-                <button
-                  onClick={() => toggleGroup(businessName)}
-                  className="w-full flex items-center gap-3 p-4 hover:bg-secondary/50 transition-colors"
-                >
-                  <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center flex-shrink-0">
-                    <Building2 className="w-4 h-4 text-primary-foreground" />
-                  </div>
-                  <div className="flex-1 text-right">
-                    <span className="font-bold text-foreground">{businessName}</span>
-                    <span className="text-xs text-muted-foreground mr-2">({businessLeads.length} לידים)</span>
-                  </div>
-                  {isCollapsed ? (
-                    <ChevronDown className="w-4 h-4 text-muted-foreground" />
-                  ) : (
-                    <ChevronUp className="w-4 h-4 text-muted-foreground" />
-                  )}
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {!isCollapsed && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.25 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="border-t border-border divide-y divide-border">
-                        {businessLeads.map((lead) => (
-                          <div key={lead.id} className="p-4 hover:bg-secondary/30 transition-colors">
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="text-xs text-muted-foreground">
-                                {format(new Date(lead.created_at), "dd/MM/yyyy HH:mm", { locale: he })}
-                              </span>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                              {Object.entries(lead.collected_data).map(([key, value]) => (
-                                <div key={key} className="text-sm">
-                                  <span className="text-muted-foreground">{key}: </span>
-                                  <span className="text-foreground font-medium">{value}</span>
-                                </div>
-                              ))}
-                            </div>
-                            {lead.source_url && (
-                              <div className="mt-2 text-xs text-muted-foreground truncate">מקור: {lead.source_url}</div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
+        <div className="rounded-xl border border-border overflow-hidden bg-card">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="text-right">תאריך</TableHead>
+                <TableHead className="text-right">עסק</TableHead>
+                <TableHead className="text-right">סוג</TableHead>
+                {allDataKeys.map(key => (
+                  <TableHead key={key} className="text-right">{key}</TableHead>
+                ))}
+                <TableHead className="text-right">עמוד מקור</TableHead>
+                <TableHead className="text-right">זמן בעמוד</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredLeads.map((lead) => (
+                <TableRow key={lead.id}>
+                  <TableCell className="text-sm whitespace-nowrap">
+                    {format(new Date(lead.created_at), "dd/MM/yyyy HH:mm", { locale: he })}
+                  </TableCell>
+                  <TableCell className="text-sm font-medium">{lead.business_name}</TableCell>
+                  <TableCell>
+                    {lead.trigger_type === "exit_intent" ? (
+                      <Badge variant="destructive" className="gap-1 text-xs">
+                        <MousePointerClick className="w-3 h-3" />
+                        נטישה
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary" className="gap-1 text-xs">
+                        <MessageCircle className="w-3 h-3" />
+                        צ׳אט
+                      </Badge>
+                    )}
+                  </TableCell>
+                  {allDataKeys.map(key => (
+                    <TableCell key={key} className="text-sm">
+                      {lead.collected_data[key] || "—"}
+                    </TableCell>
+                  ))}
+                  <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate" title={lead.source_url || ""}>
+                    {lead.source_url ? new URL(lead.source_url).pathname : "—"}
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {lead.trigger_type === "exit_intent" ? formatTime(lead.time_on_page_seconds) : "—"}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>

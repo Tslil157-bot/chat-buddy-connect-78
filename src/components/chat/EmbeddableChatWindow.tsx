@@ -62,7 +62,9 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   const [currentStep, setCurrentStep] = useState<ChatStep | null>(null);
   const [isTyping, setIsTyping] = useState(false);
   const [collected, setCollected] = useState<Record<string, string>>({});
+  const [triggerType, setTriggerType] = useState<"chat" | "exit_intent">("chat");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const pageLoadTime = useRef(Date.now());
 
   const bgIsLight = useMemo(() => isLightColor(business.background_color), [business.background_color]);
   const primaryIsLight = useMemo(() => isLightColor(business.primary_color), [business.primary_color]);
@@ -155,6 +157,10 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   useEffect(() => {
     const handler = (e: MessageEvent) => {
       if (e.data?.type === "chatflow-exit-intent") {
+        setTriggerType("exit_intent");
+        if (e.data.timeOnPage) {
+          pageLoadTime.current = Date.now() - (e.data.timeOnPage * 1000);
+        }
         startChat(true);
       }
     };
@@ -175,11 +181,14 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     }
 
     if (option.nextStepId === "whatsapp") {
+      const timeOnPage = Math.round((Date.now() - pageLoadTime.current) / 1000);
       supabase.from("leads").insert({
         business_id: business.id,
         collected_data: nextCollected,
         source_url: window.location.href,
-      });
+        trigger_type: triggerType,
+        time_on_page_seconds: timeOnPage,
+      } as any);
       const answers = Object.values(nextCollected);
       const summary = answers.length > 0
         ? "\n\nהבחירות שלי:\n" + answers.map((v, i) => `${i + 1}. ${v}`).join("\n")
