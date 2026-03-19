@@ -223,6 +223,9 @@ const EmbedCode = () => {
         )}
       </div>
 
+      {/* Animated Demo */}
+      <EmbedAnimatedDemo />
+
       {/* Platform Integration Guides */}
       <div className="bg-card border border-border rounded-xl p-5 space-y-4">
         <div className="flex items-center gap-3">
