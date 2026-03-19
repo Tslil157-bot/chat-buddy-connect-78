@@ -114,15 +114,7 @@ const EmbedCode = () => {
 
   const scriptCode = (bizId: string) =>
 `<!-- צ'אט חכם – Smart Chat Widget -->
-<script>
-  (function() {
-    var s = document.createElement('script');
-    s.src = '${publishedUrl}/widget.js';
-    s.setAttribute('data-business-id', '${bizId}');
-    s.async = true;
-    document.body.appendChild(s);
-  })();
-</script>`;
+<script src="${publishedUrl}/widget.js" data-business-id="${bizId}" defer></script>`;
 
   const copyCode = (code: string) => {
     navigator.clipboard.writeText(code);
