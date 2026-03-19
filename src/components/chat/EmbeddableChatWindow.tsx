@@ -66,16 +66,25 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
 
   const bgIsLight = useMemo(() => isLightColor(business.background_color), [business.background_color]);
   const primaryIsLight = useMemo(() => isLightColor(business.primary_color), [business.primary_color]);
+  const secondaryIsLight = useMemo(() => isLightColor(business.secondary_color), [business.secondary_color]);
+
+  // Header gradient uses primary→secondary, detect if text should be dark or light
+  const headerIsLight = useMemo(() => primaryIsLight || secondaryIsLight, [primaryIsLight, secondaryIsLight]);
+  const headerTextColor = useMemo(() => headerIsLight ? "#1a1a1a" : "#ffffff", [headerIsLight]);
+  const headerSubTextColor = useMemo(() => headerIsLight ? "rgba(0,0,0,0.7)" : "#ffffff", [headerIsLight]);
+  const headerTextShadow = useMemo(() => headerIsLight ? "none" : "0 1px 3px rgba(0,0,0,0.4)", [headerIsLight]);
+  const headerBadgeBg = useMemo(() => headerIsLight ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.25)", [headerIsLight]);
+  const headerIconFallbackBg = useMemo(() => headerIsLight ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.15)", [headerIsLight]);
+  const headerIconColor = useMemo(() => headerIsLight ? "#1a1a1a" : "#ffffff", [headerIsLight]);
 
   // Compute derived colors
   const botBubbleBg = useMemo(() => {
     return bgIsLight
-      ? lightenHex(business.primary_color, 200) // very light tint on light bg
-      : `${business.primary_color}20`; // transparent on dark bg
+      ? lightenHex(business.primary_color, 200)
+      : `${business.primary_color}20`;
   }, [business.primary_color, bgIsLight]);
 
   const optionTextColor = useMemo(() => {
-    // Ensure options are visible against the background
     return bgIsLight ? business.primary_color : lightenHex(business.primary_color, 80);
   }, [business.primary_color, bgIsLight]);
 
