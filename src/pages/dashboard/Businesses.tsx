@@ -62,6 +62,7 @@ const Businesses = () => {
     setBgColor("#0f0f11"); setTextColor("#f2f2f2");
     setWelcomeMsg("שלום! 👋 איך אפשר לעזור?");
     setExitMsg("חכה! יש לנו הצעה מיוחדת בשבילך 🎁");
+    setIdleMsg("עדיין כאן? נשמח לעזור! 😊");
     setLogoFile(null); setLogoPreview(null); setEditingBiz(null);
     setSiteUrl("");
   };
