@@ -208,7 +208,9 @@ const EmbedCode = () => {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              הדבק את הקוד הבא לפני תגית <code className="bg-secondary px-1.5 py-0.5 rounded text-accent-foreground">{'</body>'}</code> באתר שלך
+              🌐 <strong>לכל האתר:</strong> הדבק בתוך <code className="bg-secondary px-1.5 py-0.5 rounded text-accent-foreground">{'<head>'}</code> לפני <code className="bg-secondary px-1.5 py-0.5 rounded text-accent-foreground">{'</head>'}</code> בקובץ ה-Header/Layout הגלובלי
+              <br />
+              📄 <strong>לעמוד ספציפי:</strong> הדבק בתוך <code className="bg-secondary px-1.5 py-0.5 rounded text-accent-foreground">{'<body>'}</code> של אותו עמוד בלבד
             </p>
             <pre className="bg-secondary rounded-lg p-4 text-xs overflow-x-auto border border-border" dir="ltr">
               <code>{scriptCode(selected)}</code>
