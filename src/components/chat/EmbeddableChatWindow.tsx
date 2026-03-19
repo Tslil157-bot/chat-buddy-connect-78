@@ -188,7 +188,10 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
         source_url: window.location.href,
         trigger_type: triggerType,
         time_on_page_seconds: timeOnPage,
-      } as any);
+      } as any).then(({ error }) => {
+        if (error) console.error("Lead insert error:", error);
+        else console.log("Lead saved successfully");
+      });
       const answers = Object.values(nextCollected);
       const summary = answers.length > 0
         ? "\n\nהבחירות שלי:\n" + answers.map((v, i) => `${i + 1}. ${v}`).join("\n")
