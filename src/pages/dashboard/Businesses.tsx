@@ -291,6 +291,10 @@ const Businesses = () => {
                   <label className="text-sm font-medium mb-1 block">הודעת נטישה (Exit Intent)</label>
                   <Textarea value={exitMsg} onChange={(e) => setExitMsg(e.target.value)} rows={2} />
                 </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">הודעת תזכורת (Idle)</label>
+                  <Textarea value={idleMsg} onChange={(e) => setIdleMsg(e.target.value)} rows={2} />
+                </div>
                 <Button type="submit" className="w-full gradient-cta text-primary-foreground h-11">
                   {editingBiz ? "עדכן עסק" : "צור עסק"}
                 </Button>
