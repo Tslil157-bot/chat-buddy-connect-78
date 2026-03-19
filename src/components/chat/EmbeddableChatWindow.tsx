@@ -228,17 +228,17 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
           </div>
         )}
         <div className="flex-1 min-w-0">
-          <div className="font-extrabold text-base text-white truncate flex items-center gap-2">
+          <div className="font-extrabold text-lg text-white truncate flex items-center gap-2">
             {business.name}
             <span
-              className="text-[11px] font-bold px-2.5 py-1 rounded-full tracking-wide"
+              className="text-xs font-bold px-2.5 py-1 rounded-full tracking-wide"
               style={{ background: "rgba(255,255,255,0.25)", boxShadow: "0 2px 8px rgba(0,0,0,0.15)" }}
             >
               ✨ צ׳אט חכם
             </span>
           </div>
-          <div className="text-[11px] flex items-center gap-1.5" style={{ color: "rgba(255,255,255,0.6)" }}>
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
+          <div className="text-xs flex items-center gap-1.5 mt-0.5" style={{ color: "rgba(255,255,255,0.7)" }}>
+            <span className="w-2 h-2 rounded-full bg-green-400 inline-block" />
             מחובר עכשיו • עונים מיד
           </div>
         </div>
