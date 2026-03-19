@@ -117,6 +117,8 @@ export type Database = {
           created_at: string
           id: string
           source_url: string | null
+          time_on_page_seconds: number | null
+          trigger_type: string
         }
         Insert: {
           business_id: string
@@ -124,6 +126,8 @@ export type Database = {
           created_at?: string
           id?: string
           source_url?: string | null
+          time_on_page_seconds?: number | null
+          trigger_type?: string
         }
         Update: {
           business_id?: string
@@ -131,6 +135,8 @@ export type Database = {
           created_at?: string
           id?: string
           source_url?: string | null
+          time_on_page_seconds?: number | null
+          trigger_type?: string
         }
         Relationships: [
           {
