@@ -110,6 +110,7 @@ const Businesses = () => {
     setSecondaryColor(biz.secondary_color); setBgColor(biz.background_color);
     setTextColor(biz.text_color); setWelcomeMsg(biz.welcome_message);
     setExitMsg(biz.exit_intent_message);
+    setIdleMsg(biz.idle_reminder_message);
     setLogoPreview(biz.logo_url); setLogoFile(null);
     setDialogOpen(true);
   };
