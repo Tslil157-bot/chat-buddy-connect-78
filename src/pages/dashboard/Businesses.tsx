@@ -35,6 +35,7 @@ const Businesses = () => {
   const [textColor, setTextColor] = useState("#f2f2f2");
   const [welcomeMsg, setWelcomeMsg] = useState("שלום! 👋 איך אפשר לעזור?");
   const [exitMsg, setExitMsg] = useState("חכה! יש לנו הצעה מיוחדת בשבילך 🎁");
+  const [idleMsg, setIdleMsg] = useState("עדיין כאן? נשמח לעזור! 😊");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [siteUrl, setSiteUrl] = useState("");
