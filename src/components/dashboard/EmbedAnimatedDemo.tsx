@@ -14,9 +14,9 @@ const steps = [
     description: "היכנס לפאנל הניהול שלך",
   },
   {
-    label: "הדבק לפני </body>",
+    label: "הדבק ב-Header או בעמוד",
     icon: Code,
-    description: "מצא את הקובץ המתאים והדבק",
+    description: "Header = כל האתר, Body = עמוד ספציפי",
   },
   {
     label: "הצ׳אט באוויר! 🎉",
