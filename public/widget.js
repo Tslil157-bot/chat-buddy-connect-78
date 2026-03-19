@@ -1,5 +1,6 @@
 (function() {
-  var script = document.currentScript || (function() {
+  function init() {
+  var script = document.querySelector('script[data-business-id]') || (function() {
     var scripts = document.getElementsByTagName('script');
     for (var i = scripts.length - 1; i >= 0; i--) {
       if (scripts[i].getAttribute('data-business-id')) return scripts[i];
@@ -316,4 +317,12 @@
 
   applyResponsive();
   window.addEventListener('resize', applyResponsive);
+  }
+
+  // Wait for DOM to be ready before initializing
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
