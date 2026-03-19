@@ -19,11 +19,17 @@ const features = [
 
 const Index = () => {
   const navigate = useNavigate();
+  const { categories: dbCategories, loading } = useCategories();
   const [activeCategory, setActiveCategory] = useState("הכל");
 
+  const groupNames = useMemo(() => {
+    const groups = [...new Set(dbCategories.map(c => c.group_name))];
+    return ["הכל", ...groups];
+  }, [dbCategories]);
+
   const filteredTypes = activeCategory === "הכל"
-    ? businessTypes
-    : businessTypes.filter((b) => b.category === activeCategory);
+    ? dbCategories
+    : dbCategories.filter((b) => b.group_name === activeCategory);
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden" dir="rtl">
