@@ -177,6 +177,9 @@ const Index = () => {
           ))}
         </motion.div>
       </div>
+
+      {/* Pricing */}
+      <PricingSection />
     </div>
   );
 };
