@@ -1,4 +1,5 @@
 import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, MousePointer, ArrowLeft } from "lucide-react";
+import PricingSection from "@/components/PricingSection";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useState, useMemo } from "react";
