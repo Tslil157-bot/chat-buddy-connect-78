@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { Copy, Check, Code, Sparkles, MessageCircle, Zap, Shield } from "lucide-react";
+import { Copy, Check, Code, Sparkles, MessageCircle, Zap, Shield, Globe, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
@@ -13,12 +13,89 @@ interface Business {
   business_type: string;
 }
 
+interface PlatformGuide {
+  name: string;
+  icon: string;
+  steps: string[];
+}
+
+const platformGuides: PlatformGuide[] = [
+  {
+    name: "WordPress",
+    icon: "🔵",
+    steps: [
+      "היכנס ללוח הבקרה של וורדפרס שלך",
+      "עבור אל תבנית → עורך (Appearance → Theme Editor) או השתמש בתוסף כמו Insert Headers and Footers",
+      "הדבק את הקוד בקובץ footer.php לפני תגית </body>",
+      "לחלופין: התקן תוסף WPCode → הוסף Snippet חדש → הדבק את הקוד → הגדר מיקום ל-Site Wide Footer",
+      "שמור ובדוק שהצ׳אט מופיע בכל דפי האתר",
+    ],
+  },
+  {
+    name: "Wix",
+    icon: "🟣",
+    steps: [
+      "היכנס לעורך של Wix",
+      'עבור אל הגדרות → מתקדם → קוד מותאם אישית (Settings → Advanced → Custom Code)',
+      'לחץ על "+ הוסף קוד" (Add Code)',
+      "הדבק את הקוד בתיבת הטקסט",
+      'בחר מיקום: Body - End ובחר "כל הדפים" (All Pages)',
+      "לחץ על שמור ופרסם את האתר",
+    ],
+  },
+  {
+    name: "Shopify",
+    icon: "🟢",
+    steps: [
+      "היכנס לפאנל הניהול של Shopify",
+      "עבור אל ערוצי מכירה → חנות מקוונת → ערכות נושא (Online Store → Themes)",
+      'לחץ על "פעולות" → "ערוך קוד" (Actions → Edit Code)',
+      "פתח את הקובץ theme.liquid",
+      "הדבק את הקוד לפני תגית </body>",
+      "שמור — הצ׳אט יופיע אוטומטית בכל דפי החנות",
+    ],
+  },
+  {
+    name: "HTML רגיל",
+    icon: "📄",
+    steps: [
+      "פתח את קובץ ה-HTML הראשי של האתר שלך",
+      "הדבק את הקוד לפני תגית </body>",
+      "אם יש לך מספר דפים — הדבק את הקוד בקובץ ה-layout/template המשותף",
+      "שמור והעלה את הקובץ לשרת",
+    ],
+  },
+  {
+    name: "Google Tag Manager",
+    icon: "📊",
+    steps: [
+      "היכנס ל-Google Tag Manager",
+      'צור תגית (Tag) חדשה מסוג "Custom HTML"',
+      "הדבק את הקוד בתיבת ה-HTML",
+      'הגדר טריגר: "All Pages" (כל הדפים)',
+      "שמור ופרסם את הגרסה",
+    ],
+  },
+  {
+    name: "Elementor (WordPress)",
+    icon: "🔶",
+    steps: [
+      "היכנס ללוח הבקרה של וורדפרס",
+      "עבור אל Elementor → Custom Code (דורש Elementor Pro)",
+      'לחץ "הוסף חדש" ובחר מיקום </body>',
+      "הדבק את הקוד, בחר להציג בכל האתר",
+      "לחלופין ללא Pro: השתמש בתוסף WPCode כמתואר במדריך וורדפרס",
+    ],
+  },
+];
+
 const EmbedCode = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [selected, setSelected] = useState<string>("");
   const [copied, setCopied] = useState(false);
+  const [expandedPlatform, setExpandedPlatform] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -103,7 +180,7 @@ const EmbedCode = () => {
         ))}
       </div>
 
-      {/* Business selector */}
+      {/* Business selector + code */}
       <div className="bg-card border border-border rounded-xl p-5 space-y-4">
         <div>
           <label className="text-sm font-medium mb-1.5 block text-foreground">בחר עסק</label>
@@ -143,6 +220,66 @@ const EmbedCode = () => {
             </pre>
           </div>
         )}
+      </div>
+
+      {/* Platform Integration Guides */}
+      <div className="bg-card border border-border rounded-xl p-5 space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-accent flex items-center justify-center flex-shrink-0">
+            <Globe className="w-4.5 h-4.5 text-accent-foreground" />
+          </div>
+          <div>
+            <h2 className="font-bold text-foreground text-lg">מדריך הטמעה לפי פלטפורמה</h2>
+            <p className="text-xs text-muted-foreground">לחץ על הפלטפורמה שלך לקבלת הוראות מפורטות</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2">
+          {platformGuides.map((platform) => {
+            const isExpanded = expandedPlatform === platform.name;
+            return (
+              <div
+                key={platform.name}
+                className="border border-border rounded-xl overflow-hidden transition-colors hover:border-primary/30"
+              >
+                <button
+                  onClick={() => setExpandedPlatform(isExpanded ? null : platform.name)}
+                  className="w-full flex items-center justify-between px-4 py-3 text-right bg-secondary/30 hover:bg-secondary/60 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-xl">{platform.icon}</span>
+                    <span className="font-semibold text-sm text-foreground">{platform.name}</span>
+                  </div>
+                  {isExpanded ? (
+                    <ChevronUp className="w-4 h-4 text-muted-foreground" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                  )}
+                </button>
+
+                {isExpanded && (
+                  <div className="px-4 py-3 space-y-2 border-t border-border bg-background/50">
+                    <ol className="space-y-2">
+                      {platform.steps.map((step, idx) => (
+                        <li key={idx} className="flex gap-2 text-sm">
+                          <span className="w-5 h-5 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                            {idx + 1}
+                          </span>
+                          <span className="text-muted-foreground">{step}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    <div className="mt-3 p-3 rounded-lg bg-accent/30 border border-accent/50">
+                      <p className="text-xs text-accent-foreground font-medium">
+                        💡 טיפ: ודא שהקוד מוטמע באופן גלובלי (בכל הדפים) כדי שהצ׳אט יופיע בכל מקום באתר
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
