@@ -16,6 +16,7 @@ import DashboardSettings from "./pages/dashboard/DashboardSettings.tsx";
 import BusinessEditor from "./pages/dashboard/BusinessEditor.tsx";
 import Users from "./pages/dashboard/Users.tsx";
 import Categories from "./pages/dashboard/Categories.tsx";
+import Subscriptions from "./pages/dashboard/Subscriptions.tsx";
 import EmbedWidget from "./pages/EmbedWidget.tsx";
 import TrialSignup from "./pages/TrialSignup.tsx";
 import Upgrade from "./pages/Upgrade.tsx";
