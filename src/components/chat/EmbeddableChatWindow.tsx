@@ -153,6 +153,13 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     startChat(false);
   }, [business.id, startChat]);
 
+  // Auto-scroll when options appear so user never needs to scroll manually
+  useEffect(() => {
+    if (currentStep && !isTyping) {
+      scrollToBottom();
+    }
+  }, [currentStep, isTyping, scrollToBottom]);
+
   // Listen for exit-intent message from parent widget
   useEffect(() => {
     const handler = (e: MessageEvent) => {
