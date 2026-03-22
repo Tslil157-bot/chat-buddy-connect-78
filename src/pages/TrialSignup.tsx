@@ -15,13 +15,19 @@ const TrialSignup = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.password.trim()) {
+    if (!form.name.trim() || !form.email.trim() || !form.password.trim() || !form.website.trim()) {
       toast.error("נא למלא את כל השדות הנדרשים");
       return;
     }
     if (form.password.length < 6) {
       toast.error("סיסמה חייבת להכיל לפחות 6 תווים");
       return;
+    }
+
+    // Basic URL validation
+    let websiteUrl = form.website.trim();
+    if (!websiteUrl.startsWith("http://") && !websiteUrl.startsWith("https://")) {
+      websiteUrl = "https://" + websiteUrl;
     }
 
     setLoading(true);
@@ -39,16 +45,23 @@ const TrialSignup = () => {
       if (!authData.user) throw new Error("לא ניתן ליצור משתמש");
 
       // Create subscription record
-      const { error: subError } = await supabase.from("subscriptions").insert({
+      const { data: subData, error: subError } = await supabase.from("subscriptions").insert({
         user_id: authData.user.id,
         customer_name: form.name.trim(),
         customer_email: form.email.trim(),
-        customer_website: form.website.trim() || null,
+        customer_website: websiteUrl,
         plan: "basic",
         status: "trial",
-      } as any);
+      } as any).select("id").single();
 
       if (subError) console.error("Subscription insert error:", subError);
+
+      // Detect business category from website (fire and forget)
+      if (subData?.id) {
+        supabase.functions.invoke("detect-business-category", {
+          body: { url: websiteUrl, subscription_id: subData.id },
+        }).catch(err => console.error("Category detection error:", err));
+      }
 
       setStep("success");
       toast.success("נרשמת בהצלחה! תקופת הניסיון שלך התחילה 🎉");
