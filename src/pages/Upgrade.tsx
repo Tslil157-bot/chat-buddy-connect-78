@@ -145,7 +145,7 @@ const Upgrade = () => {
           )}
 
           <p className="text-muted-foreground text-lg max-w-xl mx-auto mt-3">
-            חודש ראשון <strong className="text-primary">חינם</strong> – אין צורך בכרטיס אשראי בתחילת הפיילוט
+            חודש ראשון <strong className="text-primary">חינם</strong> – אין צורך בכרטיס אשראי בתחילת תקופת הניסיון
           </p>
         </motion.div>
 

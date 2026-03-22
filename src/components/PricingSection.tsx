@@ -66,7 +66,7 @@ const PricingSection = () => {
           <span className="text-gradient">החבילה שלך</span>
         </h2>
         <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-          חודש ראשון <strong className="text-primary">חינם</strong> – אין צורך בכרטיס אשראי בתחילת הפיילוט
+          חודש ראשון <strong className="text-primary">חינם</strong> – אין צורך בכרטיס אשראי בתחילת תקופת הניסיון
         </p>
       </motion.div>
 
