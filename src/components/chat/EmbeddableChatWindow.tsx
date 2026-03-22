@@ -186,6 +186,12 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     return () => window.removeEventListener("message", handler);
   }, [startChat]);
 
+  useEffect(() => {
+    return () => {
+      scrollTimeoutsRef.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
+    };
+  }, []);
+
   const handleSelect = useCallback(async (option: { label: string; nextStepId: string; value?: string }) => {
     const nextCollected = option.value && currentStep?.collectField
       ? { ...collected, [currentStep.collectField]: option.label }
