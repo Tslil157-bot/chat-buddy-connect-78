@@ -179,12 +179,13 @@ const TrialSignup = () => {
           <div className="space-y-1.5">
             <label className="text-sm font-bold text-foreground flex items-center gap-2">
               <Globe className="w-4 h-4 text-primary" />
-              כתובת אתר (אופציונלי)
+              כתובת אתר *
             </label>
             <Input
               value={form.website}
               onChange={(e) => setForm({ ...form, website: e.target.value })}
               placeholder="https://www.example.com"
+              required
               dir="ltr"
               className="bg-secondary border-border"
             />
