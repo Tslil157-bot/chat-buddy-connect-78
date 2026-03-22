@@ -65,6 +65,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   const [triggerType, setTriggerType] = useState<"chat" | "exit_intent">("chat");
   const scrollRef = useRef<HTMLDivElement>(null);
   const pageLoadTime = useRef(Date.now());
+  const scrollTimeoutsRef = useRef<number[]>([]);
 
   const bgIsLight = useMemo(() => isLightColor(business.background_color), [business.background_color]);
   const primaryIsLight = useMemo(() => isLightColor(business.primary_color), [business.primary_color]);
@@ -95,9 +96,19 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   }, [business.primary_color, bgIsLight]);
 
   const scrollToBottom = useCallback(() => {
-    setTimeout(() => {
-      scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-    }, 50);
+    scrollTimeoutsRef.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
+
+    scrollTimeoutsRef.current = [0, 80, 180, 320, 520].map((delay, index) =>
+      window.setTimeout(() => {
+        const container = scrollRef.current;
+        if (!container) return;
+
+        container.scrollTo({
+          top: container.scrollHeight,
+          behavior: index === 0 ? "auto" : "smooth",
+        });
+      }, delay)
+    );
   }, []);
 
   const addBotMessages = useCallback((step: ChatStep) => {
