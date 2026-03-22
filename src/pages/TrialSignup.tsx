@@ -51,7 +51,7 @@ const TrialSignup = () => {
       if (subError) console.error("Subscription insert error:", subError);
 
       setStep("success");
-      toast.success("נרשמת בהצלחה! הפיילוט שלך התחיל 🎉");
+      toast.success("נרשמת בהצלחה! תקופת הניסיון שלך התחילה 🎉");
     } catch (err: any) {
       toast.error(err.message || "שגיאה בהרשמה");
     } finally {
