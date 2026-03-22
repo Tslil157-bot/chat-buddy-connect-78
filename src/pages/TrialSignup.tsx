@@ -44,17 +44,12 @@ const TrialSignup = () => {
       if (authError) throw authError;
       if (!authData.user) throw new Error("לא ניתן ליצור משתמש");
 
-      // Create subscription record
-      const { data: subData, error: subError } = await supabase.from("subscriptions").insert({
-        user_id: authData.user.id,
-        customer_name: form.name.trim(),
-        customer_email: form.email.trim(),
-        customer_website: websiteUrl,
-        plan: "basic",
-        status: "trial",
-      } as any).select("id").single();
-
-      if (subError) console.error("Subscription insert error:", subError);
+      // Update subscription with website (created automatically by trigger)
+      const { data: subData } = await supabase.from("subscriptions")
+        .update({ customer_website: websiteUrl, customer_name: form.name.trim() } as any)
+        .eq("user_id", authData.user.id)
+        .select("id")
+        .maybeSingle();
 
       // Detect business category from website (fire and forget)
       if (subData?.id) {
