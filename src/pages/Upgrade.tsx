@@ -85,7 +85,7 @@ const Upgrade = () => {
   const handleUpgrade = async (planKey: string) => {
     // UI only for now - simulate upgrade
     setSelectedPlan(planKey);
-    toast.info("💳 אפשרות תשלום תתווסף בקרוב. בינתיים, הפיילוט שלך פעיל!");
+    toast.info("💳 אפשרות תשלום תתווסף בקרוב. בינתיים, תקופת הניסיון שלך פעילה!");
   };
 
   if (authLoading || loadingSub) {
