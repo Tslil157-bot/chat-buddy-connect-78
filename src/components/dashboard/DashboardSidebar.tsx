@@ -1,4 +1,4 @@
-import { LayoutDashboard, Building2, BarChart3, Code, Settings, LogOut, Users, Tags } from "lucide-react";
+import { LayoutDashboard, Building2, BarChart3, Code, Settings, LogOut, Users, Tags, CreditCard } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
 import {
