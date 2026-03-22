@@ -1,5 +1,6 @@
-import { Check, Sparkles, Zap, Crown } from "lucide-react";
+import { Check, Sparkles, Zap, Crown, Rocket } from "lucide-react";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 
 const plans = [
   {
@@ -49,6 +50,8 @@ const plans = [
 ];
 
 const PricingSection = () => {
+  const navigate = useNavigate();
+
   return (
     <section className="relative z-10 max-w-5xl mx-auto px-4 py-20">
       <motion.div
@@ -63,7 +66,7 @@ const PricingSection = () => {
           <span className="text-gradient">החבילה שלך</span>
         </h2>
         <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-          חודש ראשון <strong className="text-primary">חינם</strong> בכל החבילות — בלי התחייבות
+          חודש ראשון <strong className="text-primary">חינם</strong> – אין צורך בכרטיס אשראי בתחילת הפיילוט
         </p>
       </motion.div>
 
@@ -101,6 +104,7 @@ const PricingSection = () => {
                 <span className="text-4xl font-black text-gradient font-display">₪{plan.price}</span>
                 <span className="text-muted-foreground text-sm">/חודש</span>
               </div>
+              <p className="text-xs text-primary mt-1 font-medium">חודש ראשון חינם – ללא כרטיס אשראי</p>
             </div>
 
             <ul className="flex-1 space-y-3 mb-7">
@@ -113,16 +117,24 @@ const PricingSection = () => {
             </ul>
 
             <button
-              className={`w-full py-3 rounded-xl font-bold text-sm transition-all duration-300 ${
+              onClick={() => navigate("/trial-signup")}
+              className={`w-full py-3 rounded-xl font-bold text-sm transition-all duration-300 flex items-center gap-2 justify-center ${
                 plan.popular
                   ? "gradient-cta text-primary-foreground shadow-float hover:shadow-glow hover:scale-[1.02]"
                   : "bg-secondary text-foreground hover:bg-accent hover:text-accent-foreground"
               }`}
             >
-              התחל חודש חינם
+              <Rocket className="w-4 h-4" />
+              התחל חינם ל-30 יום
             </button>
           </motion.div>
         ))}
+      </div>
+
+      <div className="text-center mt-8">
+        <p className="text-sm text-muted-foreground">
+          לשאלות ותמיכה: <a href="mailto:support@yourdomain.com" className="text-primary hover:underline">support@yourdomain.com</a>
+        </p>
       </div>
     </section>
   );
