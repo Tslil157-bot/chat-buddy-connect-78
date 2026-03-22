@@ -1,0 +1,1 @@
+ALTER TABLE public.subscriptions ADD COLUMN detected_category text DEFAULT NULL;
