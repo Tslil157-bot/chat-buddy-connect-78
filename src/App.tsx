@@ -45,6 +45,8 @@ const App = () => (
               <Route path="settings" element={<DashboardSettings />} />
             </Route>
             <Route path="/embed/:businessId" element={<EmbedWidget />} />
+            <Route path="/trial-signup" element={<TrialSignup />} />
+            <Route path="/upgrade" element={<Upgrade />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
