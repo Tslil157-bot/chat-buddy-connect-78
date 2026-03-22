@@ -189,6 +189,7 @@ export type Database = {
           customer_email: string
           customer_name: string
           customer_website: string | null
+          detected_category: string | null
           id: string
           plan: string
           status: string
@@ -204,6 +205,7 @@ export type Database = {
           customer_email?: string
           customer_name?: string
           customer_website?: string | null
+          detected_category?: string | null
           id?: string
           plan?: string
           status?: string
@@ -219,6 +221,7 @@ export type Database = {
           customer_email?: string
           customer_name?: string
           customer_website?: string | null
+          detected_category?: string | null
           id?: string
           plan?: string
           status?: string
