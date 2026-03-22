@@ -44,6 +44,13 @@ const TrialSignup = () => {
       if (authError) throw authError;
       if (!authData.user) throw new Error("לא ניתן ליצור משתמש");
 
+      // Supabase returns empty identities if email already exists
+      if (authData.user.identities && authData.user.identities.length === 0) {
+        toast.error("כתובת המייל הזו כבר רשומה במערכת. נסה להתחבר דרך דף ההתחברות.");
+        setLoading(false);
+        return;
+      }
+
       // Update subscription with website (created automatically by trigger)
       const { data: subData } = await supabase.from("subscriptions")
         .update({ customer_website: websiteUrl, customer_name: form.name.trim() } as any)
