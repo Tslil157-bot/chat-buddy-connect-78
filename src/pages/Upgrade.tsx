@@ -1,0 +1,229 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { motion } from "framer-motion";
+import { Check, Sparkles, Zap, Crown, CreditCard, ArrowRight, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+
+const plans = [
+  {
+    key: "basic",
+    name: "בסיסי",
+    price: "500",
+    icon: Zap,
+    popular: false,
+    features: [
+      "עד 50 פניות בחודש",
+      "צ׳אט בוט מותאם אישית",
+      "מעבר ל-WhatsApp",
+      "דוח לידים בסיסי",
+      "תמיכה במייל",
+    ],
+  },
+  {
+    key: "pro",
+    name: "מתקדם",
+    price: "700",
+    icon: Sparkles,
+    popular: true,
+    features: [
+      "עד 200 פניות בחודש",
+      "צ׳אט בוט מותאם אישית",
+      "מעבר ל-WhatsApp",
+      "דוח לידים מתקדם",
+      "התראות בזמן אמת",
+      "פופאפ נטישה חכם",
+      "תמיכה בצ׳אט",
+    ],
+  },
+  {
+    key: "premium",
+    name: "פרימיום",
+    price: "1,000",
+    icon: Crown,
+    popular: false,
+    features: [
+      "פניות ללא הגבלה",
+      "צ׳אט בוט מותאם אישית",
+      "מעבר ל-WhatsApp",
+      "דוח לידים מתקדם + אנליטיקס",
+      "התראות בזמן אמת",
+      "פופאפ נטישה חכם",
+      "מיתוג מלא (לוגו + צבעים)",
+      "תמיכה VIP + טלפון",
+    ],
+  },
+];
+
+const Upgrade = () => {
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+  const [subscription, setSubscription] = useState<any>(null);
+  const [loadingSub, setLoadingSub] = useState(true);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate("/auth");
+      return;
+    }
+    if (user) {
+      supabase
+        .from("subscriptions")
+        .select("*")
+        .eq("user_id", user.id)
+        .single()
+        .then(({ data }) => {
+          setSubscription(data);
+          setLoadingSub(false);
+        });
+    }
+  }, [user, authLoading, navigate]);
+
+  const handleUpgrade = async (planKey: string) => {
+    // UI only for now - simulate upgrade
+    setSelectedPlan(planKey);
+    toast.info("💳 אפשרות תשלום תתווסף בקרוב. בינתיים, הפיילוט שלך פעיל!");
+  };
+
+  if (authLoading || loadingSub) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  const trialDaysLeft = subscription
+    ? Math.max(0, Math.ceil((new Date(subscription.trial_end_date).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+    : 0;
+
+  const isExpired = subscription?.status === "expired";
+  const isActive = subscription?.status === "active";
+
+  return (
+    <div className="min-h-screen bg-background" dir="rtl">
+      <div className="fixed inset-0 gradient-hero pointer-events-none" />
+
+      <div className="relative z-10 max-w-5xl mx-auto px-4 py-12">
+        <button
+          onClick={() => navigate("/dashboard")}
+          className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-8 transition-colors"
+        >
+          <ArrowRight className="w-4 h-4" />
+          חזרה לדשבורד
+        </button>
+
+        <motion.div
+          className="text-center mb-10"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <h1 className="text-3xl sm:text-5xl font-black mb-3 font-display">
+            <span className="text-foreground">שדרג את </span>
+            <span className="text-gradient">החבילה שלך</span>
+          </h1>
+
+          {subscription && !isActive && (
+            <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold mt-3 ${
+              isExpired
+                ? "bg-destructive/20 text-destructive"
+                : "glass text-primary"
+            }`}>
+              {isExpired
+                ? "⏰ הפיילוט שלך הסתיים – בחר חבילה להמשך"
+                : `🎉 נותרו ${trialDaysLeft} ימים בפיילוט החינמי`}
+            </div>
+          )}
+
+          {isActive && (
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold mt-3 glass text-green-400">
+              ✅ החבילה שלך פעילה: {plans.find(p => p.key === subscription?.plan)?.name}
+            </div>
+          )}
+
+          <p className="text-muted-foreground text-lg max-w-xl mx-auto mt-3">
+            חודש ראשון <strong className="text-primary">חינם</strong> – אין צורך בכרטיס אשראי בתחילת הפיילוט
+          </p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+          {plans.map((plan, i) => (
+            <motion.div
+              key={plan.key}
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: i * 0.1 }}
+              className={`relative flex flex-col rounded-2xl p-6 sm:p-7 transition-all duration-300 ${
+                plan.popular
+                  ? "glass-strong glow-ring scale-[1.03] sm:scale-105 shadow-float"
+                  : "glass hover:glass-strong hover:glow-ring"
+              } ${selectedPlan === plan.key ? "ring-2 ring-primary" : ""}`}
+            >
+              {plan.popular && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full gradient-cta text-primary-foreground text-xs font-bold shadow-float">
+                  הכי פופולרי 🔥
+                </div>
+              )}
+
+              <div className="flex items-center gap-3 mb-5">
+                <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${
+                  plan.popular ? "gradient-primary shadow-float" : "bg-secondary"
+                }`}>
+                  <plan.icon className={`w-5 h-5 ${plan.popular ? "text-primary-foreground" : "text-primary"}`} />
+                </div>
+                <span className="text-lg font-extrabold text-foreground">{plan.name}</span>
+              </div>
+
+              <div className="mb-6">
+                <div className="flex items-baseline gap-1">
+                  <span className="text-4xl font-black text-gradient font-display">₪{plan.price}</span>
+                  <span className="text-muted-foreground text-sm">/חודש</span>
+                </div>
+                <p className="text-xs text-primary mt-1 font-medium">חודש ראשון חינם</p>
+              </div>
+
+              <ul className="flex-1 space-y-3 mb-7">
+                {plan.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2.5 text-sm">
+                    <Check className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                    <span className="text-muted-foreground">{f}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Button
+                onClick={() => handleUpgrade(plan.key)}
+                disabled={isActive && subscription?.plan === plan.key}
+                className={`w-full py-3 rounded-xl font-bold text-sm transition-all duration-300 ${
+                  plan.popular
+                    ? "gradient-cta text-primary-foreground shadow-float hover:shadow-glow hover:scale-[1.02]"
+                    : "bg-secondary text-foreground hover:bg-accent hover:text-accent-foreground"
+                }`}
+              >
+                {isActive && subscription?.plan === plan.key ? (
+                  "✅ החבילה הנוכחית"
+                ) : (
+                  <span className="flex items-center gap-2 justify-center">
+                    <CreditCard className="w-4 h-4" />
+                    {isExpired ? "בחר חבילה" : "שדרג עכשיו"}
+                  </span>
+                )}
+              </Button>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="text-center mt-10">
+          <p className="text-sm text-muted-foreground">
+            לשאלות ותמיכה: <a href="mailto:support@yourdomain.com" className="text-primary hover:underline">support@yourdomain.com</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Upgrade;

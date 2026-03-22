@@ -181,6 +181,62 @@ export type Database = {
         }
         Relationships: []
       }
+      subscriptions: {
+        Row: {
+          activated_at: string | null
+          business_id: string | null
+          created_at: string
+          customer_email: string
+          customer_name: string
+          customer_website: string | null
+          id: string
+          plan: string
+          status: string
+          trial_end_date: string
+          trial_start_date: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          activated_at?: string | null
+          business_id?: string | null
+          created_at?: string
+          customer_email?: string
+          customer_name?: string
+          customer_website?: string | null
+          id?: string
+          plan?: string
+          status?: string
+          trial_end_date?: string
+          trial_start_date?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activated_at?: string | null
+          business_id?: string | null
+          created_at?: string
+          customer_email?: string
+          customer_name?: string
+          customer_website?: string | null
+          id?: string
+          plan?: string
+          status?: string
+          trial_end_date?: string
+          trial_start_date?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string

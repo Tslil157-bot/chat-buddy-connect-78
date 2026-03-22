@@ -1,0 +1,210 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { motion } from "framer-motion";
+import { Rocket, Mail, User, Globe, Loader2, Check } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+
+const TrialSignup = () => {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", website: "", password: "" });
+  const [step, setStep] = useState<"form" | "success">("form");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.email.trim() || !form.password.trim()) {
+      toast.error("נא למלא את כל השדות הנדרשים");
+      return;
+    }
+    if (form.password.length < 6) {
+      toast.error("סיסמה חייבת להכיל לפחות 6 תווים");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      // Sign up the user
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: form.email.trim(),
+        password: form.password,
+        options: {
+          data: { display_name: form.name.trim() },
+        },
+      });
+
+      if (authError) throw authError;
+      if (!authData.user) throw new Error("לא ניתן ליצור משתמש");
+
+      // Create subscription record
+      const { error: subError } = await supabase.from("subscriptions").insert({
+        user_id: authData.user.id,
+        customer_name: form.name.trim(),
+        customer_email: form.email.trim(),
+        customer_website: form.website.trim() || null,
+        plan: "basic",
+        status: "trial",
+      } as any);
+
+      if (subError) console.error("Subscription insert error:", subError);
+
+      setStep("success");
+      toast.success("נרשמת בהצלחה! הפיילוט שלך התחיל 🎉");
+    } catch (err: any) {
+      toast.error(err.message || "שגיאה בהרשמה");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (step === "success") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4" dir="rtl">
+        <div className="fixed inset-0 gradient-hero pointer-events-none" />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="relative z-10 max-w-md w-full text-center"
+        >
+          <div className="w-20 h-20 rounded-full gradient-primary flex items-center justify-center mx-auto mb-6 shadow-float">
+            <Check className="w-10 h-10 text-primary-foreground" />
+          </div>
+          <h1 className="text-3xl font-black text-foreground mb-3 font-display">ברוכים הבאים! 🎉</h1>
+          <p className="text-muted-foreground text-lg mb-2">הפיילוט שלך ל-30 יום התחיל.</p>
+          <p className="text-muted-foreground mb-8">
+            בדוק/י את תיבת המייל לקבלת מדריך התקנה והנחיות נוספות.
+          </p>
+          <div className="space-y-3">
+            <Button
+              onClick={() => navigate("/auth")}
+              className="w-full gradient-cta text-primary-foreground font-bold py-3"
+            >
+              התחבר לדשבורד
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => navigate("/")}
+              className="w-full"
+            >
+              חזרה לדף הבית
+            </Button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center px-4" dir="rtl">
+      <div className="fixed inset-0 gradient-hero pointer-events-none" />
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative z-10 max-w-md w-full"
+      >
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 rounded-2xl gradient-primary flex items-center justify-center mx-auto mb-5 shadow-float">
+            <Rocket className="w-8 h-8 text-primary-foreground" />
+          </div>
+          <h1 className="text-3xl font-black text-foreground mb-2 font-display">
+            התחל חינם ל-30 יום
+          </h1>
+          <p className="text-muted-foreground">
+            ללא כרטיס אשראי • ללא התחייבות • גישה מלאה
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="glass-strong rounded-2xl p-6 space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-foreground flex items-center gap-2">
+              <User className="w-4 h-4 text-primary" />
+              שם מלא *
+            </label>
+            <Input
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="ישראל ישראלי"
+              required
+              className="bg-secondary border-border"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-foreground flex items-center gap-2">
+              <Mail className="w-4 h-4 text-primary" />
+              אימייל *
+            </label>
+            <Input
+              type="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="email@example.com"
+              required
+              dir="ltr"
+              className="bg-secondary border-border"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-foreground flex items-center gap-2">
+              🔒 סיסמה *
+            </label>
+            <Input
+              type="password"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              placeholder="לפחות 6 תווים"
+              required
+              minLength={6}
+              dir="ltr"
+              className="bg-secondary border-border"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-foreground flex items-center gap-2">
+              <Globe className="w-4 h-4 text-primary" />
+              כתובת אתר (אופציונלי)
+            </label>
+            <Input
+              value={form.website}
+              onChange={(e) => setForm({ ...form, website: e.target.value })}
+              placeholder="https://www.example.com"
+              dir="ltr"
+              className="bg-secondary border-border"
+            />
+          </div>
+
+          <Button
+            type="submit"
+            disabled={loading}
+            className="w-full gradient-cta text-primary-foreground font-bold py-3 text-base shadow-float hover:shadow-glow transition-all"
+          >
+            {loading ? (
+              <span className="flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                נרשם...
+              </span>
+            ) : (
+              "🚀 התחל פיילוט חינם"
+            )}
+          </Button>
+
+          <p className="text-xs text-muted-foreground text-center pt-2">
+            לשאלות ותמיכה: <a href="mailto:support@yourdomain.com" className="text-primary hover:underline">support@yourdomain.com</a>
+          </p>
+        </form>
+
+        <div className="text-center mt-4">
+          <button onClick={() => navigate("/")} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+            ← חזרה לדף הבית
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+export default TrialSignup;

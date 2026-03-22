@@ -17,6 +17,8 @@ import BusinessEditor from "./pages/dashboard/BusinessEditor.tsx";
 import Users from "./pages/dashboard/Users.tsx";
 import Categories from "./pages/dashboard/Categories.tsx";
 import EmbedWidget from "./pages/EmbedWidget.tsx";
+import TrialSignup from "./pages/TrialSignup.tsx";
+import Upgrade from "./pages/Upgrade.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -43,6 +45,8 @@ const App = () => (
               <Route path="settings" element={<DashboardSettings />} />
             </Route>
             <Route path="/embed/:businessId" element={<EmbedWidget />} />
+            <Route path="/trial-signup" element={<TrialSignup />} />
+            <Route path="/upgrade" element={<Upgrade />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
