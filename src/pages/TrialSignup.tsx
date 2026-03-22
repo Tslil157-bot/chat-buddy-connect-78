@@ -51,7 +51,7 @@ const TrialSignup = () => {
       if (subError) console.error("Subscription insert error:", subError);
 
       setStep("success");
-      toast.success("נרשמת בהצלחה! הפיילוט שלך התחיל 🎉");
+      toast.success("נרשמת בהצלחה! תקופת הניסיון שלך התחילה 🎉");
     } catch (err: any) {
       toast.error(err.message || "שגיאה בהרשמה");
     } finally {
@@ -72,7 +72,7 @@ const TrialSignup = () => {
             <Check className="w-10 h-10 text-primary-foreground" />
           </div>
           <h1 className="text-3xl font-black text-foreground mb-3 font-display">ברוכים הבאים! 🎉</h1>
-          <p className="text-muted-foreground text-lg mb-2">הפיילוט שלך ל-30 יום התחיל.</p>
+          <p className="text-muted-foreground text-lg mb-2">תקופת הניסיון שלך ל-30 יום התחילה.</p>
           <p className="text-muted-foreground mb-8">
             בדוק/י את תיבת המייל לקבלת מדריך התקנה והנחיות נוספות.
           </p>
@@ -188,7 +188,7 @@ const TrialSignup = () => {
                 נרשם...
               </span>
             ) : (
-              "🚀 התחל פיילוט חינם"
+              "🚀 התחל תקופת ניסיון חינם"
             )}
           </Button>
 

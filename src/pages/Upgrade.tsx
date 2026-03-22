@@ -85,7 +85,7 @@ const Upgrade = () => {
   const handleUpgrade = async (planKey: string) => {
     // UI only for now - simulate upgrade
     setSelectedPlan(planKey);
-    toast.info("💳 אפשרות תשלום תתווסף בקרוב. בינתיים, הפיילוט שלך פעיל!");
+    toast.info("💳 אפשרות תשלום תתווסף בקרוב. בינתיים, תקופת הניסיון שלך פעילה!");
   };
 
   if (authLoading || loadingSub) {
@@ -133,8 +133,8 @@ const Upgrade = () => {
                 : "glass text-primary"
             }`}>
               {isExpired
-                ? "⏰ הפיילוט שלך הסתיים – בחר חבילה להמשך"
-                : `🎉 נותרו ${trialDaysLeft} ימים בפיילוט החינמי`}
+                ? "⏰ תקופת הניסיון שלך הסתיימה – בחר חבילה להמשך"
+                : `🎉 נותרו ${trialDaysLeft} ימים בתקופת הניסיון`}
             </div>
           )}
 
@@ -145,7 +145,7 @@ const Upgrade = () => {
           )}
 
           <p className="text-muted-foreground text-lg max-w-xl mx-auto mt-3">
-            חודש ראשון <strong className="text-primary">חינם</strong> – אין צורך בכרטיס אשראי בתחילת הפיילוט
+            חודש ראשון <strong className="text-primary">חינם</strong> – אין צורך בכרטיס אשראי בתחילת תקופת הניסיון
           </p>
         </motion.div>
 
