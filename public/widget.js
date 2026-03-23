@@ -127,28 +127,47 @@
 
   var titleEl = document.createElement('h3');
   titleEl.className = 'cf-exit-title';
-  titleEl.style.cssText = 'font-size:20px;font-weight:700;color:#1f2937;margin:0 0 8px;line-height:1.4;';
-  titleEl.textContent = exitMsg;
+  titleEl.style.cssText = 'font-size:20px;font-weight:800;color:#1f2937;margin:0 0 6px;line-height:1.4;';
+  titleEl.textContent = 'חכה! יש לנו משהו בשבילך 🎁';
 
   var subEl = document.createElement('p');
   subEl.className = 'cf-exit-sub';
-  subEl.style.cssText = 'font-size:14px;color:#6b7280;margin:0 0 24px;line-height:1.6;';
-  subEl.textContent = 'לא תרצה לפספס את זה! 🔥';
+  subEl.style.cssText = 'font-size:14px;color:#6b7280;margin:0 0 20px;line-height:1.6;';
+  subEl.textContent = 'לפני שתלך — בחר מה מעניין אותך:';
+
+  // CTA buttons container
+  var btnsContainer = document.createElement('div');
+  btnsContainer.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
 
   var ctaBtn = document.createElement('button');
-  ctaBtn.textContent = 'כן, אני רוצה! 🎉';
-  ctaBtn.style.cssText = 'background:linear-gradient(135deg,#7c3aed,#ec4899);color:white;border:none;padding:14px 32px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;width:100%;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 15px rgba(124,58,237,0.3);';
+  ctaBtn.innerHTML = '✨ יש לי הצעה מיוחדת — חודש חינם! 🎁';
+  ctaBtn.className = 'cf-exit-cta';
+  ctaBtn.style.cssText = 'background:linear-gradient(135deg,#7c3aed,#ec4899);color:white;border:none;padding:13px 20px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;width:100%;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 15px rgba(124,58,237,0.3);display:flex;align-items:center;justify-content:center;gap:6px;';
+
+  var questionBtn = document.createElement('button');
+  questionBtn.textContent = '💬 יש לי שאלה לפני שאעזוב';
+  questionBtn.className = 'cf-exit-question';
+  questionBtn.style.cssText = 'background:none;border:2px solid rgba(124,58,237,0.4);color:#7c3aed;padding:11px 20px;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;width:100%;transition:transform 0.2s;';
+
+  var valueBtn = document.createElement('button');
+  valueBtn.textContent = '🤔 לא הבנתי מה אני מקבל';
+  valueBtn.className = 'cf-exit-value';
+  valueBtn.style.cssText = 'background:none;border:2px solid rgba(124,58,237,0.4);color:#7c3aed;padding:11px 20px;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;width:100%;transition:transform 0.2s;';
 
   var noBtn = document.createElement('button');
-  noBtn.textContent = 'אולי אחר כך';
-  noBtn.style.cssText = 'background:none;border:none;color:#9ca3af;font-size:13px;cursor:pointer;margin-top:12px;padding:8px;width:100%;';
+  noBtn.textContent = 'לא עכשיו, תודה';
+  noBtn.style.cssText = 'background:none;border:none;color:#9ca3af;font-size:12px;cursor:pointer;margin-top:4px;padding:8px;width:100%;';
+
+  btnsContainer.appendChild(ctaBtn);
+  btnsContainer.appendChild(questionBtn);
+  btnsContainer.appendChild(valueBtn);
+  btnsContainer.appendChild(noBtn);
 
   popup.appendChild(closeBtn);
   popup.appendChild(logoDiv);
   popup.appendChild(titleEl);
   popup.appendChild(subEl);
-  popup.appendChild(ctaBtn);
-  popup.appendChild(noBtn);
+  popup.appendChild(btnsContainer);
   overlay.appendChild(popup);
 
   document.body.appendChild(container);
