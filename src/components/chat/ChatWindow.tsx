@@ -198,7 +198,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow }: Cha
 
 export default ChatWindow;
 
-export const ChatWidget = ({ businessType, defaultOpen = false }: { businessType: BusinessType; defaultOpen?: boolean }) => {
+export const ChatWidget = ({ businessType, defaultOpen = false, customFlow }: { businessType: BusinessType; defaultOpen?: boolean; customFlow?: ChatFlow }) => {
   const [open, setOpen] = useState(defaultOpen);
 
   useEffect(() => {
