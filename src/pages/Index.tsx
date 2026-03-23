@@ -1,8 +1,8 @@
-import { Sparkles, Zap, MessageSquare, MousePointerClick, MousePointer, ArrowLeft, Shield, Palette, BarChart3, Globe, Bot, Clock, Smartphone, UserCheck, Code, Eye, Bell, Download, Rocket } from "lucide-react";
+import { Sparkles, Zap, MessageSquare, MousePointerClick, MousePointer, ArrowLeft, Shield, Palette, BarChart3, Globe, Bot, Clock, Smartphone, UserCheck, Code, Eye, Bell, Download, Rocket, Volume2, VolumeX } from "lucide-react";
 import PricingSection from "@/components/PricingSection";
 import { motion, useInView } from "framer-motion";
 import { useNavigate, Link } from "react-router-dom";
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useCallback } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import { avatarMap } from "@/components/chat/CategoryAvatar";
 
@@ -39,6 +39,55 @@ const howItWorks = [
   { step: "2", title: "מתאימים ומעצבים", desc: "עורכים את שלבי השיחה, בוחרים אווטאר, ומתאימים צבעים ומיתוג.", icon: Palette },
   { step: "3", title: "מדביקים קוד ומתחילים", desc: "שורת קוד אחת באתר – והצ׳אט החכם מתחיל לייצר לידים.", icon: Code },
 ];
+
+const VideoWithSound = () => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isMuted, setIsMuted] = useState(true);
+
+  const toggleMute = useCallback(() => {
+    setIsMuted((prev) => {
+      const next = !prev;
+      if (audioRef.current) {
+        if (next) {
+          audioRef.current.pause();
+        } else {
+          audioRef.current.currentTime = videoRef.current?.currentTime || 0;
+          audioRef.current.play().catch(() => {});
+        }
+      }
+      return next;
+    });
+  }, []);
+
+  return (
+    <motion.div
+      className="rounded-2xl overflow-hidden border border-border shadow-float relative group"
+      initial={{ opacity: 0, scale: 0.95 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6, delay: 0.1 }}
+    >
+      <video
+        ref={videoRef}
+        src="/chatflow-sales.mp4?v=2"
+        autoPlay
+        muted
+        loop
+        playsInline
+        className="w-full aspect-video object-cover"
+      />
+      <audio ref={audioRef} src="/bg-music.mp3" loop preload="auto" />
+      <button
+        onClick={toggleMute}
+        className="absolute bottom-4 left-4 p-3 rounded-full glass-strong text-foreground hover:scale-110 transition-all duration-200 opacity-70 group-hover:opacity-100"
+        aria-label={isMuted ? "הפעל קול" : "השתק"}
+      >
+        {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+      </button>
+    </motion.div>
+  );
+};
 
 const Index = () => {
   const navigate = useNavigate();
@@ -146,22 +195,7 @@ const Index = () => {
           </h2>
           <p className="text-muted-foreground text-lg">צפה בסרטון קצר שמראה למה עסקים בוחרים ב-ChatFlow</p>
         </motion.div>
-        <motion.div
-          className="rounded-2xl overflow-hidden border border-border shadow-float"
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-        >
-          <video
-            src="/chatflow-sales.mp4?v=2"
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="w-full aspect-video object-cover"
-          />
-        </motion.div>
+        <VideoWithSound />
       </section>
 
       {/* ═══════ AVATAR SHOWCASE ═══════ */}
