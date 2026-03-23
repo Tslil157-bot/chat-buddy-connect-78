@@ -4,10 +4,11 @@ import type { BusinessType, ChatFlow } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
 import { demoSiteContent, defaultDemoContent } from "@/data/demoSiteContent";
 import type { DemoSiteData } from "@/data/demoSiteContent";
+import type { ExitIntentEntryPoint } from "./ChatWindow";
 
 interface ExitIntentOverlayProps {
   businessType: BusinessType;
-  onStartChat: () => void;
+  onStartChat: (entryPoint: ExitIntentEntryPoint) => void;
   onDismiss?: () => void;
   customFlow?: ChatFlow;
   customContent?: DemoSiteData;
@@ -98,7 +99,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
 
             <div className="flex flex-col gap-2.5">
               <motion.button
-                onClick={() => { handleDismiss(); onStartChat(); }}
+                onClick={() => { handleDismiss(); onStartChat("offer"); }}
                 className="min-h-[48px] rounded-xl text-primary-foreground font-bold px-5 py-3 transition-all flex items-center justify-center gap-2 text-sm"
                 style={{
                   background: `linear-gradient(135deg, hsl(${accentHsl}), hsl(${glowHsl}))`,
@@ -111,7 +112,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
                 יש לי הצעה מיוחדת — חודש חינם! 🎁
               </motion.button>
               <motion.button
-                onClick={() => { handleDismiss(); onStartChat(); }}
+                onClick={() => { handleDismiss(); onStartChat("question"); }}
                 className="min-h-[44px] rounded-xl font-semibold px-5 py-2.5 transition-all flex items-center justify-center gap-2 text-sm border"
                 style={{
                   borderColor: `hsl(${accentHsl} / 0.4)`,
@@ -123,7 +124,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
                 💬 יש לי שאלה לפני שאעזוב
               </motion.button>
               <motion.button
-                onClick={() => { handleDismiss(); onStartChat(); }}
+                onClick={() => { handleDismiss(); onStartChat("value"); }}
                 className="min-h-[44px] rounded-xl font-semibold px-5 py-2.5 transition-all flex items-center justify-center gap-2 text-sm border"
                 style={{
                   borderColor: `hsl(${accentHsl} / 0.4)`,
