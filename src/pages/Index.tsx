@@ -489,6 +489,17 @@ const Index = () => {
         </div>
       </section>
 
+      {/* ═══════ REINFORCEMENT 3 ═══════ */}
+      <motion.p
+        className="relative z-10 text-center text-base sm:text-lg font-bold text-primary max-w-2xl mx-auto px-4 py-6"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+      >
+        "דאטה אמיתי במקום השערות"
+      </motion.p>
+
       {/* ═══════ EXIT INTENT CTA ═══════ */}
       <motion.div
         className="relative z-10 max-w-lg mx-auto px-4 mb-8"
