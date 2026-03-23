@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { Database } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { chatFlows, type BusinessType } from "@/data/chatFlows";
+import CategoryAvatar from "./CategoryAvatar";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
