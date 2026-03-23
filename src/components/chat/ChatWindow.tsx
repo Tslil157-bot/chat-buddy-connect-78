@@ -6,6 +6,7 @@ import { chatFlows } from "@/data/chatFlows";
 import ChatBubble from "./ChatBubble";
 import TypingIndicator from "./TypingIndicator";
 import QuickReplyChips from "./QuickReplyChips";
+import CategoryAvatar from "./CategoryAvatar";
 
 interface Message {
   id: string;
@@ -128,9 +129,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose }: ChatWindowProps
         {/* Subtle header glow */}
         <div className="absolute inset-0 bg-gradient-to-l from-primary/10 to-transparent pointer-events-none" />
         <div className="relative">
-          <div className="w-11 h-11 rounded-full bg-primary-foreground/15 backdrop-blur-sm flex items-center justify-center text-xl border border-primary-foreground/20">
-            {flow.businessEmoji}
-          </div>
+          <CategoryAvatar businessType={businessType} size={44} className="border border-primary-foreground/20" />
           <div className="absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-chat-online border-2 border-primary pulse-online" />
         </div>
         <div className="flex-1 min-w-0 relative">
@@ -172,11 +171,11 @@ const ChatWindow = ({ businessType, fullPage = false, onClose }: ChatWindowProps
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ type: "spring", stiffness: 300, damping: 25 }}
             >
-              <ChatBubble text={msg.text} sender={msg.sender} businessEmoji={flow.businessEmoji} />
+              <ChatBubble text={msg.text} sender={msg.sender} businessType={businessType} />
             </motion.div>
           ))}
         </AnimatePresence>
-        {isTyping && <TypingIndicator businessEmoji={flow.businessEmoji} />}
+        {isTyping && <TypingIndicator businessType={businessType} />}
       </div>
 
       {/* Quick replies */}
