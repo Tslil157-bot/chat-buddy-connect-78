@@ -173,8 +173,9 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         return;
       }
 
-      const availableSteps = exitIntentEntry ? exitIntentSteps : flow.steps;
-      const nextStep = availableSteps.find((s) => s.id === option.nextStepId);
+      // Search both exit intent and regular steps so the flow can transition between them
+      const nextStep = exitIntentSteps.find((s) => s.id === option.nextStepId)
+        || flow.steps.find((s) => s.id === option.nextStepId);
       if (nextStep) {
         if (option.nextStepId === "start") setCollected({});
         addBotMessages(nextStep);
