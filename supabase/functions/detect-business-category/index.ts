@@ -12,8 +12,9 @@ serve(async (req) => {
   }
 
   try {
-    const { url, subscription_id } = await req.json();
+    const { url, user_id } = await req.json();
     if (!url) throw new Error("URL is required");
+    if (!user_id) throw new Error("user_id is required");
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("AI API key not configured");
@@ -63,7 +64,7 @@ serve(async (req) => {
       .map((c: any) => `${c.emoji} ${c.value} (${c.label}) - group: ${c.group_name}`)
       .join("\n");
 
-    // Ask AI to detect category
+    // Ask AI to detect category AND generate chat steps
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -75,24 +76,46 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are a business category classifier. Given a website URL and its content, determine the business category.
+            content: `You are a business category classifier AND chat flow generator for Israeli businesses.
+Given a website URL and its content, you must:
+1. Determine the business category
+2. Generate a complete Hebrew chat flow (שלבי שיחה) tailored for that business type
 
 Here are the EXISTING categories in the system:
 ${categoriesList || "No categories exist yet."}
 
-Rules:
+Rules for category:
 1. If the business fits an existing category, return that category's "value" field
 2. If NO existing category fits, create a new one
-3. Return ONLY a JSON object, no markdown
+3. The value must be in english kebab-case
 
-Response format:
+Rules for chat_steps:
+1. Generate 5-8 steps in Hebrew including a "start" step and a final "summary" step
+2. Each step has: id, messages (array of strings), options (array of {label, value?, nextStepId}), optional collectField, optional isFinal
+3. The flow should guide the visitor toward contacting via WhatsApp
+4. Use relevant emojis in messages and option labels
+5. Make it specific to the business type (e.g., for a restaurant: menu, delivery, reservation)
+6. The final step should have isFinal: true and include a WhatsApp option with nextStepId: "whatsapp"
+7. Include a "human" step for talking to a representative
+
+Also generate:
+- welcome_message: A greeting in Hebrew with emoji, mentioning the business name from the website
+- exit_intent_message: A persuasive Hebrew message to prevent leaving
+- idle_reminder_message: A friendly Hebrew reminder
+
+Return ONLY a JSON object, no markdown fences:
 {
   "matched_existing": true/false,
-  "value": "category-value-in-english-kebab-case",
+  "value": "category-value",
   "label": "תווית בעברית",
   "emoji": "🏪",
   "group_name": "שם קבוצה בעברית",
-  "description": "תיאור קצר בעברית"
+  "description": "תיאור קצר בעברית",
+  "business_name": "שם העסק שזוהה מהאתר",
+  "welcome_message": "הודעת פתיחה",
+  "exit_intent_message": "הודעת נטישה",
+  "idle_reminder_message": "הודעת תזכורת",
+  "chat_steps": [...]
 }`
           },
           {
@@ -100,11 +123,11 @@ Response format:
             content: `Website URL: ${url}
 Title: ${siteTitle}
 Description: ${siteDescription}
-Content excerpt: ${bodyText.slice(0, 1000)}`
+Content excerpt: ${bodyText.slice(0, 1500)}`
           }
         ],
-        temperature: 0.2,
-        max_tokens: 300,
+        temperature: 0.3,
+        max_tokens: 3000,
       }),
     });
 
@@ -133,18 +156,57 @@ Content excerpt: ${bodyText.slice(0, 1000)}`
       });
     }
 
-    // Update subscription with detected category
-    if (subscription_id) {
+    // Find the business owned by this user
+    const { data: businesses } = await supabase
+      .from("businesses")
+      .select("id")
+      .eq("owner_id", user_id)
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    if (businesses && businesses.length > 0) {
+      const businessId = businesses[0].id;
+
+      // Update business with detected type, chat steps, and messages
+      const updateData: Record<string, any> = {
+        business_type: result.value,
+      };
+
+      if (result.chat_steps && Array.isArray(result.chat_steps) && result.chat_steps.length > 0) {
+        updateData.chat_steps = result.chat_steps;
+      }
+      if (result.welcome_message) {
+        updateData.welcome_message = result.welcome_message;
+      }
+      if (result.exit_intent_message) {
+        updateData.exit_intent_message = result.exit_intent_message;
+      }
+      if (result.idle_reminder_message) {
+        updateData.idle_reminder_message = result.idle_reminder_message;
+      }
+
+      await supabase
+        .from("businesses")
+        .update(updateData)
+        .eq("id", businessId);
+
+      // Also update subscription with detected category and link to business
       await supabase
         .from("subscriptions")
-        .update({ detected_category: result.value })
-        .eq("id", subscription_id);
+        .update({ detected_category: result.value, business_id: businessId })
+        .eq("user_id", user_id);
     }
 
-    return new Response(JSON.stringify({ category: result.value, label: result.label, is_new: !result.matched_existing }), {
+    return new Response(JSON.stringify({
+      category: result.value,
+      label: result.label,
+      is_new: !result.matched_existing,
+      chat_steps_generated: !!(result.chat_steps?.length),
+    }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
+    console.error("detect-business-category error:", error);
     return new Response(JSON.stringify({ error: error.message }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
