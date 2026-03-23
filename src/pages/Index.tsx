@@ -87,6 +87,7 @@ const Index = () => {
   const { categories: dbCategories, loading } = useCategories();
   const [activeCategory, setActiveCategory] = useState("הכל");
   const [hoveredAvatar, setHoveredAvatar] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const featuresRef = useRef(null);
   const avatarsRef = useRef(null);
