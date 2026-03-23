@@ -122,7 +122,43 @@ const Overview = () => {
         ))}
       </div>
 
-      {/* Charts */}
+      {/* Embed status */}
+      {!loading && businesses.length > 0 && (
+        <div className={`rounded-xl border p-4 flex items-center gap-4 ${
+          hasLeads
+            ? "bg-green-500/10 border-green-500/30"
+            : "bg-amber-500/10 border-amber-500/30"
+        }`}>
+          {hasLeads ? (
+            <div className="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-5 h-5 text-green-500" />
+            </div>
+          ) : (
+            <div className="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-5 h-5 text-amber-500" />
+            </div>
+          )}
+          <div className="flex-1 min-w-0">
+            <h3 className="font-bold text-foreground text-sm">
+              {hasLeads ? "✅ הסקריפט מוטמע ופעיל!" : "⚠️ הסקריפט עדיין לא מוטמע"}
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              {hasLeads
+                ? `הצ'אט פעיל ואוסף לידים — ${leads.length} לידים עד כה`
+                : "עדיין לא התקבלו לידים. הטמע את הסקריפט באתר שלך כדי להתחיל לאסוף לידים"}
+            </p>
+          </div>
+          {!hasLeads && (
+            <Link
+              to="/dashboard/embed"
+              className="inline-flex items-center gap-2 gradient-cta text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity shrink-0"
+            >
+              <Code className="w-4 h-4" />
+              הטמע עכשיו
+            </Link>
+          )}
+        </div>
+      )}
       {!loading && leads.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Trend chart */}
