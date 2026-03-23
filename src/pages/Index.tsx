@@ -1,4 +1,4 @@
-import { Sparkles, Zap, MessageSquare, MousePointerClick, MousePointer, ArrowLeft, Shield, Palette, BarChart3, Globe, Bot, Clock, Smartphone, UserCheck, Code, Eye, Bell, Download, Rocket, Volume2, VolumeX } from "lucide-react";
+import { Sparkles, Zap, MessageSquare, MousePointerClick, MousePointer, ArrowLeft, Shield, Palette, BarChart3, Globe, Bot, Clock, Smartphone, UserCheck, Code, Eye, Bell, Download, Rocket, Volume2, VolumeX, Search } from "lucide-react";
 import PricingSection from "@/components/PricingSection";
 import { motion, useInView } from "framer-motion";
 import { useNavigate, Link } from "react-router-dom";
@@ -87,6 +87,7 @@ const Index = () => {
   const { categories: dbCategories, loading } = useCategories();
   const [activeCategory, setActiveCategory] = useState("הכל");
   const [hoveredAvatar, setHoveredAvatar] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const featuresRef = useRef(null);
   const avatarsRef = useRef(null);
@@ -100,9 +101,20 @@ const Index = () => {
     return ["הכל", ...groups];
   }, [dbCategories]);
 
-  const filteredTypes = activeCategory === "הכל"
-    ? dbCategories
-    : dbCategories.filter((b) => b.group_name === activeCategory);
+  const filteredTypes = useMemo(() => {
+    let results = activeCategory === "הכל"
+      ? dbCategories
+      : dbCategories.filter((b) => b.group_name === activeCategory);
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      results = results.filter((b) =>
+        b.label.toLowerCase().includes(q) ||
+        b.description.toLowerCase().includes(q) ||
+        b.value.toLowerCase().includes(q)
+      );
+    }
+    return results;
+  }, [dbCategories, activeCategory, searchQuery]);
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden" dir="rtl">
@@ -536,7 +548,19 @@ const Index = () => {
             <span className="text-foreground">נסה את הצ׳אט </span>
             <span className="text-gradient">בתחום שלך</span>
           </h2>
-          <p className="text-muted-foreground text-lg">לחץ על התחום שלך לחוויה אמיתית</p>
+          <p className="text-muted-foreground text-lg mb-6">לחץ על התחום שלך לחוויה אמיתית</p>
+
+          {/* Search input */}
+          <div className="relative max-w-sm mx-auto">
+            <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="חפש תחום..."
+              className="w-full pr-11 pl-4 py-3 rounded-xl glass-strong border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all bg-transparent"
+            />
+          </div>
         </motion.div>
 
         {/* Category tabs */}
