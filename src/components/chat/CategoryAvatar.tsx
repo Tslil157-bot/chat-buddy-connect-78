@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 
-// Static imports for all category avatars
+// Static imports for all category avatars - default
 import restaurantAvatar from "@/assets/avatars/restaurant.png";
 import beautyAvatar from "@/assets/avatars/beauty.png";
 import gymAvatar from "@/assets/avatars/gym.png";
@@ -24,6 +24,73 @@ import jewelryAvatar from "@/assets/avatars/jewelry.png";
 import ambulanceAvatar from "@/assets/avatars/ambulance.png";
 import generalAvatar from "@/assets/avatars/general.png";
 
+// Variant imports - male
+import restaurantMale from "@/assets/avatars/restaurant-male.png";
+import beautyMale from "@/assets/avatars/beauty-male.png";
+import gymMale from "@/assets/avatars/gym-male.png";
+import lawyerMale from "@/assets/avatars/lawyer-male.png";
+import dentalMale from "@/assets/avatars/dental-male.png";
+import cleaningMale from "@/assets/avatars/cleaning-male.png";
+import garageMale from "@/assets/avatars/garage-male.png";
+import realestateMale from "@/assets/avatars/realestate-male.png";
+import photographerMale from "@/assets/avatars/photographer-male.png";
+import petsMale from "@/assets/avatars/pets-male.png";
+import flowersMale from "@/assets/avatars/flowers-male.png";
+import travelMale from "@/assets/avatars/travel-male.png";
+import fashionMale from "@/assets/avatars/fashion-male.png";
+import electronicsMale from "@/assets/avatars/electronics-male.png";
+import furnitureMale from "@/assets/avatars/furniture-male.png";
+import babyMale from "@/assets/avatars/baby-male.png";
+import insuranceMale from "@/assets/avatars/insurance-male.png";
+import hotelMale from "@/assets/avatars/hotel-male.png";
+import fruitsMale from "@/assets/avatars/fruits-male.png";
+import jewelryMale from "@/assets/avatars/jewelry-male.png";
+import ambulanceMale from "@/assets/avatars/ambulance-male.png";
+import generalMale from "@/assets/avatars/general-male.png";
+
+// Variant imports - female
+import restaurantFemale from "@/assets/avatars/restaurant-female.png";
+import beautyFemale from "@/assets/avatars/beauty-female.png";
+import gymFemale from "@/assets/avatars/gym-female.png";
+import lawyerFemale from "@/assets/avatars/lawyer-female.png";
+import dentalFemale from "@/assets/avatars/dental-female.png";
+import cleaningFemale from "@/assets/avatars/cleaning-female.png";
+import garageFemale from "@/assets/avatars/garage-female.png";
+import realestateFemale from "@/assets/avatars/realestate-female.png";
+import photographerFemale from "@/assets/avatars/photographer-female.png";
+import petsFemale from "@/assets/avatars/pets-female.png";
+import flowersFemale from "@/assets/avatars/flowers-female.png";
+import travelFemale from "@/assets/avatars/travel-female.png";
+import fashionFemale from "@/assets/avatars/fashion-female.png";
+import electronicsFemale from "@/assets/avatars/electronics-female.png";
+import furnitureFemale from "@/assets/avatars/furniture-female.png";
+import babyFemale from "@/assets/avatars/baby-female.png";
+import insuranceFemale from "@/assets/avatars/insurance-female.png";
+import hotelFemale from "@/assets/avatars/hotel-female.png";
+import fruitsFemale from "@/assets/avatars/fruits-female.png";
+import jewelryFemale from "@/assets/avatars/jewelry-female.png";
+import ambulanceFemale from "@/assets/avatars/ambulance-female.png";
+import generalFemale from "@/assets/avatars/general-female.png";
+
+// Variant imports - young
+import restaurantYoung from "@/assets/avatars/restaurant-young.png";
+import beautyYoung from "@/assets/avatars/beauty-young.png";
+import gymYoung from "@/assets/avatars/gym-young.png";
+import lawyerYoung from "@/assets/avatars/lawyer-young.png";
+import dentalYoung from "@/assets/avatars/dental-young.png";
+import garageYoung from "@/assets/avatars/garage-young.png";
+import realestateYoung from "@/assets/avatars/realestate-young.png";
+
+// Variant imports - classic
+import restaurantClassic from "@/assets/avatars/restaurant-classic.png";
+import beautyClassic from "@/assets/avatars/beauty-classic.png";
+import gymClassic from "@/assets/avatars/gym-classic.png";
+import lawyerClassic from "@/assets/avatars/lawyer-classic.png";
+import dentalClassic from "@/assets/avatars/dental-classic.png";
+import garageClassic from "@/assets/avatars/garage-classic.png";
+import realestateClassic from "@/assets/avatars/realestate-classic.png";
+
+// Default avatar map (backward compatible)
 export const avatarMap: Record<string, string> = {
   restaurant: restaurantAvatar,
   beauty: beautyAvatar,
@@ -54,18 +121,64 @@ export const avatarMap: Record<string, string> = {
   general: generalAvatar,
 };
 
-export function getAvatarUrl(businessType: string): string {
-  return avatarMap[businessType] || generalAvatar;
+// Variant labels in Hebrew
+export const variantLabels: Record<string, string> = {
+  default: "ברירת מחדל",
+  male: "גבר",
+  female: "אישה",
+  young: "צעיר/ה",
+  classic: "קלאסי",
+};
+
+// All variants per category
+export const avatarVariants: Record<string, Record<string, string>> = {
+  restaurant: { default: restaurantAvatar, male: restaurantMale, female: restaurantFemale, young: restaurantYoung, classic: restaurantClassic },
+  beauty: { default: beautyAvatar, male: beautyMale, female: beautyFemale, young: beautyYoung, classic: beautyClassic },
+  gym: { default: gymAvatar, male: gymMale, female: gymFemale, young: gymYoung, classic: gymClassic },
+  lawyer: { default: lawyerAvatar, male: lawyerMale, female: lawyerFemale, young: lawyerYoung, classic: lawyerClassic },
+  dental: { default: dentalAvatar, male: dentalMale, female: dentalFemale, young: dentalYoung, classic: dentalClassic },
+  cleaning: { default: cleaningAvatar, male: cleaningMale, female: cleaningFemale },
+  garage: { default: garageAvatar, male: garageMale, female: garageFemale, young: garageYoung, classic: garageClassic },
+  realestate: { default: realestateAvatar, male: realestateMale, female: realestateFemale, young: realestateYoung, classic: realestateClassic },
+  photographer: { default: photographerAvatar, male: photographerMale, female: photographerFemale },
+  pets: { default: petsAvatar, male: petsMale, female: petsFemale },
+  flowers: { default: flowersAvatar, male: flowersMale, female: flowersFemale },
+  travel: { default: travelAvatar, male: travelMale, female: travelFemale },
+  fashion: { default: fashionAvatar, male: fashionMale, female: fashionFemale },
+  electronics: { default: electronicsAvatar, male: electronicsMale, female: electronicsFemale },
+  furniture: { default: furnitureAvatar, male: furnitureMale, female: furnitureFemale },
+  baby: { default: babyAvatar, male: babyMale, female: babyFemale },
+  insurance: { default: insuranceAvatar, male: insuranceMale, female: insuranceFemale },
+  hotel: { default: hotelAvatar, male: hotelMale, female: hotelFemale },
+  fruits: { default: fruitsAvatar, male: fruitsMale, female: fruitsFemale },
+  jewelry: { default: jewelryAvatar, male: jewelryMale, female: jewelryFemale },
+  ambulance: { default: ambulanceAvatar, male: ambulanceMale, female: ambulanceFemale },
+  general: { default: generalAvatar, male: generalMale, female: generalFemale },
+};
+
+export function getAvatarUrl(businessType: string, variant: string = "default"): string {
+  const variants = avatarVariants[businessType] || avatarVariants.general;
+  return variants[variant] || variants.default || generalAvatar;
+}
+
+export function getVariantsForType(businessType: string): { key: string; label: string; src: string }[] {
+  const variants = avatarVariants[businessType] || avatarVariants.general;
+  return Object.entries(variants).map(([key, src]) => ({
+    key,
+    label: variantLabels[key] || key,
+    src,
+  }));
 }
 
 interface CategoryAvatarProps {
   businessType: string;
+  variant?: string;
   size?: number;
   className?: string;
 }
 
-const CategoryAvatar = ({ businessType, size = 36, className = "" }: CategoryAvatarProps) => {
-  const avatarSrc = getAvatarUrl(businessType);
+const CategoryAvatar = ({ businessType, variant = "default", size = 36, className = "" }: CategoryAvatarProps) => {
+  const avatarSrc = getAvatarUrl(businessType, variant);
 
   return (
     <motion.div

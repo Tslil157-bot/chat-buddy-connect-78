@@ -273,7 +273,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
             />
           </div>
         ) : (
-          <CategoryAvatar businessType={business.business_type} size={44} className="border-2 border-white/30" />
+          <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={44} className="border-2 border-white/30" />
         )}
         <div className="flex-1 min-w-0">
           <div className="font-extrabold text-lg truncate flex items-center gap-2" style={{ color: headerTextColor }}>
@@ -309,7 +309,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
             >
               <div className={`flex items-end gap-2 ${msg.sender === "bot" ? "justify-end" : "justify-start flex-row-reverse"}`}>
                 {msg.sender === "bot" && (
-                  <CategoryAvatar businessType={business.business_type} size={32} />
+                  <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={32} />
                 )}
                 <div
                   className="max-w-[72%] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line"
