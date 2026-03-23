@@ -86,8 +86,8 @@ const TrialSignup = () => {
           animate={{ opacity: 1, scale: 1 }}
           className="relative z-10 max-w-md w-full text-center"
         >
-          <div className="w-20 h-20 rounded-full bg-amber-500/20 flex items-center justify-center mx-auto mb-6 shadow-float">
-            <Mail className="w-10 h-10 text-amber-500" />
+          <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-6 shadow-float">
+            <Mail className="w-10 h-10 text-primary" />
           </div>
           <h1 className="text-3xl font-black text-foreground mb-3 font-display">כמעט שם! 📬</h1>
           <p className="text-foreground text-lg font-bold mb-2">שלחנו לך מייל אימות לכתובת:</p>
