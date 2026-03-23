@@ -183,6 +183,99 @@ const Index = () => {
         </motion.div>
       </div>
 
+      {/* ═══════ DIFFERENTIATION BANNER ═══════ */}
+      <motion.section
+        className="relative z-10 max-w-3xl mx-auto px-4 py-6"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+      >
+        <div className="p-6 rounded-2xl glass-strong border border-primary/30 text-center glow-ring">
+          <p className="text-lg sm:text-2xl font-black text-foreground">
+            לא עוד צ׳אט — <span className="text-gradient">מערכת שמראה לך איפה ולמה אתה מאבד לקוחות</span>
+          </p>
+        </div>
+      </motion.section>
+
+      {/* ═══════ REINFORCEMENT ═══════ */}
+      <motion.p
+        className="relative z-10 text-center text-base sm:text-lg font-bold text-primary max-w-2xl mx-auto px-4 py-4"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+      >
+        "תפסיק לנחש — תתחיל לדעת"
+      </motion.p>
+
+      {/* ═══════ 3-STEP VALUE PROCESS ═══════ */}
+      <section className="relative z-10 max-w-4xl mx-auto px-4 py-16">
+        <motion.div
+          className="text-center mb-10"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          <h2 className="text-3xl sm:text-5xl font-black mb-4 font-display">
+            <span className="text-foreground">איך זה </span>
+            <span className="text-gradient">עובד בפועל?</span>
+          </h2>
+        </motion.div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          {[
+            { step: "1", icon: Eye, title: "מזהה נטישה בזמן אמת", desc: "המערכת מזהה כשגולש עומד לעזוב את האתר — ומפעילה את הצ׳אט ברגע הנכון." },
+            { step: "2", icon: MessageSquare, title: "שואל למה הוא עוזב", desc: "שאלות ממוקדות שחושפות את הסיבה האמיתית — מחיר? חוסר מידע? היסוס?" },
+            { step: "3", icon: BarChart3, title: "תובנות שמביאות פניות", desc: "מקבל דאטה אמיתי על מה מונע מלקוחות להשאיר פרטים — ומשפר את ההצעה." },
+          ].map((item, i) => (
+            <motion.div
+              key={item.step}
+              className="relative flex flex-col items-center text-center p-6 rounded-2xl glass-strong"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: i * 0.12 }}
+            >
+              <div className="w-12 h-12 rounded-full gradient-cta flex items-center justify-center text-primary-foreground font-black text-lg mb-4 shadow-float">
+                {item.step}
+              </div>
+              <item.icon className="w-6 h-6 text-primary mb-3" />
+              <h3 className="text-base font-extrabold text-foreground mb-2">{item.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* ═══════ SOCIAL PROOF EXAMPLE ═══════ */}
+      <motion.section
+        className="relative z-10 max-w-3xl mx-auto px-4 py-10"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+      >
+        <div className="p-6 rounded-2xl glass-strong border border-border text-center">
+          <p className="text-sm text-muted-foreground mb-3 font-bold">📊 דוגמה אמיתית</p>
+          <p className="text-base sm:text-lg text-foreground leading-relaxed">
+            משתמש כתב: <strong className="text-primary">"יקר לי"</strong> → בעל האתר שינה את ההצעה → 
+            <strong className="text-gradient"> עלייה של 40% בפניות</strong>
+          </p>
+        </div>
+      </motion.section>
+
+      {/* ═══════ REINFORCEMENT 2 ═══════ */}
+      <motion.p
+        className="relative z-10 text-center text-base sm:text-lg font-bold text-primary max-w-2xl mx-auto px-4 py-4"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+      >
+        "הפוך נטישות להזדמנויות"
+      </motion.p>
+
       {/* ═══════ VIDEO SECTION ═══════ */}
       <section className="relative z-10 max-w-4xl mx-auto px-4 py-16">
         <motion.div
