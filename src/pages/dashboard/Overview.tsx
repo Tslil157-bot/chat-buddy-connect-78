@@ -38,6 +38,15 @@ const Overview = () => {
   useEffect(() => {
     if (!user) return;
     const fetchData = async () => {
+      // Check if user is admin
+      const { data: roleData } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      setIsAdmin(!!roleData);
+
       const { data: bizData } = await supabase.from("businesses").select("id, name, is_active");
       const bizList = bizData || [];
       setBusinesses(bizList);
