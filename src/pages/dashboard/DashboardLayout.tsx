@@ -61,6 +61,7 @@ const DashboardLayout = () => {
         </div>
       </div>
     </SidebarProvider>
+    </>
   );
 };
 
