@@ -50,64 +50,61 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     {
       id: "exit-greeting",
       messages: [
-        "רק רגע! 👋 שמנו לב שאתה עומד לעזוב…",
-        `ל-${business.name} יש הצעה מיוחדת בשבילך!`
+        "👋 רגע לפני שעוזבים —",
+        "אפשר להוסיף לך יותר פניות מהאתר הזה, כבר היום."
       ],
       options: [
-        { label: "מה ההצעה? 🎁", nextStepId: "exit-offer" },
-        { label: "לא תודה", nextStepId: "exit-feedback", value: "declined_offer" },
+        { label: "כן, רוצה לנסות ✅", nextStepId: "exit-offer", value: "interested" },
+        { label: "איך זה עובד? 🤔", nextStepId: "exit-value", value: "how_it_works" },
+        { label: "לא עכשיו", nextStepId: "exit-end", value: "not_now" },
       ],
       collectField: "exit_response",
     },
     {
       id: "exit-offer",
       messages: [
-        "🎉 חודש ראשון חינם — ללא התחייבות!",
-        "תוכל לנסות את כל היכולות בחינם ולראות תוצאות אמיתיות. אם לא מתאים — פשוט לא ממשיכים. בלי קאץ'."
+        "🎉 חודש ראשון חינם — בלי התחייבות, בלי כרטיס אשראי.",
+        "תוך 2 דקות המערכת עובדת על האתר שלך ומתחילה לתפוס לקוחות שעומדים לעזוב."
       ],
       options: [
-        { label: "מעניין! אשמח לשמוע עוד 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+        { label: "התחל חודש חינם 🚀", nextStepId: "whatsapp", value: "accepted_offer" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
-        { label: "רגע, יש לי שאלה", nextStepId: "exit-feedback", value: "has_question" },
+        { label: "עוד שאלה קטנה", nextStepId: "exit-feedback", value: "has_question" },
       ],
       collectField: "offer_response",
     },
     {
       id: "exit-feedback",
       messages: [
-        "לגמרי מבינים! 😊 אפשר לשאול שאלה קצרה?",
-        "מה גרם לך להסס? זה עוזר לנו להשתפר 🙏"
+        "בטח 💬 מה מעכב אותך?"
       ],
       options: [
-        { label: "המחיר גבוה 💰", nextStepId: "exit-value", value: "price" },
-        { label: "לא הבנתי מה אני מקבל", nextStepId: "exit-value", value: "unclear_value" },
-        { label: "צריך לחשוב על זה 🤔", nextStepId: "exit-value", value: "need_time" },
-        { label: "רק מסתכל 👀", nextStepId: "exit-value", value: "just_browsing" },
+        { label: "המחיר 💰", nextStepId: "exit-value", value: "price" },
+        { label: "לא ברור מה אקבל", nextStepId: "exit-value", value: "unclear_value" },
+        { label: "צריך לחשוב 🤔", nextStepId: "exit-value", value: "need_time" },
       ],
       collectField: "hesitation_reason",
     },
     {
       id: "exit-value",
       messages: [
-        "תודה על הכנות! 💪",
-        `ב${business.name || 'אצלנו'} אנחנו דואגים שתקבלו את החוויה הכי טובה — ואם משהו לא ברור, אנחנו כאן בשבילכם!`,
-        "רוצים שנעזור לכם למצוא את מה שמתאים? 🚀"
+        "בקצרה: המערכת מזהה מבקרים שעומדים לעזוב ומחזירה אותם לשיחה — עוד לפני שהם הולכים.",
+        "בעלי עסקים כמוך רואים בממוצע 30% יותר פניות. 📈"
       ],
       options: [
-        { label: "כן! דברו איתי 📲", nextStepId: "whatsapp", value: "convinced" },
+        { label: "התחל חודש חינם 🚀", nextStepId: "whatsapp", value: "convinced" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
-        { label: "אולי בפעם אחרת", nextStepId: "exit-end", value: "passed" },
       ],
       collectField: "final_decision",
     },
     {
       id: "exit-end",
       messages: [
-        "בסדר גמור! 😊 ההצעה תישאר פתוחה.",
-        "זכור — עסקים לא מאבדים לקוחות, הם פשוט לא יודעים למה הם עוזבים. 💡\n\nנשמח לראותך שוב!"
+        "בסדר! 😊 ההצעה פתוחה כשתהיה מוכן.",
+        "בינתיים — כל מבקר שעוזב בלי לפנות אליך, הוא לקוח שאפשר היה לשמור. 💡"
       ],
       options: [
-        { label: "בעצם, כן! אני רוצה לנסות 🎉", nextStepId: "whatsapp", value: "changed_mind" },
+        { label: "בעצם, כן — התחל חודש חינם 🚀", nextStepId: "whatsapp", value: "changed_mind" },
       ],
       collectField: "final_decision",
     },

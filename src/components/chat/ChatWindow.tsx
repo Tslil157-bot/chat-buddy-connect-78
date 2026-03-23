@@ -30,54 +30,63 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     {
       id: "exit-greeting",
       messages: [
-        "רק רגע! 👋 שמנו לב שאתה עומד לעזוב…",
-        `לפני שיוצאים, יש לנו משהו שיכול להתאים בדיוק ל${flow.businessName}.`,
+        "👋 רגע לפני שעוזבים —",
+        "אפשר להוסיף לך יותר פניות מהאתר הזה, כבר היום."
       ],
       options: [
-        { label: "ספרו לי על ההטבה 🎁", nextStepId: "exit-offer", value: "offer" },
-        { label: "יש לי שאלה קצרה 💬", nextStepId: "exit-feedback", value: "question" },
-        { label: "לא הבנתי מה מקבלים 🤔", nextStepId: "exit-value", value: "value" },
+        { label: "כן, רוצה לנסות ✅", nextStepId: "exit-offer", value: "interested" },
+        { label: "איך זה עובד? 🤔", nextStepId: "exit-value", value: "how_it_works" },
+        { label: "לא עכשיו", nextStepId: "exit-end", value: "not_now" },
       ],
-      collectField: "exit_entry_point",
+      collectField: "exit_response",
     },
     {
       id: "exit-offer",
       messages: [
-        "🎉 יש לנו הצעה מיוחדת: חודש ראשון חינם ללא התחייבות.",
-        "כך אפשר לבדוק את המערכת, להבין את הערך בפועל, ורק אז להחליט.",
+        "🎉 חודש ראשון חינם — בלי התחייבות, בלי כרטיס אשראי.",
+        "תוך 2 דקות המערכת עובדת על האתר שלך ומתחילה לתפוס לקוחות שעומדים לעזוב."
       ],
       options: [
-        { label: "מעולה, אני רוצה לשמוע עוד 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+        { label: "התחל חודש חינם 🚀", nextStepId: "whatsapp", value: "accepted_offer" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
-        { label: "יש לי עוד שאלה", nextStepId: "exit-feedback", value: "has_question" },
+        { label: "עוד שאלה קטנה", nextStepId: "exit-feedback", value: "has_question" },
       ],
       collectField: "offer_response",
     },
     {
       id: "exit-feedback",
       messages: [
-        "בשמחה 💬",
-        "מה הכי מעכב אותך כרגע?",
+        "בטח 💬 מה מעכב אותך?"
       ],
       options: [
-        { label: "המחיר", nextStepId: "exit-value", value: "price" },
-        { label: "לא בטוח איך זה עובד", nextStepId: "exit-value", value: "clarity" },
-        { label: "אני צריך לחשוב על זה", nextStepId: "exit-value", value: "thinking" },
+        { label: "המחיר 💰", nextStepId: "exit-value", value: "price" },
+        { label: "לא ברור מה אקבל", nextStepId: "exit-value", value: "unclear_value" },
+        { label: "צריך לחשוב 🤔", nextStepId: "exit-value", value: "need_time" },
       ],
       collectField: "hesitation_reason",
     },
     {
       id: "exit-value",
       messages: [
-        "המערכת לא רק פותחת צ׳אט — היא עוזרת להבין למה מבקרים נוטשים ולהחזיר אותם לשיחה.",
-        "כלומר יותר לידים אמיתיים ופחות לקוחות שהולכים לאיבוד.",
+        "בקצרה: המערכת מזהה מבקרים שעומדים לעזוב ומחזירה אותם לשיחה — עוד לפני שהם הולכים.",
+        "בעלי עסקים כמוך רואים בממוצע 30% יותר פניות. 📈"
       ],
       options: [
-        { label: "אוקיי, בואו נדבר 📲", nextStepId: "whatsapp", value: "cta" },
+        { label: "התחל חודש חינם 🚀", nextStepId: "whatsapp", value: "convinced" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
-        { label: "חזרו להצעה", nextStepId: "exit-offer", value: "back_to_offer" },
       ],
-      collectField: "value_interest",
+      collectField: "final_decision",
+    },
+    {
+      id: "exit-end",
+      messages: [
+        "בסדר! 😊 ההצעה פתוחה כשתהיה מוכן.",
+        "בינתיים — כל מבקר שעוזב בלי לפנות אליך, הוא לקוח שאפשר היה לשמור. 💡"
+      ],
+      options: [
+        { label: "בעצם, כן — התחל חודש חינם 🚀", nextStepId: "whatsapp", value: "changed_mind" },
+      ],
+      collectField: "final_decision",
     },
   ], [flow.businessName]);
   const initialExitStepId = exitIntentEntry === "question" ? "exit-feedback" : exitIntentEntry === "value" ? "exit-value" : "exit-offer";
