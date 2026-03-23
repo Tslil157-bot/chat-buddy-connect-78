@@ -1,13 +1,31 @@
+import { useState, useEffect } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { MessageCircle, Menu } from "lucide-react";
 import { useLeadNotifications } from "@/hooks/useLeadNotifications";
+import OnboardingWizard from "@/components/dashboard/OnboardingWizard";
 
 const DashboardLayout = () => {
   const { user, loading } = useAuth();
   useLeadNotifications();
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    const key = `onboarding_done_${user.id}`;
+    if (!localStorage.getItem(key)) {
+      setShowOnboarding(true);
+    }
+  }, [user]);
+
+  const completeOnboarding = () => {
+    if (user) {
+      localStorage.setItem(`onboarding_done_${user.id}`, "true");
+    }
+    setShowOnboarding(false);
+  };
 
   if (loading) {
     return (
