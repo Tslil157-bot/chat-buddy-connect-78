@@ -16,6 +16,35 @@ interface BusinessSettingsTabProps {
   onLiveColorChange?: (colors: { primary_color: string; secondary_color: string; background_color: string; text_color: string }) => void;
 }
 
+const avatarLabels: Record<string, string> = {
+  restaurant: "שף / מסעדה",
+  beauty: "מכון יופי",
+  gym: "מאמן כושר",
+  lawyer: "עורך דין",
+  dental: "רופא שיניים",
+  cleaning: "ניקיון",
+  garage: "מכונאי",
+  realestate: "נדל״ן",
+  photographer: "צלם",
+  pets: "חיות מחמד",
+  flowers: "פרחים",
+  travel: "נסיעות",
+  fashion: "אופנה",
+  electronics: "טכנולוגיה",
+  furniture: "מעצב פנים",
+  baby: "תינוקות",
+  insurance: "ביטוח",
+  hotel: "צימרים",
+  fruits: "פירות וירקות",
+  jewelry: "תכשיטים",
+  ambulance: "רפואה",
+  general: "כללי",
+};
+
+const avatarEntries: [string, string, string][] = Object.entries(avatarMap)
+  .filter(([key], idx, arr) => arr.findIndex(([, v]) => v === avatarMap[key]) === idx)
+  .map(([key, src]) => [key, src, avatarLabels[key] || key]);
+
 const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: BusinessSettingsTabProps) => {
   const { toast } = useToast();
   const [name, setName] = useState(business.name);
@@ -156,33 +185,42 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
 
       {/* Avatar picker */}
       <div>
-        <label className="text-sm font-medium mb-1 block">או בחר אווטאר לצ׳אט</label>
-        <p className="text-xs text-muted-foreground mb-3">
-          אם לא תעלה לוגו, האווטאר שנבחר יוצג בצ׳אט ליד ההודעות
+        <label className="text-sm font-bold mb-1 block">בחר אווטאר לצ׳אט 🎭</label>
+        <p className="text-xs text-muted-foreground mb-4">
+          האווטאר יופיע ליד כל הודעה בצ׳אט ויתן הרגשה אנושית. אם תעלה לוגו – הלוגו יוצג בכותרת.
         </p>
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(avatarMap)
-            .filter(([key], idx, arr) => arr.findIndex(([, v]) => v === avatarMap[key]) === idx)
-            .map(([key, src]) => {
-              const isSelected = business.business_type === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => onUpdate({ business_type: key })}
-                  className={`relative w-14 h-14 rounded-xl overflow-hidden border-2 transition-all hover:scale-105 ${
-                    isSelected ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-primary/50"
-                  }`}
-                >
-                  <img src={src} alt={key} className="w-full h-full object-cover" />
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+          {avatarEntries.map(([key, src, label]) => {
+            const isSelected = business.business_type === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => onUpdate({ business_type: key })}
+                className={`group relative flex flex-col items-center gap-2 p-3 rounded-2xl border-2 transition-all duration-200 ${
+                  isSelected
+                    ? "border-primary bg-primary/5 ring-2 ring-primary/20 scale-[1.02]"
+                    : "border-border hover:border-primary/40 hover:bg-muted/50 hover:scale-[1.03]"
+                }`}
+              >
+                <div className={`relative w-16 h-16 rounded-2xl overflow-hidden transition-transform duration-300 group-hover:scale-110 ${
+                  isSelected ? "shadow-lg" : ""
+                }`}>
+                  <img src={src} alt={label} className="w-full h-full object-cover" />
                   {isSelected && (
-                    <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
-                      <Check className="w-5 h-5 text-primary" />
+                    <div className="absolute bottom-0 left-0 right-0 bg-primary py-0.5 flex items-center justify-center">
+                      <Check className="w-3 h-3 text-primary-foreground" />
                     </div>
                   )}
-                </button>
-              );
-            })}
+                </div>
+                <span className={`text-[11px] font-medium leading-tight text-center ${
+                  isSelected ? "text-primary font-bold" : "text-muted-foreground group-hover:text-foreground"
+                }`}>
+                  {label}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
