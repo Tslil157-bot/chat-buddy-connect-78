@@ -299,7 +299,8 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       return;
     }
 
-    const allSteps = isExitIntentMode ? exitIntentSteps : steps;
+    // Search both exit intent and regular steps so the flow can transition
+    const allSteps = [...exitIntentSteps, ...steps];
     const nextStep = allSteps.find((step) => step.id === option.nextStepId);
     if (nextStep) {
       if (option.nextStepId === "start") setCollected({});
