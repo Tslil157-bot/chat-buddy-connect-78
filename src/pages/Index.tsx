@@ -120,7 +120,12 @@ const Index = () => {
       <div className="fixed bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-brand-pink/5 blur-[100px] pointer-events-none animate-pulse-glow" style={{ animationDelay: "1s" }} />
 
       {/* ═══════ HERO ═══════ */}
-      <div className="relative z-10 max-w-5xl mx-auto px-4 pt-16 pb-8 text-center">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 pt-10 pb-8 text-center">
+        {/* Logo */}
+        <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
+          <img src={nxchatLogo} alt="NXCHAT" className="h-16 sm:h-20 mx-auto mb-6" />
+        </motion.div>
+
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full glass text-base font-bold mb-8 glow-ring">
             <Sparkles className="w-5 h-5 text-primary" />
