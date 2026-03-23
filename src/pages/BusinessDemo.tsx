@@ -1,13 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Star, ShoppingCart, Heart, Truck, Shield, Clock, Phone, Zap, ChevronLeft, X } from "lucide-react";
-import type { BusinessType } from "@/data/chatFlows";
+import type { BusinessType, ChatFlow } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
 import { ChatWidget } from "@/components/chat/ChatWindow";
 import ExitIntentOverlay from "@/components/chat/ExitIntentOverlay";
 import { demoSiteContent, defaultDemoContent } from "@/data/demoSiteContent";
-import type { DemoProduct } from "@/data/demoSiteContent";
+import type { DemoSiteData, DemoProduct } from "@/data/demoSiteContent";
 
 const trustBadges = [
   { icon: Truck, text: "משלוח מהיר", sub: "עד 24 שעות" },
