@@ -40,7 +40,56 @@ const howItWorks = [
   { step: "3", title: "מדביקים קוד ומתחילים", desc: "שורת קוד אחת באתר – והצ׳אט החכם מתחיל לייצר לידים.", icon: Code },
 ];
 
-const Index = () => {
+const VideoWithSound = () => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isMuted, setIsMuted] = useState(true);
+
+  const toggleMute = useCallback(() => {
+    setIsMuted((prev) => {
+      const next = !prev;
+      if (audioRef.current) {
+        if (next) {
+          audioRef.current.pause();
+        } else {
+          audioRef.current.currentTime = videoRef.current?.currentTime || 0;
+          audioRef.current.play().catch(() => {});
+        }
+      }
+      return next;
+    });
+  }, []);
+
+  return (
+    <motion.div
+      className="rounded-2xl overflow-hidden border border-border shadow-float relative group"
+      initial={{ opacity: 0, scale: 0.95 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6, delay: 0.1 }}
+    >
+      <video
+        ref={videoRef}
+        src="/chatflow-sales.mp4?v=2"
+        autoPlay
+        muted
+        loop
+        playsInline
+        className="w-full aspect-video object-cover"
+      />
+      <audio ref={audioRef} src="/bg-music.mp3" loop preload="auto" />
+      <button
+        onClick={toggleMute}
+        className="absolute bottom-4 left-4 p-3 rounded-full glass-strong text-foreground hover:scale-110 transition-all duration-200 opacity-70 group-hover:opacity-100"
+        aria-label={isMuted ? "הפעל קול" : "השתק"}
+      >
+        {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+      </button>
+    </motion.div>
+  );
+};
+
+
   const navigate = useNavigate();
   const { categories: dbCategories, loading } = useCategories();
   const [activeCategory, setActiveCategory] = useState("הכל");
