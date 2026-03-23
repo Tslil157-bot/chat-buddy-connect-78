@@ -48,7 +48,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
       ],
       options: [
         { label: "מעולה, אני רוצה לשמוע עוד 📲", nextStepId: "whatsapp", value: "accepted_offer" },
-        { label: "בואו נתחיל הזמנה 🛒", nextStepId: "start", value: "start_order" },
+        { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
         { label: "יש לי עוד שאלה", nextStepId: "exit-feedback", value: "has_question" },
       ],
       collectField: "offer_response",
@@ -74,7 +74,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
       ],
       options: [
         { label: "אוקיי, בואו נדבר 📲", nextStepId: "whatsapp", value: "cta" },
-        { label: "בואו נתחיל הזמנה 🛒", nextStepId: "start", value: "start_order" },
+        { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
         { label: "חזרו להצעה", nextStepId: "exit-offer", value: "back_to_offer" },
       ],
       collectField: "value_interest",
