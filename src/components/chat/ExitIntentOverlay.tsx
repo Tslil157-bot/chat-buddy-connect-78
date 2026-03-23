@@ -86,7 +86,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
             >
-              חכה! יש לנו משהו בשבילך 🎁
+              רגע! 🎁
             </motion.p>
             <motion.p
               className="text-muted-foreground text-sm mb-7"
@@ -94,7 +94,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
               animate={{ opacity: 1 }}
               transition={{ delay: 0.25 }}
             >
-              לפני שתלך — בחר מה מעניין אותך:
+              מה מעניין אותך?
             </motion.p>
 
             <div className="flex flex-col gap-2.5">

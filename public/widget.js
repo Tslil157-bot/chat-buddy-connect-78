@@ -139,12 +139,12 @@
   var titleEl = document.createElement('h3');
   titleEl.className = 'cf-exit-title';
   titleEl.style.cssText = 'font-size:20px;font-weight:800;color:#1f2937;margin:0 0 6px;line-height:1.4;';
-  titleEl.textContent = 'חכה! יש לנו משהו בשבילך 🎁';
+  titleEl.textContent = 'רגע! 🎁';
 
   var subEl = document.createElement('p');
   subEl.className = 'cf-exit-sub';
   subEl.style.cssText = 'font-size:14px;color:#6b7280;margin:0 0 20px;line-height:1.6;';
-  subEl.textContent = 'לפני שתלך — בחר מה מעניין אותך:';
+  subEl.textContent = 'מה מעניין אותך?';
 
   // CTA buttons container
   var btnsContainer = document.createElement('div');
