@@ -90,6 +90,28 @@ const Index = () => {
   const [activeCategory, setActiveCategory] = useState("הכל");
   const [hoveredAvatar, setHoveredAvatar] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [generatingDemo, setGeneratingDemo] = useState(false);
+
+  const generateCustomDemo = async () => {
+    if (!searchQuery.trim() || generatingDemo) return;
+    setGeneratingDemo(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-custom-demo", {
+        body: { businessName: searchQuery.trim() },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      
+      // Store generated demo in localStorage
+      localStorage.setItem("customDemo", JSON.stringify(data));
+      navigate("/demo/custom");
+    } catch (e: any) {
+      console.error("Failed to generate demo:", e);
+      toast.error("שגיאה ביצירת הדמו, נסה שוב");
+    } finally {
+      setGeneratingDemo(false);
+    }
+  };
 
   const featuresRef = useRef(null);
   const avatarsRef = useRef(null);
