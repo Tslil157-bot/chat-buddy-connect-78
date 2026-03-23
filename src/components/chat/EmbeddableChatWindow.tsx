@@ -200,33 +200,30 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     });
   }, [scrollToBottom]);
 
+  const [isExitIntentMode, setIsExitIntentMode] = useState(false);
+
   const startChat = useCallback((useReminder = false) => {
     setMessages([]);
     setCurrentStep(null);
     setCollected({});
     setIsTyping(false);
 
-    if (useReminder && business.idle_reminder_message) {
-      // Show reminder message first, then proceed to start step
-      setMessages([{ id: "reminder", text: business.idle_reminder_message, sender: "bot" }]);
-      setTimeout(() => {
-        const startStep = steps.find((step) => step.id === "start") || steps[0];
-        if (startStep) {
-          // Show start step options without repeating start messages
-          setCurrentStep(startStep);
-          scrollToBottom();
-        }
-      }, 800);
+    if (useReminder) {
+      // Use the dedicated exit-intent conversion flow
+      setIsExitIntentMode(true);
+      const firstStep = exitIntentSteps[0];
+      if (firstStep) addBotMessages(firstStep);
       return;
     }
 
+    setIsExitIntentMode(false);
     if (steps.length === 0) {
       setMessages([{ id: "welcome", text: business.welcome_message, sender: "bot" }]);
       return;
     }
     const startStep = steps.find((step) => step.id === "start") || steps[0];
     if (startStep) addBotMessages(startStep);
-  }, [business, steps, addBotMessages, scrollToBottom]);
+  }, [business, steps, exitIntentSteps, addBotMessages, scrollToBottom]);
 
   useEffect(() => {
     startChat(false);
