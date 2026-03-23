@@ -257,14 +257,19 @@
   btn.addEventListener('click', function() {
     if (chatOpen) closeChat();
   });
-  ctaBtn.addEventListener('click', function() {
-    hideExitOverlay();
-    setTimeout(function() {
-      openChat();
-      var timeOnPage = Math.round((Date.now() - pageLoadTimestamp) / 1000);
-      iframe.contentWindow.postMessage({ type: 'chatflow-exit-intent', timeOnPage: timeOnPage }, '*');
-    }, 200);
-  });
+  function exitBtnHandler(entryPoint) {
+    return function() {
+      hideExitOverlay();
+      setTimeout(function() {
+        openChat();
+        var timeOnPage = Math.round((Date.now() - pageLoadTimestamp) / 1000);
+        iframe.contentWindow.postMessage({ type: 'chatflow-exit-intent', entryPoint: entryPoint, timeOnPage: timeOnPage }, '*');
+      }, 200);
+    };
+  }
+  ctaBtn.addEventListener('click', exitBtnHandler('offer'));
+  questionBtn.addEventListener('click', exitBtnHandler('question'));
+  valueBtn.addEventListener('click', exitBtnHandler('value'));
   closeBtn.addEventListener('click', hideExitOverlay);
   noBtn.addEventListener('click', hideExitOverlay);
   overlay.addEventListener('click', function(e) { if (e.target === overlay) hideExitOverlay(); });
