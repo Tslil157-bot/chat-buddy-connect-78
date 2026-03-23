@@ -43,18 +43,68 @@ const Subscriptions = () => {
   const [subs, setSubs] = useState<Subscription[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  const fetchSubs = async () => {
+    const { data } = await supabase
+      .from("subscriptions")
+      .select("*")
+      .order("created_at", { ascending: false });
+    setSubs((data as any) || []);
+    setLoading(false);
+  };
 
   useEffect(() => {
-    const fetchSubs = async () => {
-      const { data } = await supabase
-        .from("subscriptions")
-        .select("*")
-        .order("created_at", { ascending: false });
-      setSubs((data as any) || []);
-      setLoading(false);
-    };
     fetchSubs();
   }, []);
+
+  const activateSubscription = async (sub: Subscription) => {
+    setActionLoading(sub.id);
+    try {
+      // Update subscription to active
+      await supabase
+        .from("subscriptions")
+        .update({ status: "active", activated_at: new Date().toISOString() })
+        .eq("id", sub.id);
+
+      // Reactivate the business
+      if (sub.business_id) {
+        await supabase
+          .from("businesses")
+          .update({ is_active: true })
+          .eq("id", sub.business_id);
+      }
+
+      toast.success("המנוי הופעל והצ'אט חזר לפעולה ✅");
+      await fetchSubs();
+    } catch {
+      toast.error("שגיאה בהפעלת המנוי");
+    }
+    setActionLoading(null);
+  };
+
+  const deactivateSubscription = async (sub: Subscription) => {
+    setActionLoading(sub.id);
+    try {
+      await supabase
+        .from("subscriptions")
+        .update({ status: "expired" })
+        .eq("id", sub.id);
+
+      if (sub.business_id) {
+        await supabase
+          .from("businesses")
+          .update({ is_active: false })
+          .eq("id", sub.business_id);
+      }
+
+      toast.success("המנוי הושבת והצ'אט הופסק ⛔");
+      await fetchSubs();
+    } catch {
+      toast.error("שגיאה בהשבתת המנוי");
+    }
+    setActionLoading(null);
+  };
 
   if (authLoading) return null;
   if (!isAdmin) return <Navigate to="/dashboard" replace />;
