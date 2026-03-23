@@ -44,6 +44,73 @@ function isLightColor(hex: string): boolean {
 
 const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   const fallbackFlow = chatFlows[business.business_type as BusinessType];
+
+  // Built-in exit-intent conversion flow
+  const exitIntentSteps = useMemo<ChatStep[]>(() => [
+    {
+      id: "exit-greeting",
+      messages: [
+        "רק רגע! 👋 שמנו לב שאתה עומד לעזוב…",
+        `ל-${business.name} יש הצעה מיוחדת בשבילך!`
+      ],
+      options: [
+        { label: "מה ההצעה? 🎁", nextStepId: "exit-offer" },
+        { label: "לא תודה", nextStepId: "exit-feedback", value: "declined_offer" },
+      ],
+      collectField: "exit_response",
+    },
+    {
+      id: "exit-offer",
+      messages: [
+        "🎉 חודש ראשון חינם — ללא התחייבות!",
+        "תוכל לנסות את כל היכולות בחינם ולראות תוצאות אמיתיות. אם לא מתאים — פשוט לא ממשיכים. בלי קאץ'."
+      ],
+      options: [
+        { label: "מעניין! אשמח לשמוע עוד 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+        { label: "רגע, יש לי שאלה", nextStepId: "exit-feedback", value: "has_question" },
+      ],
+      collectField: "offer_response",
+    },
+    {
+      id: "exit-feedback",
+      messages: [
+        "לגמרי מבינים! 😊 אפשר לשאול שאלה קצרה?",
+        "מה גרם לך להסס? זה עוזר לנו להשתפר 🙏"
+      ],
+      options: [
+        { label: "המחיר גבוה 💰", nextStepId: "exit-value", value: "price" },
+        { label: "לא הבנתי מה אני מקבל", nextStepId: "exit-value", value: "unclear_value" },
+        { label: "צריך לחשוב על זה 🤔", nextStepId: "exit-value", value: "need_time" },
+        { label: "רק מסתכל 👀", nextStepId: "exit-value", value: "just_browsing" },
+      ],
+      collectField: "hesitation_reason",
+    },
+    {
+      id: "exit-value",
+      messages: [
+        "תודה על הכנות! 💪",
+        "בעלי עסקים שמשתמשים במערכת שלנו מדווחים על עלייה ממוצעת של 30% בפניות — רק בזכות זיהוי הנטישות.",
+        "רוצה לראות איך זה עובד בפועל? 🚀"
+      ],
+      options: [
+        { label: "כן! תראו לי 📲", nextStepId: "whatsapp", value: "convinced" },
+        { label: "אולי בפעם אחרת", nextStepId: "exit-end", value: "passed" },
+      ],
+      collectField: "final_decision",
+    },
+    {
+      id: "exit-end",
+      messages: [
+        "בסדר גמור! 😊 ההצעה תישאר פתוחה.",
+        "זכור — עסקים לא מאבדים לקוחות, הם פשוט לא יודעים למה הם עוזבים. 💡\n\nנשמח לראותך שוב!"
+      ],
+      options: [
+        { label: "בעצם, כן! אני רוצה לנסות 🎉", nextStepId: "whatsapp", value: "changed_mind" },
+      ],
+      collectField: "final_decision",
+    },
+  ], [business.name]);
+
   const steps = useMemo<ChatStep[]>(() => {
     const storedSteps = (business.chat_steps as unknown as ChatStep[]) || [];
     if (storedSteps.length > 0) return storedSteps;
@@ -133,33 +200,30 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     });
   }, [scrollToBottom]);
 
+  const [isExitIntentMode, setIsExitIntentMode] = useState(false);
+
   const startChat = useCallback((useReminder = false) => {
     setMessages([]);
     setCurrentStep(null);
     setCollected({});
     setIsTyping(false);
 
-    if (useReminder && business.idle_reminder_message) {
-      // Show reminder message first, then proceed to start step
-      setMessages([{ id: "reminder", text: business.idle_reminder_message, sender: "bot" }]);
-      setTimeout(() => {
-        const startStep = steps.find((step) => step.id === "start") || steps[0];
-        if (startStep) {
-          // Show start step options without repeating start messages
-          setCurrentStep(startStep);
-          scrollToBottom();
-        }
-      }, 800);
+    if (useReminder) {
+      // Use the dedicated exit-intent conversion flow
+      setIsExitIntentMode(true);
+      const firstStep = exitIntentSteps[0];
+      if (firstStep) addBotMessages(firstStep);
       return;
     }
 
+    setIsExitIntentMode(false);
     if (steps.length === 0) {
       setMessages([{ id: "welcome", text: business.welcome_message, sender: "bot" }]);
       return;
     }
     const startStep = steps.find((step) => step.id === "start") || steps[0];
     if (startStep) addBotMessages(startStep);
-  }, [business, steps, addBotMessages, scrollToBottom]);
+  }, [business, steps, exitIntentSteps, addBotMessages, scrollToBottom]);
 
   useEffect(() => {
     startChat(false);
@@ -233,12 +297,13 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       return;
     }
 
-    const nextStep = steps.find((step) => step.id === option.nextStepId);
+    const allSteps = isExitIntentMode ? exitIntentSteps : steps;
+    const nextStep = allSteps.find((step) => step.id === option.nextStepId);
     if (nextStep) {
       if (option.nextStepId === "start") setCollected({});
       addBotMessages(nextStep);
     }
-  }, [currentStep, collected, business, steps, addBotMessages, scrollToBottom]);
+  }, [currentStep, collected, business, steps, exitIntentSteps, isExitIntentMode, addBotMessages, scrollToBottom, triggerType, messages]);
 
   return (
     <div
