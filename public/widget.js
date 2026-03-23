@@ -85,7 +85,7 @@
   var btn = document.createElement('div');
   btn.id = 'chatflow-toggle';
   btn.innerHTML = chatSvg;
-  btn.style.cssText = 'position:fixed;bottom:20px;left:20px;width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:99998;box-shadow:0 8px 25px rgba(124,58,237,0.4);transition:transform 0.2s;';
+  btn.style.cssText = 'position:fixed;bottom:20px;left:20px;width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);display:none;align-items:center;justify-content:center;cursor:pointer;z-index:99998;box-shadow:0 8px 25px rgba(124,58,237,0.4);transition:transform 0.2s;';
   btn.onmouseenter = function() { btn.style.transform = 'scale(1.1)'; };
   btn.onmouseleave = function() { btn.style.transform = 'scale(1)'; };
 
@@ -189,6 +189,7 @@
 
   function openChat() {
     chatOpen = true;
+    btn.style.display = 'flex';
     container.style.display = 'block';
     setTimeout(function() {
       container.style.opacity = '1';
@@ -203,6 +204,7 @@
     container.style.transform = 'translateY(20px)';
     setTimeout(function() { container.style.display = 'none'; }, 300);
     btn.innerHTML = chatSvg;
+    btn.style.display = 'none';
   }
 
   function showExitOverlay() {
@@ -222,7 +224,9 @@
   }
 
   var pageLoadTimestamp = Date.now();
-  btn.addEventListener('click', function() { if (chatOpen) closeChat(); else openChat(); });
+  btn.addEventListener('click', function() {
+    if (chatOpen) closeChat();
+  });
   ctaBtn.addEventListener('click', function() {
     hideExitOverlay();
     setTimeout(function() {
