@@ -69,7 +69,7 @@ const TrialSignup = () => {
       }).catch(err => console.error("Category detection error:", err));
 
       setStep("success");
-      toast.success("נרשמת בהצלחה! תקופת הניסיון שלך התחילה 🎉");
+      toast.success("נרשמת בהצלחה! בדוק/י את המייל לאימות החשבון 📬");
     } catch (err: any) {
       toast.error(err.message || "שגיאה בהרשמה");
     } finally {
