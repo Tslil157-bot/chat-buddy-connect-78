@@ -204,12 +204,6 @@ const BusinessEditor = () => {
           </Button>
         </div>
       </div>
-          <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground">
-            <Save className="w-4 h-4 ml-2" />
-            {saving ? "שומר..." : "שמור שינויים"}
-          </Button>
-        </div>
-      </div>
 
       <Tabs defaultValue="settings" className="w-full">
         <TabsList className="w-full grid grid-cols-4">
