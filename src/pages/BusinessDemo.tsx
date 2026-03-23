@@ -229,9 +229,11 @@ const BusinessDemo = () => {
           businessType={businessType}
           onStartChat={() => { setWidgetOpen(true); setExitShown(true); setShowExitIntent(false); }}
           onDismiss={() => setShowExitIntent(false)}
+          customFlow={isCustom ? flow : undefined}
+          customContent={isCustom ? content : undefined}
         />
       )}
-      {widgetOpen && <ChatWidget businessType={businessType} defaultOpen={exitShown} />}
+      {widgetOpen && <ChatWidget businessType={businessType} defaultOpen={exitShown} customFlow={isCustom ? flow : undefined} />}
 
       {/* Header */}
       <header className="relative pt-14 overflow-hidden">
