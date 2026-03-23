@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Upload, Globe, Sparkles, Loader2, Check } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
-import { avatarMap } from "@/components/chat/CategoryAvatar";
+import { avatarMap, getVariantsForType, variantLabels } from "@/components/chat/CategoryAvatar";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
