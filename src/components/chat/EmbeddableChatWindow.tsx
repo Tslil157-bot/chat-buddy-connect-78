@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import type { Database } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { chatFlows, type BusinessType } from "@/data/chatFlows";
+import CategoryAvatar from "./CategoryAvatar";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
@@ -272,12 +273,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
             />
           </div>
         ) : (
-          <div
-            className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-            style={{ background: headerIconFallbackBg }}
-          >
-            <MessageCircle className="w-5 h-5" style={{ color: headerIconColor }} />
-          </div>
+          <CategoryAvatar businessType={business.business_type} size={44} className="border-2 border-white/30" />
         )}
         <div className="flex-1 min-w-0">
           <div className="font-extrabold text-lg truncate flex items-center gap-2" style={{ color: headerTextColor }}>
@@ -312,8 +308,11 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
               transition={{ type: "spring", stiffness: 300, damping: 25 }}
             >
               <div className={`flex items-end gap-2 ${msg.sender === "bot" ? "justify-end" : "justify-start flex-row-reverse"}`}>
+                {msg.sender === "bot" && (
+                  <CategoryAvatar businessType={business.business_type} size={32} />
+                )}
                 <div
-                  className="max-w-[78%] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line"
+                  className="max-w-[72%] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line"
                   style={{
                     background: msg.sender === "bot" ? botBubbleBg : business.primary_color,
                     color: msg.sender === "bot" ? business.text_color : (primaryIsLight ? "#1a1a1a" : "#fff"),
