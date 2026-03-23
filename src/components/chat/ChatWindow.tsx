@@ -132,7 +132,6 @@ const ChatWindow = ({ businessType, fullPage = false, onClose }: ChatWindowProps
           <CategoryAvatar businessType={businessType} size={44} className="border border-primary-foreground/20" />
           <div className="absolute -bottom-0.5 -left-0.5 w-3.5 h-3.5 rounded-full bg-chat-online border-2 border-primary pulse-online" />
         </div>
-        </div>
         <div className="flex-1 min-w-0 relative">
           <div className="font-bold text-sm text-primary-foreground truncate">{flow.businessName}</div>
           <div className="text-[11px] text-primary-foreground/60 flex items-center gap-1.5">
