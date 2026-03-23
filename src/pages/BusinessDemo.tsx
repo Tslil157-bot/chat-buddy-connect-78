@@ -1,13 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, Star, ShoppingCart, Heart, Truck, Shield, Clock, Phone, Zap, ChevronLeft, X } from "lucide-react";
-import type { BusinessType } from "@/data/chatFlows";
+import type { BusinessType, ChatFlow } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
 import { ChatWidget } from "@/components/chat/ChatWindow";
 import ExitIntentOverlay from "@/components/chat/ExitIntentOverlay";
 import { demoSiteContent, defaultDemoContent } from "@/data/demoSiteContent";
-import type { DemoProduct } from "@/data/demoSiteContent";
+import type { DemoSiteData, DemoProduct } from "@/data/demoSiteContent";
 
 const trustBadges = [
   { icon: Truck, text: "משלוח מהיר", sub: "עד 24 שעות" },
@@ -101,8 +101,24 @@ const BusinessDemo = () => {
   const [showExitIntent, setShowExitIntent] = useState(false);
   const [showTip, setShowTip] = useState(true);
 
+  const isCustom = type === "custom";
+  
+  // Load custom demo data from localStorage if type is "custom"
+  const customDemo = useMemo(() => {
+    if (!isCustom) return null;
+    try {
+      const stored = localStorage.getItem("customDemo");
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    return null;
+  }, [isCustom]);
+
   const businessType = type as BusinessType;
-  const flow = chatFlows[businessType];
+  const flow: ChatFlow | null = isCustom
+    ? customDemo?.chatFlow
+      ? { ...customDemo.chatFlow, businessType: "custom" as any }
+      : null
+    : chatFlows[businessType] || null;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -113,7 +129,9 @@ const BusinessDemo = () => {
     return null;
   }
 
-  const content = demoSiteContent[businessType] || defaultDemoContent;
+  const content: DemoSiteData = isCustom && customDemo?.siteContent
+    ? customDemo.siteContent
+    : (demoSiteContent[businessType] || defaultDemoContent);
   const accentHsl = content.accent;
   const glowHsl = content.accentGlow;
 
@@ -211,9 +229,11 @@ const BusinessDemo = () => {
           businessType={businessType}
           onStartChat={() => { setWidgetOpen(true); setExitShown(true); setShowExitIntent(false); }}
           onDismiss={() => setShowExitIntent(false)}
+          customFlow={isCustom ? flow : undefined}
+          customContent={isCustom ? content : undefined}
         />
       )}
-      {widgetOpen && <ChatWidget businessType={businessType} defaultOpen={exitShown} />}
+      {widgetOpen && <ChatWidget businessType={businessType} defaultOpen={exitShown} customFlow={isCustom ? flow : undefined} />}
 
       {/* Header */}
       <header className="relative pt-14 overflow-hidden">

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { MessageCircle, X, Phone, MoreVertical } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { BusinessType, ChatOption, ChatStep } from "@/data/chatFlows";
+import type { BusinessType, ChatOption, ChatStep, ChatFlow } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
 import ChatBubble from "./ChatBubble";
 import TypingIndicator from "./TypingIndicator";
@@ -18,10 +18,11 @@ interface ChatWindowProps {
   businessType: BusinessType;
   fullPage?: boolean;
   onClose?: () => void;
+  customFlow?: ChatFlow;
 }
 
-const ChatWindow = ({ businessType, fullPage = false, onClose }: ChatWindowProps) => {
-  const flow = chatFlows[businessType];
+const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow }: ChatWindowProps) => {
+  const flow = customFlow || chatFlows[businessType];
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentStep, setCurrentStep] = useState<ChatStep | null>(null);
   const [isTyping, setIsTyping] = useState(false);
@@ -197,7 +198,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose }: ChatWindowProps
 
 export default ChatWindow;
 
-export const ChatWidget = ({ businessType, defaultOpen = false }: { businessType: BusinessType; defaultOpen?: boolean }) => {
+export const ChatWidget = ({ businessType, defaultOpen = false, customFlow }: { businessType: BusinessType; defaultOpen?: boolean; customFlow?: ChatFlow }) => {
   const [open, setOpen] = useState(defaultOpen);
 
   useEffect(() => {
@@ -216,7 +217,7 @@ export const ChatWidget = ({ businessType, defaultOpen = false }: { businessType
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
           >
             <div className="relative">
-              <ChatWindow businessType={businessType} onClose={() => setOpen(false)} />
+              <ChatWindow businessType={businessType} onClose={() => setOpen(false)} customFlow={customFlow} />
             </div>
           </motion.div>
         )}

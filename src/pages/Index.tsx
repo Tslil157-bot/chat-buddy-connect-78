@@ -1,4 +1,4 @@
-import { Sparkles, Zap, MessageSquare, MousePointerClick, MousePointer, ArrowLeft, Shield, Palette, BarChart3, Globe, Bot, Clock, Smartphone, UserCheck, Code, Eye, Bell, Download, Rocket, Volume2, VolumeX, Search } from "lucide-react";
+import { Sparkles, Zap, MessageSquare, MousePointerClick, MousePointer, ArrowLeft, Shield, Palette, BarChart3, Globe, Bot, Clock, Smartphone, UserCheck, Code, Eye, Bell, Download, Rocket, Volume2, VolumeX, Search, Loader2, Wand2 } from "lucide-react";
 import PricingSection from "@/components/PricingSection";
 import { motion, useInView } from "framer-motion";
 import { useNavigate, Link } from "react-router-dom";
@@ -6,6 +6,8 @@ import { useState, useMemo, useRef, useCallback } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import { avatarMap } from "@/components/chat/CategoryAvatar";
 import nxchatLogo from "@/assets/nxchat-logo.png";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 // Avatars to showcase (pick a few representative ones)
 const showcaseAvatars = ["restaurant", "lawyer", "dental", "realestate", "beauty", "gym", "pets", "travel"];
@@ -88,6 +90,28 @@ const Index = () => {
   const [activeCategory, setActiveCategory] = useState("הכל");
   const [hoveredAvatar, setHoveredAvatar] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [generatingDemo, setGeneratingDemo] = useState(false);
+
+  const generateCustomDemo = async () => {
+    if (!searchQuery.trim() || generatingDemo) return;
+    setGeneratingDemo(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-custom-demo", {
+        body: { businessName: searchQuery.trim() },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      
+      // Store generated demo in localStorage
+      localStorage.setItem("customDemo", JSON.stringify(data));
+      navigate("/demo/custom");
+    } catch (e: any) {
+      console.error("Failed to generate demo:", e);
+      toast.error("שגיאה ביצירת הדמו, נסה שוב");
+    } finally {
+      setGeneratingDemo(false);
+    }
+  };
 
   const featuresRef = useRef(null);
   const avatarsRef = useRef(null);
@@ -615,6 +639,43 @@ const Index = () => {
             </motion.button>
           ))}
         </motion.div>
+
+        {/* Empty state - generate custom demo */}
+        {filteredTypes.length === 0 && searchQuery.trim() && (
+          <motion.div
+            className="text-center py-12"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+          >
+            <div className="p-8 rounded-2xl glass-strong border border-primary/20 max-w-md mx-auto">
+              <Wand2 className="w-10 h-10 text-primary mx-auto mb-4" />
+              <h3 className="text-lg font-black text-foreground mb-2">
+                לא מצאנו את התחום "{searchQuery}"
+              </h3>
+              <p className="text-sm text-muted-foreground mb-6">
+                אבל אנחנו יכולים ליצור לך דמו מותאם אישית עכשיו! 🚀
+              </p>
+              <button
+                onClick={generateCustomDemo}
+                disabled={generatingDemo}
+                className="px-6 py-3 rounded-xl gradient-cta text-primary-foreground font-bold text-sm shadow-float hover:shadow-glow hover:scale-[1.02] transition-all duration-300 flex items-center gap-2 mx-auto disabled:opacity-70"
+              >
+                {generatingDemo ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    יוצר דמו מותאם...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="w-4 h-4" />
+                    צור לי דמו עכשיו!
+                  </>
+                )}
+              </button>
+            </div>
+          </motion.div>
+        )}
       </div>
 
       {/* ═══════ STRONG CLOSING STATEMENT ═══════ */}
