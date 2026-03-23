@@ -10,7 +10,7 @@ import { toast } from "sonner";
 const TrialSignup = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", website: "", password: "" });
+  const [form, setForm] = useState({ name: "", email: "", website: "", password: "", businessName: "" });
   const [step, setStep] = useState<"form" | "success">("form");
 
   const handleSubmit = async (e: React.FormEvent) => {
