@@ -5,6 +5,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useState, useMemo, useRef, useCallback } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import { avatarMap } from "@/components/chat/CategoryAvatar";
+import nxchatLogo from "@/assets/nxchat-logo.png";
 
 // Avatars to showcase (pick a few representative ones)
 const showcaseAvatars = ["restaurant", "lawyer", "dental", "realestate", "beauty", "gym", "pets", "travel"];
