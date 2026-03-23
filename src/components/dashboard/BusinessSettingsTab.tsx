@@ -183,44 +183,64 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
         </div>
       </div>
 
-      {/* Avatar picker */}
-      <div>
-        <label className="text-sm font-bold mb-1 block">בחר אווטאר לצ׳אט 🎭</label>
+      {/* Avatar picker - only show relevant avatar for business type */}
+      <div className="bg-muted/50 rounded-xl border border-border p-4">
+        <label className="text-sm font-bold mb-1 block">אווטאר הצ׳אט שלך 🎭</label>
         <p className="text-xs text-muted-foreground mb-4">
-          האווטאר יופיע ליד כל הודעה בצ׳אט ויתן הרגשה אנושית. אם תעלה לוגו – הלוגו יוצג בכותרת.
+          העלה לוגו משלך <strong>או</strong> השתמש באווטאר שמותאם לתחום שלך — הוא יופיע ליד כל הודעה בצ׳אט
         </p>
-        <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-          {avatarEntries.map(([key, src, label]) => {
-            const isSelected = business.business_type === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onUpdate({ business_type: key })}
-                className={`group relative flex flex-col items-center gap-2 p-3 rounded-2xl border-2 transition-all duration-200 ${
-                  isSelected
-                    ? "border-primary bg-primary/5 ring-2 ring-primary/20 scale-[1.02]"
-                    : "border-border hover:border-primary/40 hover:bg-muted/50 hover:scale-[1.03]"
-                }`}
-              >
-                <div className={`relative w-16 h-16 rounded-2xl overflow-hidden transition-transform duration-300 group-hover:scale-110 ${
-                  isSelected ? "shadow-lg" : ""
-                }`}>
-                  <img src={src} alt={label} className="w-full h-full object-cover" />
-                  {isSelected && (
-                    <div className="absolute bottom-0 left-0 right-0 bg-primary py-0.5 flex items-center justify-center">
-                      <Check className="w-3 h-3 text-primary-foreground" />
-                    </div>
-                  )}
-                </div>
-                <span className={`text-[11px] font-medium leading-tight text-center ${
-                  isSelected ? "text-primary font-bold" : "text-muted-foreground group-hover:text-foreground"
-                }`}>
-                  {label}
-                </span>
-              </button>
-            );
-          })}
+
+        <div className="flex items-start gap-6">
+          {/* Option 1: Logo upload */}
+          <div className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
+            logoPreview ? "border-primary bg-primary/5" : "border-dashed border-border"
+          }`}>
+            <span className="text-xs font-semibold text-muted-foreground mb-1">אפשרות 1</span>
+            {logoPreview ? (
+              <img src={logoPreview} alt="Logo" className="w-20 h-20 rounded-2xl object-cover border border-border shadow-sm" />
+            ) : (
+              <div className="w-20 h-20 rounded-2xl border-2 border-dashed border-border flex items-center justify-center bg-background">
+                <Upload className="w-6 h-6 text-muted-foreground" />
+              </div>
+            )}
+            <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-sm font-medium">
+              <Upload className="w-4 h-4" /> העלה לוגו
+              <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
+            </label>
+            {logoPreview && (
+              <span className="text-[10px] text-primary font-bold">✓ לוגו נבחר</span>
+            )}
+          </div>
+
+          {/* Divider */}
+          <div className="flex flex-col items-center gap-1 pt-8">
+            <div className="w-px h-8 bg-border" />
+            <span className="text-xs font-bold text-muted-foreground">או</span>
+            <div className="w-px h-8 bg-border" />
+          </div>
+
+          {/* Option 2: Category avatar */}
+          <div className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
+            !logoPreview ? "border-primary bg-primary/5" : "border-border"
+          }`}>
+            <span className="text-xs font-semibold text-muted-foreground mb-1">אפשרות 2</span>
+            <div className="w-20 h-20 rounded-2xl overflow-hidden shadow-sm border-2 border-primary/20">
+              <img
+                src={avatarMap[business.business_type] || avatarMap.general}
+                alt={avatarLabels[business.business_type] || "אווטאר"}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <span className="text-sm font-bold text-foreground">
+              {avatarLabels[business.business_type] || business.business_type}
+            </span>
+            {!logoPreview && (
+              <span className="text-[10px] text-primary font-bold">✓ אווטאר פעיל</span>
+            )}
+            <span className="text-[10px] text-muted-foreground text-center">
+              האווטאר מותאם אוטומטית לתחום העסק שלך
+            </span>
+          </div>
         </div>
       </div>
 
