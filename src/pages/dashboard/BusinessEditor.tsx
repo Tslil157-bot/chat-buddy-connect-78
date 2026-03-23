@@ -4,15 +4,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowRight, Save, MessageSquare, Tag, Eye, Settings } from "lucide-react";
+import { ArrowRight, Save, MessageSquare, Tag, Eye, Settings, RotateCcw, Loader2, Sparkles } from "lucide-react";
 import ChatStepsEditor from "@/components/dashboard/ChatStepsEditor";
 import PromotionsEditor from "@/components/dashboard/PromotionsEditor";
 import ChatPreview from "@/components/dashboard/ChatPreview";
 import BusinessSettingsTab from "@/components/dashboard/BusinessSettingsTab";
 import type { Database } from "@/integrations/supabase/types";
 import type { Promotion } from "@/components/dashboard/PromotionsEditor";
-import { chatFlows, type BusinessType } from "@/data/chatFlows";
-import { RotateCcw } from "lucide-react";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
@@ -30,12 +28,15 @@ const BusinessEditor = () => {
   const [business, setBusiness] = useState<Business | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [regenerating, setRegenerating] = useState(false);
   const [chatSteps, setChatSteps] = useState<ChatStep[]>([]);
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [liveColors, setLiveColors] = useState<{ primary_color: string; secondary_color: string; background_color: string; text_color: string } | null>(null);
+  const [categoryLabel, setCategoryLabel] = useState<string>("");
+  const [categoryEmoji, setCategoryEmoji] = useState<string>("");
 
   useEffect(() => {
-    const fetch = async () => {
+    const fetchData = async () => {
       if (!id) return;
       const { data, error } = await supabase.from("businesses").select("*").eq("id", id).single();
       if (error || !data) {
@@ -45,27 +46,27 @@ const BusinessEditor = () => {
       }
       setBusiness(data);
       const existingSteps = (data.chat_steps as unknown as ChatStep[]) || [];
-      // Auto-populate with defaults from chatFlows if empty
-      if (existingSteps.length === 0 && data.business_type) {
-        const flow = chatFlows[data.business_type as BusinessType];
-        if (flow) {
-          const defaultSteps: ChatStep[] = flow.steps.map(s => ({
-            id: s.id,
-            messages: [...s.messages],
-            options: s.options.map(o => ({ label: o.label, nextStepId: o.nextStepId, value: o.value })),
-            collectField: s.collectField,
-          }));
-          setChatSteps(defaultSteps);
-        } else {
-          setChatSteps(existingSteps);
-        }
-      } else {
-        setChatSteps(existingSteps);
-      }
+      setChatSteps(existingSteps);
       setPromotions((data.promotions as unknown as Promotion[]) || []);
+
+      // Fetch category label
+      if (data.business_type && data.business_type !== "general") {
+        const { data: catData } = await supabase
+          .from("business_categories")
+          .select("label, emoji")
+          .eq("value", data.business_type)
+          .single();
+        if (catData) {
+          setCategoryLabel(catData.label);
+          setCategoryEmoji(catData.emoji);
+        } else {
+          setCategoryLabel(data.business_type);
+        }
+      }
+
       setLoading(false);
     };
-    fetch();
+    fetchData();
   }, [id]);
 
   const handleSave = async () => {
@@ -112,41 +113,90 @@ const BusinessEditor = () => {
     );
   }
 
-  const loadDefaults = () => {
+  const loadDefaults = async () => {
     if (!business) return;
-    const flow = chatFlows[business.business_type as BusinessType];
-    if (!flow) {
-      toast({ title: "אין תבנית ברירת מחדל לסוג עסק זה", variant: "destructive" });
+
+    // Get the website from subscription
+    const { data: sub } = await supabase
+      .from("subscriptions")
+      .select("customer_website")
+      .eq("business_id", business.id)
+      .single();
+
+    const website = sub?.customer_website;
+    if (!website) {
+      toast({ title: "לא נמצא אתר משויך לעסק", description: "הוסף כתובת אתר כדי לייצר תבנית ברירת מחדל", variant: "destructive" });
       return;
     }
-    const defaultSteps: ChatStep[] = flow.steps.map(s => ({
-      id: s.id,
-      messages: [...s.messages],
-      options: s.options.map(o => ({ label: o.label, nextStepId: o.nextStepId, value: o.value })),
-      collectField: s.collectField,
-    }));
-    setChatSteps(defaultSteps);
-    toast({ title: "תבנית ברירת מחדל נטענה ✅" });
+
+    setRegenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("detect-business-category", {
+        body: { url: website, user_id: business.owner_id },
+      });
+
+      if (error) throw error;
+
+      // Refetch the business to get updated chat_steps
+      const { data: refreshed } = await supabase.from("businesses").select("*").eq("id", business.id).single();
+      if (refreshed) {
+        setBusiness(refreshed);
+        setChatSteps((refreshed.chat_steps as unknown as ChatStep[]) || []);
+        if (refreshed.business_type && refreshed.business_type !== "general") {
+          const { data: catData } = await supabase
+            .from("business_categories")
+            .select("label, emoji")
+            .eq("value", refreshed.business_type)
+            .single();
+          if (catData) {
+            setCategoryLabel(catData.label);
+            setCategoryEmoji(catData.emoji);
+          }
+        }
+      }
+
+      toast({ title: "תבנית ברירת מחדל נטענה מחדש! ✅", description: data?.chat_steps_generated ? "שלבי שיחה חדשים נוצרו" : undefined });
+    } catch (err: any) {
+      toast({ title: "שגיאה בטעינת ברירת מחדל", description: err.message, variant: "destructive" });
+    } finally {
+      setRegenerating(false);
+    }
   };
 
   if (!business) return null;
 
   return (
     <div className="space-y-4" dir="rtl">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard/businesses")}>
             <ArrowRight className="w-5 h-5" />
           </Button>
           <div>
-            <h1 className="text-xl font-bold text-foreground">{business.name}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-bold text-foreground">{business.name}</h1>
+              {categoryLabel && (
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+                  {categoryEmoji} {categoryLabel}
+                </span>
+              )}
+            </div>
             <p className="text-sm text-muted-foreground">ניהול תוכן הצ'אט</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={loadDefaults} variant="outline" size="sm">
-            <RotateCcw className="w-4 h-4 ml-1" />
-            טען ברירת מחדל
+          <Button onClick={loadDefaults} variant="outline" size="sm" disabled={regenerating}>
+            {regenerating ? (
+              <>
+                <Loader2 className="w-4 h-4 ml-1 animate-spin" />
+                מייצר מחדש...
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4 ml-1" />
+                טען ברירת מחדל
+              </>
+            )}
           </Button>
           <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground">
             <Save className="w-4 h-4 ml-2" />
