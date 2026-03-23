@@ -172,7 +172,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose }: ChatWindowProps
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ type: "spring", stiffness: 300, damping: 25 }}
             >
-              <ChatBubble text={msg.text} sender={msg.sender} businessEmoji={flow.businessEmoji} />
+              <ChatBubble text={msg.text} sender={msg.sender} businessType={businessType} />
             </motion.div>
           ))}
         </AnimatePresence>
