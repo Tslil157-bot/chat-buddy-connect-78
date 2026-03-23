@@ -126,21 +126,22 @@ const Index = () => {
         </motion.div>
 
         <motion.h1
-          className="text-5xl sm:text-7xl lg:text-8xl font-black mb-7 leading-[1.05] tracking-tight font-display"
+          className="text-4xl sm:text-6xl lg:text-7xl font-black mb-7 leading-[1.1] tracking-tight font-display"
           initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }}
         >
-          <span className="text-foreground">הפוך כל גולש</span>
+          <span className="text-foreground">גלה למה לקוחות עוזבים</span>
           <br />
-          <span className="text-gradient">ללקוח משלם</span>
+          <span className="text-foreground">את האתר שלך — </span>
+          <span className="text-gradient">והפוך אותם לפניות</span>
         </motion.h1>
 
         <motion.p
-          className="text-muted-foreground text-lg sm:text-2xl max-w-3xl mx-auto mb-10 leading-relaxed font-medium"
+          className="text-muted-foreground text-base sm:text-xl max-w-3xl mx-auto mb-10 leading-relaxed font-medium"
           initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
         >
-          צ׳אט מכירתי אוטומטי שעובד <strong className="text-foreground">24/7</strong> — הלקוח רק לוחץ על תשובות מוכנות
+          הצ׳אט מזהה מתי משתמש עומד לעזוב, שואל את השאלות הנכונות ואוסף מידע אמיתי
           <br className="hidden sm:block" />
-          והמערכת מובילה אותו עד לסגירה ב-<strong className="text-foreground">WhatsApp</strong>
+          — כדי שתדע בדיוק <strong className="text-foreground">מה מונע ממנו להשאיר פרטים</strong>
         </motion.p>
 
         {/* CTA buttons */}
@@ -148,13 +149,16 @@ const Index = () => {
           className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
           initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
         >
-          <button
-            onClick={() => navigate("/trial-signup")}
-            className="px-8 py-4 rounded-2xl gradient-cta text-primary-foreground font-bold text-lg shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300 flex items-center gap-2"
-          >
-            <Rocket className="w-5 h-5" />
-            התחל חינם ל-30 יום
-          </button>
+          <div className="flex flex-col items-center">
+            <button
+              onClick={() => navigate("/trial-signup")}
+              className="px-8 py-4 rounded-2xl gradient-cta text-primary-foreground font-bold text-lg shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300 flex items-center gap-2"
+            >
+              <Rocket className="w-5 h-5" />
+              התחל חינם ל-30 יום
+            </button>
+            <p className="text-xs text-muted-foreground mt-2 font-medium">ללא כרטיס אשראי • הפעלה תוך 2 דקות</p>
+          </div>
           <a
             href="#demos"
             className="px-8 py-4 rounded-2xl glass text-foreground font-bold text-lg hover:glass-strong transition-all duration-300 flex items-center gap-2"
@@ -178,6 +182,99 @@ const Index = () => {
           ))}
         </motion.div>
       </div>
+
+      {/* ═══════ DIFFERENTIATION BANNER ═══════ */}
+      <motion.section
+        className="relative z-10 max-w-3xl mx-auto px-4 py-6"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+      >
+        <div className="p-6 rounded-2xl glass-strong border border-primary/30 text-center glow-ring">
+          <p className="text-lg sm:text-2xl font-black text-foreground">
+            לא עוד צ׳אט — <span className="text-gradient">מערכת שמראה לך איפה ולמה אתה מאבד לקוחות</span>
+          </p>
+        </div>
+      </motion.section>
+
+      {/* ═══════ REINFORCEMENT ═══════ */}
+      <motion.p
+        className="relative z-10 text-center text-base sm:text-lg font-bold text-primary max-w-2xl mx-auto px-4 py-4"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+      >
+        "תפסיק לנחש — תתחיל לדעת"
+      </motion.p>
+
+      {/* ═══════ 3-STEP VALUE PROCESS ═══════ */}
+      <section className="relative z-10 max-w-4xl mx-auto px-4 py-16">
+        <motion.div
+          className="text-center mb-10"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          <h2 className="text-3xl sm:text-5xl font-black mb-4 font-display">
+            <span className="text-foreground">איך זה </span>
+            <span className="text-gradient">עובד בפועל?</span>
+          </h2>
+        </motion.div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          {[
+            { step: "1", icon: Eye, title: "מזהה נטישה בזמן אמת", desc: "המערכת מזהה כשגולש עומד לעזוב את האתר — ומפעילה את הצ׳אט ברגע הנכון." },
+            { step: "2", icon: MessageSquare, title: "שואל למה הוא עוזב", desc: "שאלות ממוקדות שחושפות את הסיבה האמיתית — מחיר? חוסר מידע? היסוס?" },
+            { step: "3", icon: BarChart3, title: "תובנות שמביאות פניות", desc: "מקבל דאטה אמיתי על מה מונע מלקוחות להשאיר פרטים — ומשפר את ההצעה." },
+          ].map((item, i) => (
+            <motion.div
+              key={item.step}
+              className="relative flex flex-col items-center text-center p-6 rounded-2xl glass-strong"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: i * 0.12 }}
+            >
+              <div className="w-12 h-12 rounded-full gradient-cta flex items-center justify-center text-primary-foreground font-black text-lg mb-4 shadow-float">
+                {item.step}
+              </div>
+              <item.icon className="w-6 h-6 text-primary mb-3" />
+              <h3 className="text-base font-extrabold text-foreground mb-2">{item.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* ═══════ SOCIAL PROOF EXAMPLE ═══════ */}
+      <motion.section
+        className="relative z-10 max-w-3xl mx-auto px-4 py-10"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+      >
+        <div className="p-6 rounded-2xl glass-strong border border-border text-center">
+          <p className="text-sm text-muted-foreground mb-3 font-bold">📊 דוגמה אמיתית</p>
+          <p className="text-base sm:text-lg text-foreground leading-relaxed">
+            משתמש כתב: <strong className="text-primary">"יקר לי"</strong> → בעל האתר שינה את ההצעה → 
+            <strong className="text-gradient"> עלייה של 40% בפניות</strong>
+          </p>
+        </div>
+      </motion.section>
+
+      {/* ═══════ REINFORCEMENT 2 ═══════ */}
+      <motion.p
+        className="relative z-10 text-center text-base sm:text-lg font-bold text-primary max-w-2xl mx-auto px-4 py-4"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+      >
+        "הפוך נטישות להזדמנויות"
+      </motion.p>
 
       {/* ═══════ VIDEO SECTION ═══════ */}
       <section className="relative z-10 max-w-4xl mx-auto px-4 py-16">
@@ -392,6 +489,17 @@ const Index = () => {
         </div>
       </section>
 
+      {/* ═══════ REINFORCEMENT 3 ═══════ */}
+      <motion.p
+        className="relative z-10 text-center text-base sm:text-lg font-bold text-primary max-w-2xl mx-auto px-4 py-6"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+      >
+        "דאטה אמיתי במקום השערות"
+      </motion.p>
+
       {/* ═══════ EXIT INTENT CTA ═══════ */}
       <motion.div
         className="relative z-10 max-w-lg mx-auto px-4 mb-8"
@@ -485,6 +593,21 @@ const Index = () => {
         </motion.div>
       </div>
 
+      {/* ═══════ STRONG CLOSING STATEMENT ═══════ */}
+      <motion.section
+        className="relative z-10 max-w-3xl mx-auto px-4 py-10 text-center"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6 }}
+      >
+        <div className="p-8 rounded-2xl glass-strong border border-primary/20">
+          <p className="text-xl sm:text-2xl font-black text-foreground leading-relaxed">
+            עסקים לא מאבדים לקוחות — <span className="text-gradient">הם פשוט לא יודעים למה הם עוזבים</span>
+          </p>
+        </div>
+      </motion.section>
+
       {/* ═══════ FINAL CTA ═══════ */}
       <section className="relative z-10 max-w-3xl mx-auto px-4 py-20 text-center">
         <motion.div
@@ -507,8 +630,8 @@ const Index = () => {
             <Rocket className="w-6 h-6" />
             התחל חינם עכשיו — 30 יום ניסיון
           </button>
-          <p className="text-sm text-muted-foreground mt-4">
-            ללא כרטיס אשראי • ביטול בכל עת • תמיכה מלאה
+          <p className="text-xs text-muted-foreground mt-3 font-medium">
+            ללא כרטיס אשראי • הפעלה תוך 2 דקות • ביטול בכל עת
           </p>
         </motion.div>
       </section>
