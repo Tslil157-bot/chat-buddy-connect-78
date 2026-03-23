@@ -78,14 +78,6 @@ const VideoWithSound = () => {
         playsInline
         className="w-full aspect-video object-cover"
       />
-      <audio ref={audioRef} src="/bg-music.mp3" loop preload="auto" />
-      <button
-        onClick={toggleMute}
-        className="absolute bottom-4 left-4 p-3 rounded-full glass-strong text-foreground hover:scale-110 transition-all duration-200 opacity-70 group-hover:opacity-100"
-        aria-label={isMuted ? "הפעל קול" : "השתק"}
-      >
-        {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-      </button>
     </motion.div>
   );
 };
