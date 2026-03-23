@@ -93,13 +93,79 @@ const ProductCard = ({ product, index, accentHsl }: { product: DemoProduct; inde
   </motion.div>
 );
 
+const IDLE_TIMEOUT = 45_000; // 45 seconds of inactivity
+const SCROLL_UP_THRESHOLD = 300; // px scrolled up quickly = intent to leave
+
 const BusinessDemo = () => {
   const { type } = useParams<{ type: string }>();
   const navigate = useNavigate();
   const [widgetOpen, setWidgetOpen] = useState(false);
   const [exitShown, setExitShown] = useState(false);
   const [showExitIntent, setShowExitIntent] = useState(false);
-  const [showTip, setShowTip] = useState(true);
+  const [showTip, setShowTip] = useState(false); // disabled tip popup
+  const [exitTriggered, setExitTriggered] = useState(false);
+
+  // Exit intent detection: mouse leave top, rapid scroll up, idle timeout
+  useEffect(() => {
+    if (exitTriggered) return;
+
+    let idleTimer: ReturnType<typeof setTimeout>;
+    let lastScrollY = window.scrollY;
+    let lastScrollTime = Date.now();
+
+    const triggerExit = () => {
+      if (exitTriggered) return;
+      setExitTriggered(true);
+      setShowExitIntent(true);
+    };
+
+    // 1. Mouse leaves toward top of viewport (desktop)
+    const handleMouseLeave = (e: MouseEvent) => {
+      if (e.clientY <= 5) {
+        triggerExit();
+      }
+    };
+
+    // 2. Rapid scroll up — user scrolling back to top quickly (intent to leave)
+    const handleScroll = () => {
+      const now = Date.now();
+      const dy = lastScrollY - window.scrollY; // positive = scrolling up
+      const dt = now - lastScrollTime;
+
+      if (dy > SCROLL_UP_THRESHOLD && dt < 500 && window.scrollY < 200) {
+        triggerExit();
+      }
+
+      lastScrollY = window.scrollY;
+      lastScrollTime = now;
+    };
+
+    // 3. Idle timeout — no interaction for a while
+    const resetIdle = () => {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(triggerExit, IDLE_TIMEOUT);
+    };
+
+    // Start idle timer
+    resetIdle();
+
+    document.addEventListener("mouseleave", handleMouseLeave);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("mousemove", resetIdle, { passive: true });
+    document.addEventListener("touchstart", resetIdle, { passive: true });
+    document.addEventListener("click", resetIdle, { passive: true });
+    document.addEventListener("keydown", resetIdle, { passive: true });
+
+    return () => {
+      clearTimeout(idleTimer);
+      document.removeEventListener("mouseleave", handleMouseLeave);
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("mousemove", resetIdle);
+      document.removeEventListener("touchstart", resetIdle);
+      document.removeEventListener("click", resetIdle);
+      document.removeEventListener("keydown", resetIdle);
+    };
+  }, [exitTriggered]);
 
   const isCustom = type === "custom";
   
