@@ -91,12 +91,13 @@ Rules for category:
 
 Rules for chat_steps:
 1. Generate 5-8 steps in Hebrew including a "start" step and a final "summary" step
-2. Each step has: id, messages (array of strings), options (array of {label, value?, nextStepId}), optional collectField, optional isFinal
+2. Each step has: id (string), messages (array of strings), options (array of {label, value?, nextStepId}), optional collectField (MUST be a simple string like "name" or "interest", NOT an object)
 3. The flow should guide the visitor toward contacting via WhatsApp
 4. Use relevant emojis in messages and option labels
 5. Make it specific to the business type (e.g., for a restaurant: menu, delivery, reservation)
 6. The final step should have isFinal: true and include a WhatsApp option with nextStepId: "whatsapp"
 7. Include a "human" step for talking to a representative
+8. IMPORTANT: collectField must be a simple string (e.g. "service_type"), NEVER an object
 
 Also generate:
 - welcome_message: A greeting in Hebrew with emoji, mentioning the business name from the website
