@@ -5,6 +5,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useState, useMemo, useRef, useCallback } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import { avatarMap } from "@/components/chat/CategoryAvatar";
+import nxchatLogo from "@/assets/nxchat-logo.png";
 
 // Avatars to showcase (pick a few representative ones)
 const showcaseAvatars = ["restaurant", "lawyer", "dental", "realestate", "beauty", "gym", "pets", "travel"];
@@ -70,7 +71,7 @@ const VideoWithSound = () => {
     >
       <video
         ref={videoRef}
-        src="/chatflow-sales.mp4?v=2"
+        src="/chatflow-sales.mp4?v=3"
         autoPlay
         muted
         loop
@@ -119,7 +120,12 @@ const Index = () => {
       <div className="fixed bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-brand-pink/5 blur-[100px] pointer-events-none animate-pulse-glow" style={{ animationDelay: "1s" }} />
 
       {/* ═══════ HERO ═══════ */}
-      <div className="relative z-10 max-w-5xl mx-auto px-4 pt-16 pb-8 text-center">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 pt-10 pb-8 text-center">
+        {/* Logo */}
+        <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
+          <img src={nxchatLogo} alt="NXCHAT" className="h-16 sm:h-20 mx-auto mb-6" />
+        </motion.div>
+
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full glass text-base font-bold mb-8 glow-ring">
             <Sparkles className="w-5 h-5 text-primary" />
@@ -193,7 +199,7 @@ const Index = () => {
           <h2 className="text-3xl sm:text-4xl font-black text-foreground mb-3">
             🎬 ראה איך זה עובד
           </h2>
-          <p className="text-muted-foreground text-lg">צפה בסרטון קצר שמראה למה עסקים בוחרים ב-ChatFlow</p>
+          <p className="text-muted-foreground text-lg">צפה בסרטון קצר שמראה למה עסקים בוחרים ב-NXCHAT</p>
         </motion.div>
         <VideoWithSound />
       </section>
