@@ -93,55 +93,29 @@ const TrialSignup = () => {
           <p className="text-muted-foreground mb-6">הכל מוכן — בואו נתחיל בכמה צעדים פשוטים</p>
 
           <div className="glass-strong rounded-2xl p-5 mb-6 text-right space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center shrink-0 mt-0.5">
-                <span className="text-primary-foreground font-bold text-sm">1</span>
-              </div>
-              <div>
-                <p className="font-bold text-foreground">אמת/י את המייל שלך 📬</p>
-                <p className="text-sm text-muted-foreground">שלחנו מייל אימות ל-<span className="text-primary font-bold" dir="ltr">{form.email}</span>. לחץ/י על הלינק באימייל כדי לאשר.</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center shrink-0 mt-0.5">
-                <span className="text-primary-foreground font-bold text-sm">2</span>
-              </div>
-              <div>
-                <p className="font-bold text-foreground">התחבר/י לדשבורד 🖥️</p>
-                <p className="text-sm text-muted-foreground">אחרי האימות, היכנס/י לדשבורד עם המייל והסיסמה שבחרת.</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center shrink-0 mt-0.5">
-                <span className="text-primary-foreground font-bold text-sm">3</span>
-              </div>
-              <div>
-                <p className="font-bold text-foreground">הצ׳אט כבר מוכן! 🤖</p>
-                <p className="text-sm text-muted-foreground">המערכת סרקה את האתר שלך וזיהתה את תחום העסק. צ׳אט מותאם אישית כבר מחכה לך בדשבורד — הכל אוטומטי!</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center shrink-0 mt-0.5">
-                <span className="text-primary-foreground font-bold text-sm">4</span>
-              </div>
-              <div>
-                <p className="font-bold text-foreground">התקן/י את הסקריפט באתר 🔌</p>
-                <p className="text-sm text-muted-foreground">בדשבורד תמצא/י קוד הטמעה פשוט — פשוט העתק/י והדבק/י אותו באתר שלך. תוך דקה הצ׳אט יהיה פעיל!</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-accent/30 flex items-center justify-center shrink-0 mt-0.5">
-                <Check className="w-4 h-4 text-primary" />
-              </div>
-              <div>
-                <p className="font-bold text-foreground">זהו! הלידים מתחילים לזרום 🚀</p>
-                <p className="text-sm text-muted-foreground">מרגע שהסקריפט באתר — כל גולש יקבל צ׳אט חכם שמוביל אותו לוואטסאפ שלך.</p>
-              </div>
-            </div>
+            {[
+              { num: "1", icon: null, title: "אמת/י את המייל שלך 📬", desc: <>שלחנו מייל אימות ל-<span className="text-primary font-bold" dir="ltr">{form.email}</span>. לחץ/י על הלינק באימייל כדי לאשר.</> },
+              { num: "2", icon: null, title: "התחבר/י לדשבורד 🖥️", desc: "אחרי האימות, היכנס/י לדשבורד עם המייל והסיסמה שבחרת." },
+              { num: "3", icon: null, title: "הצ׳אט כבר מוכן! 🤖", desc: "המערכת סרקה את האתר שלך וזיהתה את תחום העסק. צ׳אט מותאם אישית כבר מחכה לך בדשבורד — הכל אוטומטי!" },
+              { num: "4", icon: null, title: "התקן/י את הסקריפט באתר 🔌", desc: "בדשבורד תמצא/י קוד הטמעה פשוט — פשוט העתק/י והדבק/י אותו באתר שלך. תוך דקה הצ׳אט יהיה פעיל!" },
+              { num: null, icon: <Check className="w-4 h-4 text-primary" />, title: "זהו! הלידים מתחילים לזרום 🚀", desc: "מרגע שהסקריפט באתר — כל גולש יקבל צ׳אט חכם שמוביל אותו לוואטסאפ שלך." },
+            ].map((item, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 + i * 0.25, duration: 0.4, ease: "easeOut" }}
+                className="flex items-start gap-3"
+              >
+                <div className={`w-8 h-8 rounded-full ${item.num ? "gradient-primary" : "bg-accent/30"} flex items-center justify-center shrink-0 mt-0.5`}>
+                  {item.num ? <span className="text-primary-foreground font-bold text-sm">{item.num}</span> : item.icon}
+                </div>
+                <div>
+                  <p className="font-bold text-foreground">{item.title}</p>
+                  <p className="text-sm text-muted-foreground">{item.desc}</p>
+                </div>
+              </motion.div>
+            ))}
           </div>
 
           <div className="space-y-3">
