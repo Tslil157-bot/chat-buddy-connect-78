@@ -299,7 +299,7 @@ const BusinessDemo = () => {
           customContent={isCustom ? content : undefined}
         />
       )}
-      {widgetOpen && <ChatWidget businessType={businessType} defaultOpen={exitShown} customFlow={isCustom ? flow : undefined} />}
+      {exitShown && <ChatWidget businessType={businessType} defaultOpen={true} customFlow={isCustom ? flow : undefined} />}
 
       {/* Header */}
       <header className="relative pt-14 overflow-hidden">
