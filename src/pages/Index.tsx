@@ -126,21 +126,22 @@ const Index = () => {
         </motion.div>
 
         <motion.h1
-          className="text-5xl sm:text-7xl lg:text-8xl font-black mb-7 leading-[1.05] tracking-tight font-display"
+          className="text-4xl sm:text-6xl lg:text-7xl font-black mb-7 leading-[1.1] tracking-tight font-display"
           initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }}
         >
-          <span className="text-foreground">הפוך כל גולש</span>
+          <span className="text-foreground">גלה למה לקוחות עוזבים</span>
           <br />
-          <span className="text-gradient">ללקוח משלם</span>
+          <span className="text-foreground">את האתר שלך — </span>
+          <span className="text-gradient">והפוך אותם לפניות</span>
         </motion.h1>
 
         <motion.p
-          className="text-muted-foreground text-lg sm:text-2xl max-w-3xl mx-auto mb-10 leading-relaxed font-medium"
+          className="text-muted-foreground text-base sm:text-xl max-w-3xl mx-auto mb-10 leading-relaxed font-medium"
           initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
         >
-          צ׳אט מכירתי אוטומטי שעובד <strong className="text-foreground">24/7</strong> — הלקוח רק לוחץ על תשובות מוכנות
+          הצ׳אט מזהה מתי משתמש עומד לעזוב, שואל את השאלות הנכונות ואוסף מידע אמיתי
           <br className="hidden sm:block" />
-          והמערכת מובילה אותו עד לסגירה ב-<strong className="text-foreground">WhatsApp</strong>
+          — כדי שתדע בדיוק <strong className="text-foreground">מה מונע ממנו להשאיר פרטים</strong>
         </motion.p>
 
         {/* CTA buttons */}
