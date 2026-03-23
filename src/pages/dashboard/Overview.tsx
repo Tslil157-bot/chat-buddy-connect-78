@@ -133,7 +133,7 @@ const Overview = () => {
       </div>
 
       {/* Embed status */}
-      {!loading && businesses.length > 0 && (
+      {!loading && !isAdmin && businesses.length > 0 && (
         <div className={`rounded-xl border p-4 flex items-center gap-4 ${
           hasLeads
             ? "bg-green-500/10 border-green-500/30"
