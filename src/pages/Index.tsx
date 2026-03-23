@@ -89,7 +89,7 @@ const VideoWithSound = () => {
   );
 };
 
-
+const Index = () => {
   const navigate = useNavigate();
   const { categories: dbCategories, loading } = useCategories();
   const [activeCategory, setActiveCategory] = useState("הכל");
