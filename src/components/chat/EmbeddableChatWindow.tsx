@@ -297,12 +297,13 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       return;
     }
 
-    const nextStep = steps.find((step) => step.id === option.nextStepId);
+    const allSteps = isExitIntentMode ? exitIntentSteps : steps;
+    const nextStep = allSteps.find((step) => step.id === option.nextStepId);
     if (nextStep) {
       if (option.nextStepId === "start") setCollected({});
       addBotMessages(nextStep);
     }
-  }, [currentStep, collected, business, steps, addBotMessages, scrollToBottom]);
+  }, [currentStep, collected, business, steps, exitIntentSteps, isExitIntentMode, addBotMessages, scrollToBottom, triggerType, messages]);
 
   return (
     <div
