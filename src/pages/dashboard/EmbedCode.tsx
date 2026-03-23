@@ -95,16 +95,14 @@ const platformGuides: PlatformGuide[] = [
 const EmbedCode = () => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [businesses, setBusinesses] = useState<Business[]>([]);
-  const [selected, setSelected] = useState<string>("");
+  const [business, setBusiness] = useState<Business | null>(null);
   const [copied, setCopied] = useState(false);
   const [expandedPlatform, setExpandedPlatform] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("businesses").select("id, name, logo_url, primary_color, business_type").eq("is_active", true).then(({ data }) => {
-      setBusinesses(data || []);
-      if (data && data.length > 0) setSelected(data[0].id);
+    supabase.from("businesses").select("id, name, logo_url, primary_color, business_type").eq("owner_id", user.id).eq("is_active", true).limit(1).single().then(({ data }) => {
+      setBusiness(data || null);
     });
   }, [user]);
 
@@ -127,7 +125,7 @@ const EmbedCode = () => {
     { icon: Shield, title: "קל להטמעה", desc: "שורת קוד אחת – והצ'אט באוויר" },
   ];
 
-  if (businesses.length === 0) {
+  if (!business) {
     return (
       <div className="space-y-6" dir="rtl">
         <h1 className="text-2xl font-bold text-foreground">הטמעת צ'אט חכם</h1>
@@ -175,48 +173,38 @@ const EmbedCode = () => {
         ))}
       </div>
 
-      {/* Business selector + code */}
+      {/* Business name + code */}
       <div className="bg-card border border-border rounded-xl p-5 space-y-4">
-        <div>
-          <label className="text-sm font-medium mb-1.5 block text-foreground">בחר עסק</label>
-          <select
-            value={selected}
-            onChange={(e) => setSelected(e.target.value)}
-            className="w-full max-w-sm h-10 rounded-md border border-input bg-background px-3 text-sm"
-          >
-            {businesses.map((b) => (
-              <option key={b.id} value={b.id}>{b.name}</option>
-            ))}
-          </select>
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-foreground">עסק:</span>
+          <span className="text-sm font-bold text-primary">{business.name}</span>
         </div>
 
-        {selected && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-foreground flex items-center gap-2">
-                <Code className="w-4 h-4 text-muted-foreground" />
-                קוד הטמעה
-              </h3>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => copyCode(scriptCode(selected))}
-                className="glow-ring"
-              >
-                {copied ? <Check className="w-4 h-4 ml-1" /> : <Copy className="w-4 h-4 ml-1" />}
-                {copied ? "הועתק!" : "העתק קוד"}
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              🌐 <strong>לכל האתר:</strong> הדבק בתוך <code className="bg-secondary px-1.5 py-0.5 rounded text-accent-foreground">{'<head>'}</code> לפני <code className="bg-secondary px-1.5 py-0.5 rounded text-accent-foreground">{'</head>'}</code> בקובץ ה-Header/Layout הגלובלי
-              <br />
-              📄 <strong>לעמוד ספציפי:</strong> הדבק בתוך <code className="bg-secondary px-1.5 py-0.5 rounded text-accent-foreground">{'<body>'}</code> של אותו עמוד בלבד
-            </p>
-            <pre className="bg-secondary rounded-lg p-4 text-xs overflow-x-auto border border-border" dir="ltr">
-              <code>{scriptCode(selected)}</code>
-            </pre>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold text-foreground flex items-center gap-2">
+              <Code className="w-4 h-4 text-muted-foreground" />
+              קוד הטמעה
+            </h3>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => copyCode(scriptCode(business.id))}
+              className="glow-ring"
+            >
+              {copied ? <Check className="w-4 h-4 ml-1" /> : <Copy className="w-4 h-4 ml-1" />}
+              {copied ? "הועתק!" : "העתק קוד"}
+            </Button>
           </div>
-        )}
+          <p className="text-xs text-muted-foreground">
+            🌐 <strong>לכל האתר:</strong> הדבק בתוך <code className="bg-secondary px-1.5 py-0.5 rounded text-accent-foreground">{'<head>'}</code> לפני <code className="bg-secondary px-1.5 py-0.5 rounded text-accent-foreground">{'</head>'}</code> בקובץ ה-Header/Layout הגלובלי
+            <br />
+            📄 <strong>לעמוד ספציפי:</strong> הדבק בתוך <code className="bg-secondary px-1.5 py-0.5 rounded text-accent-foreground">{'<body>'}</code> של אותו עמוד בלבד
+          </p>
+          <pre className="bg-secondary rounded-lg p-4 text-xs overflow-x-auto border border-border" dir="ltr">
+            <code>{scriptCode(business.id)}</code>
+          </pre>
+        </div>
       </div>
 
       {/* Animated Demo */}
