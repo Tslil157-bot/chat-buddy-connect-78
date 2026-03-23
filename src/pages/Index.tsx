@@ -146,22 +146,7 @@ const Index = () => {
           </h2>
           <p className="text-muted-foreground text-lg">צפה בסרטון קצר שמראה למה עסקים בוחרים ב-ChatFlow</p>
         </motion.div>
-        <motion.div
-          className="rounded-2xl overflow-hidden border border-border shadow-float"
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-        >
-          <video
-            src="/chatflow-sales.mp4?v=2"
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="w-full aspect-video object-cover"
-          />
-        </motion.div>
+        <VideoWithSound />
       </section>
 
       {/* ═══════ AVATAR SHOWCASE ═══════ */}
