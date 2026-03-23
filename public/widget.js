@@ -144,7 +144,7 @@
   var subEl = document.createElement('p');
   subEl.className = 'cf-exit-sub';
   subEl.style.cssText = 'font-size:14px;color:#6b7280;margin:0 0 20px;line-height:1.6;';
-  subEl.textContent = 'לפני שתלך — בחר מה מעניין אותך:';
+  subEl.textContent = 'מה מעניין אותך?';
 
   // CTA buttons container
   var btnsContainer = document.createElement('div');
