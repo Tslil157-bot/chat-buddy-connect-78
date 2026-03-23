@@ -48,6 +48,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
       ],
       options: [
         { label: "מעולה, אני רוצה לשמוע עוד 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+        { label: "בואו נתחיל הזמנה 🛒", nextStepId: "start", value: "start_order" },
         { label: "יש לי עוד שאלה", nextStepId: "exit-feedback", value: "has_question" },
       ],
       collectField: "offer_response",
