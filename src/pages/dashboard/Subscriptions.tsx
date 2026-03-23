@@ -185,6 +185,7 @@ const Subscriptions = () => {
                 <TableHead className="text-right">
                   <span className="flex items-center gap-1.5"><Globe className="w-3.5 h-3.5" /> אתר</span>
                 </TableHead>
+                <TableHead className="text-right">פעולות</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -209,7 +210,7 @@ const Subscriptions = () => {
                           {daysLeft > 0 ? `${daysLeft} ימים` : "מסתיים היום"}
                         </span>
                       ) : sub.status === "active" ? (
-                        <span className="text-sm text-green-400">—</span>
+                        <span className="text-sm text-emerald-500">—</span>
                       ) : (
                         <span className="text-sm text-muted-foreground">הסתיים</span>
                       )}
@@ -221,6 +222,30 @@ const Subscriptions = () => {
                         </a>
                       ) : (
                         <span className="text-muted-foreground text-sm">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {sub.status === "active" ? (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          className="text-xs gap-1"
+                          disabled={actionLoading === sub.id}
+                          onClick={() => deactivateSubscription(sub)}
+                        >
+                          {actionLoading === sub.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <XCircle className="w-3 h-3" />}
+                          השבת
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          className="text-xs gap-1 bg-emerald-600 hover:bg-emerald-700"
+                          disabled={actionLoading === sub.id}
+                          onClick={() => activateSubscription(sub)}
+                        >
+                          {actionLoading === sub.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle className="w-3 h-3" />}
+                          הפעל (שולם)
+                        </Button>
                       )}
                     </TableCell>
                   </TableRow>
