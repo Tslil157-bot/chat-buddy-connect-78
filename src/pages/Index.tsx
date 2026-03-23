@@ -132,6 +132,38 @@ const Index = () => {
         </motion.div>
       </div>
 
+      {/* ═══════ VIDEO SECTION ═══════ */}
+      <section className="relative z-10 max-w-4xl mx-auto px-4 py-16">
+        <motion.div
+          className="text-center mb-8"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          <h2 className="text-3xl sm:text-4xl font-black text-foreground mb-3">
+            🎬 ראה איך זה עובד
+          </h2>
+          <p className="text-muted-foreground text-lg">צפה בסרטון קצר שמראה למה עסקים בוחרים ב-ChatFlow</p>
+        </motion.div>
+        <motion.div
+          className="rounded-2xl overflow-hidden border border-border shadow-float"
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+        >
+          <video
+            src="/chatflow-sales.mp4"
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="w-full aspect-video object-cover"
+          />
+        </motion.div>
+      </section>
+
       {/* ═══════ AVATAR SHOWCASE ═══════ */}
       <section ref={avatarsRef} className="relative z-10 max-w-5xl mx-auto px-4 py-20">
         <motion.div
