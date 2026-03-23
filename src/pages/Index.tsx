@@ -193,7 +193,7 @@ const Index = () => {
           <h2 className="text-3xl sm:text-4xl font-black text-foreground mb-3">
             🎬 ראה איך זה עובד
           </h2>
-          <p className="text-muted-foreground text-lg">צפה בסרטון קצר שמראה למה עסקים בוחרים ב-ChatFlow</p>
+          <p className="text-muted-foreground text-lg">צפה בסרטון קצר שמראה למה עסקים בוחרים ב-NXCHAT</p>
         </motion.div>
         <VideoWithSound />
       </section>
