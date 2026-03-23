@@ -99,6 +99,7 @@ const BusinessDemo = () => {
   const [widgetOpen, setWidgetOpen] = useState(false);
   const [exitShown, setExitShown] = useState(false);
   const [showExitIntent, setShowExitIntent] = useState(false);
+  const [showTip, setShowTip] = useState(true);
 
   const businessType = type as BusinessType;
   const flow = chatFlows[businessType];
@@ -134,7 +135,7 @@ const BusinessDemo = () => {
         />
       </div>
 
-      {/* Demo banner - glass style */}
+      {/* Demo banner - simplified */}
       <motion.div
         className="fixed top-0 left-0 right-0 z-[90] backdrop-blur-xl border-b border-border/30 text-center py-2.5 px-4 text-sm font-bold flex items-center justify-center gap-3"
         style={{
@@ -153,15 +154,57 @@ const BusinessDemo = () => {
           <span className="hidden sm:inline">חזרה</span>
         </button>
         <Zap className="w-4 h-4 animate-pulse" />
-        <span className="hidden sm:inline">זו הדגמה – לחץ על ה-X כדי לראות את הצ׳אט קופץ בנטישה!</span>
-        <span className="sm:hidden">הדגמה – לחץ X לראות צ׳אט נטישה!</span>
-        <button
-          onClick={() => setShowExitIntent(true)}
-          className="flex items-center gap-1 bg-background/20 hover:bg-background/30 w-7 h-7 rounded-full text-xs transition-all backdrop-blur-sm justify-center"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        <span>זו הדגמה של הצ׳אט החכם באתר עסקי</span>
       </motion.div>
+
+      {/* Tip popup */}
+      {showTip && (
+        <motion.div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          onClick={() => setShowTip(false)}
+        >
+          <motion.div
+            className="bg-card border border-border rounded-2xl p-6 sm:p-8 max-w-sm mx-4 text-center shadow-2xl"
+            initial={{ scale: 0.8, opacity: 0, y: 20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 25, delay: 0.1 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <motion.div
+              className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center text-primary-foreground"
+              style={{ background: `linear-gradient(135deg, hsl(${accentHsl}), hsl(${glowHsl}))` }}
+              animate={{ rotate: [0, -5, 5, 0] }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <X className="w-8 h-8" />
+            </motion.div>
+            <h3 className="text-xl font-black text-foreground mb-2">רוצה לראות קסם? ✨</h3>
+            <p className="text-muted-foreground text-sm mb-5 leading-relaxed">
+              לחץ על כפתור ה-<strong className="text-foreground">X</strong> בפינה הימנית העליונה של הדפדפן (או נסה לצאת מהדף) כדי לראות איך הצ׳אט החכם קופץ ומונע נטישה!
+            </p>
+            <motion.button
+              onClick={() => {
+                setShowTip(false);
+                setShowExitIntent(true);
+              }}
+              className="w-full py-3 rounded-xl text-primary-foreground font-bold text-sm mb-3"
+              style={{ background: `linear-gradient(135deg, hsl(${accentHsl}), hsl(${glowHsl}))` }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              🎯 הדגם לי עכשיו!
+            </motion.button>
+            <button
+              onClick={() => setShowTip(false)}
+              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              אני אנסה בעצמי
+            </button>
+          </motion.div>
+        </motion.div>
+      )}
 
       {showExitIntent && (
         <ExitIntentOverlay
