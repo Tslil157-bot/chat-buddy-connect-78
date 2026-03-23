@@ -37,7 +37,7 @@ const TrialSignup = () => {
         email: form.email.trim(),
         password: form.password,
         options: {
-          data: { display_name: form.name.trim() },
+          data: { display_name: form.name.trim(), business_name: form.businessName.trim(), website: websiteUrl },
         },
       });
 
