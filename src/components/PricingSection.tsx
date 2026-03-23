@@ -104,7 +104,7 @@ const PricingSection = () => {
                 <span className="text-4xl font-black text-gradient font-display">₪{plan.price}</span>
                 <span className="text-muted-foreground text-sm">/חודש</span>
               </div>
-              <p className="text-xs text-primary mt-1 font-medium">חודש ראשון חינם – ללא כרטיס אשראי</p>
+              <p className="text-xs text-primary mt-1 font-medium">חודש ראשון חינם • ללא התחייבות</p>
             </div>
 
             <ul className="flex-1 space-y-3 mb-7">

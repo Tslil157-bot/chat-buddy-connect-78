@@ -593,6 +593,21 @@ const Index = () => {
         </motion.div>
       </div>
 
+      {/* ═══════ STRONG CLOSING STATEMENT ═══════ */}
+      <motion.section
+        className="relative z-10 max-w-3xl mx-auto px-4 py-10 text-center"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6 }}
+      >
+        <div className="p-8 rounded-2xl glass-strong border border-primary/20">
+          <p className="text-xl sm:text-2xl font-black text-foreground leading-relaxed">
+            עסקים לא מאבדים לקוחות — <span className="text-gradient">הם פשוט לא יודעים למה הם עוזבים</span>
+          </p>
+        </div>
+      </motion.section>
+
       {/* ═══════ FINAL CTA ═══════ */}
       <section className="relative z-10 max-w-3xl mx-auto px-4 py-20 text-center">
         <motion.div
@@ -615,8 +630,8 @@ const Index = () => {
             <Rocket className="w-6 h-6" />
             התחל חינם עכשיו — 30 יום ניסיון
           </button>
-          <p className="text-sm text-muted-foreground mt-4">
-            ללא כרטיס אשראי • ביטול בכל עת • תמיכה מלאה
+          <p className="text-xs text-muted-foreground mt-3 font-medium">
+            ללא כרטיס אשראי • הפעלה תוך 2 דקות • ביטול בכל עת
           </p>
         </motion.div>
       </section>
