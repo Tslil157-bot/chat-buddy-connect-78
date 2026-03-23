@@ -96,10 +96,10 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
               שמנו לב שאתה עומד לעזוב — יש לנו משהו מיוחד בשבילך לפני שתלך 💡
             </motion.p>
 
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5">
               <motion.button
                 onClick={() => { handleDismiss(); onStartChat(); }}
-                className="min-h-[52px] rounded-xl text-primary-foreground font-bold px-6 py-3.5 transition-all flex items-center justify-center gap-2 text-base"
+                className="min-h-[48px] rounded-xl text-primary-foreground font-bold px-5 py-3 transition-all flex items-center justify-center gap-2 text-sm"
                 style={{
                   background: `linear-gradient(135deg, hsl(${accentHsl}), hsl(${glowHsl}))`,
                   boxShadow: `0 8px 25px hsl(${accentHsl} / 0.4)`,
@@ -108,11 +108,35 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
                 whileTap={{ scale: 0.97 }}
               >
                 <Sparkles className="w-4 h-4" />
-                רוצה לשמוע!
+                יש לי הצעה מיוחדת — חודש חינם! 🎁
+              </motion.button>
+              <motion.button
+                onClick={() => { handleDismiss(); onStartChat(); }}
+                className="min-h-[44px] rounded-xl font-semibold px-5 py-2.5 transition-all flex items-center justify-center gap-2 text-sm border"
+                style={{
+                  borderColor: `hsl(${accentHsl} / 0.4)`,
+                  color: `hsl(${accentHsl})`,
+                }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+              >
+                💬 יש לי שאלה לפני שאעזוב
+              </motion.button>
+              <motion.button
+                onClick={() => { handleDismiss(); onStartChat(); }}
+                className="min-h-[44px] rounded-xl font-semibold px-5 py-2.5 transition-all flex items-center justify-center gap-2 text-sm border"
+                style={{
+                  borderColor: `hsl(${accentHsl} / 0.4)`,
+                  color: `hsl(${accentHsl})`,
+                }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+              >
+                🤔 לא הבנתי מה אני מקבל
               </motion.button>
               <button
                 onClick={handleDismiss}
-                className="min-h-[46px] rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm text-muted-foreground font-medium px-6 py-3 hover:bg-card transition-colors text-sm"
+                className="min-h-[40px] rounded-xl text-muted-foreground font-medium px-5 py-2 hover:bg-muted/30 transition-colors text-xs"
               >
                 לא עכשיו, תודה
               </button>
