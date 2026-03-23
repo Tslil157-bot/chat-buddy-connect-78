@@ -639,6 +639,43 @@ const Index = () => {
             </motion.button>
           ))}
         </motion.div>
+
+        {/* Empty state - generate custom demo */}
+        {filteredTypes.length === 0 && searchQuery.trim() && (
+          <motion.div
+            className="text-center py-12"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+          >
+            <div className="p-8 rounded-2xl glass-strong border border-primary/20 max-w-md mx-auto">
+              <Wand2 className="w-10 h-10 text-primary mx-auto mb-4" />
+              <h3 className="text-lg font-black text-foreground mb-2">
+                לא מצאנו את התחום "{searchQuery}"
+              </h3>
+              <p className="text-sm text-muted-foreground mb-6">
+                אבל אנחנו יכולים ליצור לך דמו מותאם אישית עכשיו! 🚀
+              </p>
+              <button
+                onClick={generateCustomDemo}
+                disabled={generatingDemo}
+                className="px-6 py-3 rounded-xl gradient-cta text-primary-foreground font-bold text-sm shadow-float hover:shadow-glow hover:scale-[1.02] transition-all duration-300 flex items-center gap-2 mx-auto disabled:opacity-70"
+              >
+                {generatingDemo ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    יוצר דמו מותאם...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="w-4 h-4" />
+                    צור לי דמו עכשיו!
+                  </>
+                )}
+              </button>
+            </div>
+          </motion.div>
+        )}
       </div>
 
       {/* ═══════ STRONG CLOSING STATEMENT ═══════ */}
