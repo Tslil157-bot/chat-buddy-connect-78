@@ -99,6 +99,7 @@ const BusinessDemo = () => {
   const [widgetOpen, setWidgetOpen] = useState(false);
   const [exitShown, setExitShown] = useState(false);
   const [showExitIntent, setShowExitIntent] = useState(false);
+  const [showTip, setShowTip] = useState(true);
 
   const businessType = type as BusinessType;
   const flow = chatFlows[businessType];
