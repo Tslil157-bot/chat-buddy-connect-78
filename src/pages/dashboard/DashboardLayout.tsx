@@ -1,13 +1,31 @@
+import { useState, useEffect } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { MessageCircle, Menu } from "lucide-react";
 import { useLeadNotifications } from "@/hooks/useLeadNotifications";
+import OnboardingWizard from "@/components/dashboard/OnboardingWizard";
 
 const DashboardLayout = () => {
   const { user, loading } = useAuth();
   useLeadNotifications();
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    const key = `onboarding_done_${user.id}`;
+    if (!localStorage.getItem(key)) {
+      setShowOnboarding(true);
+    }
+  }, [user]);
+
+  const completeOnboarding = () => {
+    if (user) {
+      localStorage.setItem(`onboarding_done_${user.id}`, "true");
+    }
+    setShowOnboarding(false);
+  };
 
   if (loading) {
     return (
@@ -20,27 +38,30 @@ const DashboardLayout = () => {
   if (!user) return <Navigate to="/auth" replace />;
 
   return (
-    <SidebarProvider>
-      <div className="min-h-screen flex w-full" dir="rtl">
-        <DashboardSidebar />
-        <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 flex items-center border-b border-border px-4 gap-3 bg-card/50 backdrop-blur-sm sticky top-0 z-10">
-            <SidebarTrigger className="mr-0">
-              <Menu className="w-5 h-5" />
-            </SidebarTrigger>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-                <MessageCircle className="w-4 h-4 text-primary-foreground" />
+    <>
+      {showOnboarding && <OnboardingWizard onComplete={completeOnboarding} />}
+      <SidebarProvider>
+        <div className="min-h-screen flex w-full" dir="rtl">
+          <DashboardSidebar />
+          <div className="flex-1 flex flex-col min-w-0">
+            <header className="h-14 flex items-center border-b border-border px-4 gap-3 bg-card/50 backdrop-blur-sm sticky top-0 z-10">
+              <SidebarTrigger className="mr-0">
+                <Menu className="w-5 h-5" />
+              </SidebarTrigger>
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
+                  <MessageCircle className="w-4 h-4 text-primary-foreground" />
+                </div>
+                <span className="font-bold text-foreground">ChatFlow</span>
               </div>
-              <span className="font-bold text-foreground">ChatFlow</span>
-            </div>
-          </header>
-          <main className="flex-1 p-4 md:p-6 overflow-auto">
-            <Outlet />
-          </main>
+            </header>
+            <main className="flex-1 p-4 md:p-6 overflow-auto">
+              <Outlet />
+            </main>
+          </div>
         </div>
-      </div>
-    </SidebarProvider>
+      </SidebarProvider>
+    </>
   );
 };
 
