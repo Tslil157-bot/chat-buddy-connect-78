@@ -33,10 +33,20 @@ const Overview = () => {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [businesses, setBusinesses] = useState<BusinessInfo[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!user) return;
     const fetchData = async () => {
+      // Check if user is admin
+      const { data: roleData } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      setIsAdmin(!!roleData);
+
       const { data: bizData } = await supabase.from("businesses").select("id, name, is_active");
       const bizList = bizData || [];
       setBusinesses(bizList);
@@ -123,7 +133,7 @@ const Overview = () => {
       </div>
 
       {/* Embed status */}
-      {!loading && businesses.length > 0 && (
+      {!loading && !isAdmin && businesses.length > 0 && (
         <div className={`rounded-xl border p-4 flex items-center gap-4 ${
           hasLeads
             ? "bg-green-500/10 border-green-500/30"
