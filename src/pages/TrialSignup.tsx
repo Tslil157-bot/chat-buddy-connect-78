@@ -86,20 +86,27 @@ const TrialSignup = () => {
           animate={{ opacity: 1, scale: 1 }}
           className="relative z-10 max-w-md w-full text-center"
         >
-          <div className="w-20 h-20 rounded-full gradient-primary flex items-center justify-center mx-auto mb-6 shadow-float">
-            <Check className="w-10 h-10 text-primary-foreground" />
+          <div className="w-20 h-20 rounded-full bg-amber-500/20 flex items-center justify-center mx-auto mb-6 shadow-float">
+            <Mail className="w-10 h-10 text-amber-500" />
           </div>
-          <h1 className="text-3xl font-black text-foreground mb-3 font-display">ברוכים הבאים! 🎉</h1>
-          <p className="text-muted-foreground text-lg mb-2">תקופת הניסיון שלך ל-30 יום התחילה.</p>
-          <p className="text-muted-foreground mb-8">
-            בדוק/י את תיבת המייל לקבלת מדריך התקנה והנחיות נוספות.
+          <h1 className="text-3xl font-black text-foreground mb-3 font-display">כמעט שם! 📬</h1>
+          <p className="text-foreground text-lg font-bold mb-2">שלחנו לך מייל אימות לכתובת:</p>
+          <p className="text-primary font-bold text-lg mb-4 dir-ltr">{form.email}</p>
+          <div className="glass-strong rounded-xl p-4 mb-6 text-right space-y-2">
+            <p className="text-muted-foreground text-sm">📌 <strong>שלב 1:</strong> פתח/י את תיבת המייל שלך</p>
+            <p className="text-muted-foreground text-sm">📌 <strong>שלב 2:</strong> חפש/י מייל עם הנושא "אימות חשבון"</p>
+            <p className="text-muted-foreground text-sm">📌 <strong>שלב 3:</strong> לחץ/י על הלינק לאימות</p>
+            <p className="text-muted-foreground text-sm">📌 <strong>שלב 4:</strong> התחבר/י לדשבורד והתחל/י!</p>
+          </div>
+          <p className="text-xs text-muted-foreground mb-6">
+            לא קיבלת? בדוק/י בתיקיית הספאם או נסה/י להירשם שוב.
           </p>
           <div className="space-y-3">
             <Button
               onClick={() => navigate("/auth")}
               className="w-full gradient-cta text-primary-foreground font-bold py-3"
             >
-              התחבר לדשבורד
+              ✅ אימתתי - קח אותי לדשבורד
             </Button>
             <Button
               variant="outline"
