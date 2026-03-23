@@ -90,11 +90,11 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       id: "exit-value",
       messages: [
         "תודה על הכנות! 💪",
-        "בעלי עסקים שמשתמשים במערכת שלנו מדווחים על עלייה ממוצעת של 30% בפניות — רק בזכות זיהוי הנטישות.",
-        "רוצה לראות איך זה עובד בפועל? 🚀"
+        `ב${business.name || 'אצלנו'} אנחנו דואגים שתקבלו את החוויה הכי טובה — ואם משהו לא ברור, אנחנו כאן בשבילכם!`,
+        "רוצים שנעזור לכם למצוא את מה שמתאים? 🚀"
       ],
       options: [
-        { label: "כן! תראו לי 📲", nextStepId: "whatsapp", value: "convinced" },
+        { label: "כן! דברו איתי 📲", nextStepId: "whatsapp", value: "convinced" },
         { label: "בואו נתחיל הזמנה 🛒", nextStepId: "start", value: "start_order" },
         { label: "אולי בפעם אחרת", nextStepId: "exit-end", value: "passed" },
       ],
