@@ -67,6 +67,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       ],
       options: [
         { label: "מעניין! אשמח לשמוע עוד 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+        { label: "בואו נתחיל הזמנה 🛒", nextStepId: "start", value: "start_order" },
         { label: "רגע, יש לי שאלה", nextStepId: "exit-feedback", value: "has_question" },
       ],
       collectField: "offer_response",
@@ -94,6 +95,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       ],
       options: [
         { label: "כן! תראו לי 📲", nextStepId: "whatsapp", value: "convinced" },
+        { label: "בואו נתחיל הזמנה 🛒", nextStepId: "start", value: "start_order" },
         { label: "אולי בפעם אחרת", nextStepId: "exit-end", value: "passed" },
       ],
       collectField: "final_decision",
@@ -297,7 +299,8 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       return;
     }
 
-    const allSteps = isExitIntentMode ? exitIntentSteps : steps;
+    // Search both exit intent and regular steps so the flow can transition
+    const allSteps = [...exitIntentSteps, ...steps];
     const nextStep = allSteps.find((step) => step.id === option.nextStepId);
     if (nextStep) {
       if (option.nextStepId === "start") setCollected({});

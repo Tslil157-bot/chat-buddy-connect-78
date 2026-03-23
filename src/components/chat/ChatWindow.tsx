@@ -48,6 +48,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
       ],
       options: [
         { label: "מעולה, אני רוצה לשמוע עוד 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+        { label: "בואו נתחיל הזמנה 🛒", nextStepId: "start", value: "start_order" },
         { label: "יש לי עוד שאלה", nextStepId: "exit-feedback", value: "has_question" },
       ],
       collectField: "offer_response",
@@ -73,6 +74,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
       ],
       options: [
         { label: "אוקיי, בואו נדבר 📲", nextStepId: "whatsapp", value: "cta" },
+        { label: "בואו נתחיל הזמנה 🛒", nextStepId: "start", value: "start_order" },
         { label: "חזרו להצעה", nextStepId: "exit-offer", value: "back_to_offer" },
       ],
       collectField: "value_interest",
@@ -171,14 +173,15 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         return;
       }
 
-      const availableSteps = exitIntentEntry ? exitIntentSteps : flow.steps;
-      const nextStep = availableSteps.find((s) => s.id === option.nextStepId);
+      // Search both exit intent and regular steps so the flow can transition between them
+      const nextStep = exitIntentSteps.find((s) => s.id === option.nextStepId)
+        || flow.steps.find((s) => s.id === option.nextStepId);
       if (nextStep) {
         if (option.nextStepId === "start") setCollected({});
         addBotMessages(nextStep);
       }
     },
-    [currentStep, collected, flow, addBotMessages, scrollToBottom]
+    [currentStep, collected, flow, addBotMessages, scrollToBottom, exitIntentSteps]
   );
 
   return (
