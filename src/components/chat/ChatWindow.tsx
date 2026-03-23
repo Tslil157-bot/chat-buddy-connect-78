@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { MessageCircle, X, Phone, MoreVertical } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { BusinessType, ChatOption, ChatStep, ChatFlow } from "@/data/chatFlows";
@@ -19,10 +19,66 @@ interface ChatWindowProps {
   fullPage?: boolean;
   onClose?: () => void;
   customFlow?: ChatFlow;
+  exitIntentEntry?: ExitIntentEntryPoint;
 }
 
-const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow }: ChatWindowProps) => {
+export type ExitIntentEntryPoint = "offer" | "question" | "value";
+
+const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitIntentEntry }: ChatWindowProps) => {
   const flow = customFlow || chatFlows[businessType];
+  const exitIntentSteps = useMemo<ChatStep[]>(() => [
+    {
+      id: "exit-greeting",
+      messages: [
+        "רק רגע! 👋 שמנו לב שאתה עומד לעזוב…",
+        `לפני שיוצאים, יש לנו משהו שיכול להתאים בדיוק ל${flow.businessName}.`,
+      ],
+      options: [
+        { label: "ספרו לי על ההטבה 🎁", nextStepId: "exit-offer", value: "offer" },
+        { label: "יש לי שאלה קצרה 💬", nextStepId: "exit-feedback", value: "question" },
+        { label: "לא הבנתי מה מקבלים 🤔", nextStepId: "exit-value", value: "value" },
+      ],
+      collectField: "exit_entry_point",
+    },
+    {
+      id: "exit-offer",
+      messages: [
+        "🎉 יש לנו הצעה מיוחדת: חודש ראשון חינם ללא התחייבות.",
+        "כך אפשר לבדוק את המערכת, להבין את הערך בפועל, ורק אז להחליט.",
+      ],
+      options: [
+        { label: "מעולה, אני רוצה לשמוע עוד 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+        { label: "יש לי עוד שאלה", nextStepId: "exit-feedback", value: "has_question" },
+      ],
+      collectField: "offer_response",
+    },
+    {
+      id: "exit-feedback",
+      messages: [
+        "בשמחה 💬",
+        "מה הכי מעכב אותך כרגע?",
+      ],
+      options: [
+        { label: "המחיר", nextStepId: "exit-value", value: "price" },
+        { label: "לא בטוח איך זה עובד", nextStepId: "exit-value", value: "clarity" },
+        { label: "אני צריך לחשוב על זה", nextStepId: "exit-value", value: "thinking" },
+      ],
+      collectField: "hesitation_reason",
+    },
+    {
+      id: "exit-value",
+      messages: [
+        "המערכת לא רק פותחת צ׳אט — היא עוזרת להבין למה מבקרים נוטשים ולהחזיר אותם לשיחה.",
+        "כלומר יותר לידים אמיתיים ופחות לקוחות שהולכים לאיבוד.",
+      ],
+      options: [
+        { label: "אוקיי, בואו נדבר 📲", nextStepId: "whatsapp", value: "cta" },
+        { label: "חזרו להצעה", nextStepId: "exit-offer", value: "back_to_offer" },
+      ],
+      collectField: "value_interest",
+    },
+  ], [flow.businessName]);
+  const initialExitStepId = exitIntentEntry === "question" ? "exit-feedback" : exitIntentEntry === "value" ? "exit-value" : "exit-offer";
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentStep, setCurrentStep] = useState<ChatStep | null>(null);
   const [isTyping, setIsTyping] = useState(false);
@@ -69,10 +125,11 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow }: Cha
     setCurrentStep(null);
     setCollected({});
     setIdleSent(false);
-    const startStep = flow.steps.find((s) => s.id === "start");
+    const startStep = exitIntentEntry
+      ? exitIntentSteps.find((step) => step.id === initialExitStepId)
+      : flow.steps.find((s) => s.id === "start");
     if (startStep) addBotMessages(startStep);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [businessType]);
+  }, [businessType, flow.steps, addBotMessages, exitIntentEntry, exitIntentSteps, initialExitStepId]);
 
   useEffect(() => {
     if (idleTimer) clearTimeout(idleTimer);
@@ -114,7 +171,8 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow }: Cha
         return;
       }
 
-      const nextStep = flow.steps.find((s) => s.id === option.nextStepId);
+      const availableSteps = exitIntentEntry ? exitIntentSteps : flow.steps;
+      const nextStep = availableSteps.find((s) => s.id === option.nextStepId);
       if (nextStep) {
         if (option.nextStepId === "start") setCollected({});
         addBotMessages(nextStep);
@@ -203,11 +261,13 @@ export const ChatWidget = ({
   defaultOpen = false,
   customFlow,
   hideLauncher = false,
+  exitIntentEntry,
 }: {
   businessType: BusinessType;
   defaultOpen?: boolean;
   customFlow?: ChatFlow;
   hideLauncher?: boolean;
+  exitIntentEntry?: ExitIntentEntryPoint;
 }) => {
   const [open, setOpen] = useState(defaultOpen);
 
@@ -227,7 +287,7 @@ export const ChatWidget = ({
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
           >
             <div className="relative">
-              <ChatWindow businessType={businessType} onClose={() => setOpen(false)} customFlow={customFlow} />
+              <ChatWindow businessType={businessType} onClose={() => setOpen(false)} customFlow={customFlow} exitIntentEntry={exitIntentEntry} />
             </div>
           </motion.div>
         )}

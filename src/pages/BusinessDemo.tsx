@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Star, ShoppingCart, Heart, Truck, Shield, Clock, Phone, Zap, ChevronLeft, X } from "lucide-react";
 import type { BusinessType, ChatFlow } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
-import { ChatWidget } from "@/components/chat/ChatWindow";
+import { ChatWidget, type ExitIntentEntryPoint } from "@/components/chat/ChatWindow";
 import ExitIntentOverlay from "@/components/chat/ExitIntentOverlay";
 import { demoSiteContent, defaultDemoContent } from "@/data/demoSiteContent";
 import type { DemoSiteData, DemoProduct } from "@/data/demoSiteContent";
@@ -104,6 +104,7 @@ const BusinessDemo = () => {
   const [showExitIntent, setShowExitIntent] = useState(false);
   const [showTip, setShowTip] = useState(false); // disabled tip popup
   const [exitTriggered, setExitTriggered] = useState(false);
+  const [exitEntryPoint, setExitEntryPoint] = useState<ExitIntentEntryPoint>("offer");
 
   // Exit intent detection: mouse leave top, rapid scroll up, idle timeout
   useEffect(() => {
@@ -293,13 +294,13 @@ const BusinessDemo = () => {
       {showExitIntent && (
         <ExitIntentOverlay
           businessType={businessType}
-          onStartChat={() => { setWidgetOpen(true); setExitShown(true); setShowExitIntent(false); }}
+          onStartChat={(entryPoint) => { setExitEntryPoint(entryPoint); setWidgetOpen(true); setExitShown(true); setShowExitIntent(false); }}
           onDismiss={() => setShowExitIntent(false)}
           customFlow={isCustom ? flow : undefined}
           customContent={isCustom ? content : undefined}
         />
       )}
-      {exitShown && <ChatWidget businessType={businessType} defaultOpen={true} hideLauncher={true} customFlow={isCustom ? flow : undefined} />}
+      {exitShown && <ChatWidget businessType={businessType} defaultOpen={true} hideLauncher={true} customFlow={isCustom ? flow : undefined} exitIntentEntry={exitEntryPoint} />}
 
       {/* Header */}
       <header className="relative pt-14 overflow-hidden">
