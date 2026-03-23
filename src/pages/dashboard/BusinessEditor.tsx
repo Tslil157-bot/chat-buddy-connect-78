@@ -113,21 +113,54 @@ const BusinessEditor = () => {
     );
   }
 
-  const loadDefaults = () => {
+  const loadDefaults = async () => {
     if (!business) return;
-    const flow = chatFlows[business.business_type as BusinessType];
-    if (!flow) {
-      toast({ title: "אין תבנית ברירת מחדל לסוג עסק זה", variant: "destructive" });
+
+    // Get the website from subscription
+    const { data: sub } = await supabase
+      .from("subscriptions")
+      .select("customer_website")
+      .eq("business_id", business.id)
+      .single();
+
+    const website = sub?.customer_website;
+    if (!website) {
+      toast({ title: "לא נמצא אתר משויך לעסק", description: "הוסף כתובת אתר כדי לייצר תבנית ברירת מחדל", variant: "destructive" });
       return;
     }
-    const defaultSteps: ChatStep[] = flow.steps.map(s => ({
-      id: s.id,
-      messages: [...s.messages],
-      options: s.options.map(o => ({ label: o.label, nextStepId: o.nextStepId, value: o.value })),
-      collectField: s.collectField,
-    }));
-    setChatSteps(defaultSteps);
-    toast({ title: "תבנית ברירת מחדל נטענה ✅" });
+
+    setRegenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("detect-business-category", {
+        body: { url: website, user_id: business.owner_id },
+      });
+
+      if (error) throw error;
+
+      // Refetch the business to get updated chat_steps
+      const { data: refreshed } = await supabase.from("businesses").select("*").eq("id", business.id).single();
+      if (refreshed) {
+        setBusiness(refreshed);
+        setChatSteps((refreshed.chat_steps as unknown as ChatStep[]) || []);
+        if (refreshed.business_type && refreshed.business_type !== "general") {
+          const { data: catData } = await supabase
+            .from("business_categories")
+            .select("label, emoji")
+            .eq("value", refreshed.business_type)
+            .single();
+          if (catData) {
+            setCategoryLabel(catData.label);
+            setCategoryEmoji(catData.emoji);
+          }
+        }
+      }
+
+      toast({ title: "תבנית ברירת מחדל נטענה מחדש! ✅", description: data?.chat_steps_generated ? "שלבי שיחה חדשים נוצרו" : undefined });
+    } catch (err: any) {
+      toast({ title: "שגיאה בטעינת ברירת מחדל", description: err.message, variant: "destructive" });
+    } finally {
+      setRegenerating(false);
+    }
   };
 
   if (!business) return null;
