@@ -149,13 +149,16 @@ const Index = () => {
           className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
           initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
         >
-          <button
-            onClick={() => navigate("/trial-signup")}
-            className="px-8 py-4 rounded-2xl gradient-cta text-primary-foreground font-bold text-lg shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300 flex items-center gap-2"
-          >
-            <Rocket className="w-5 h-5" />
-            התחל חינם ל-30 יום
-          </button>
+          <div className="flex flex-col items-center">
+            <button
+              onClick={() => navigate("/trial-signup")}
+              className="px-8 py-4 rounded-2xl gradient-cta text-primary-foreground font-bold text-lg shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300 flex items-center gap-2"
+            >
+              <Rocket className="w-5 h-5" />
+              התחל חינם ל-30 יום
+            </button>
+            <p className="text-xs text-muted-foreground mt-2 font-medium">ללא כרטיס אשראי • הפעלה תוך 2 דקות</p>
+          </div>
           <a
             href="#demos"
             className="px-8 py-4 rounded-2xl glass text-foreground font-bold text-lg hover:glass-strong transition-all duration-300 flex items-center gap-2"
