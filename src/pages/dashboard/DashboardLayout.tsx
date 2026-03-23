@@ -28,9 +28,7 @@ const DashboardLayout = () => {
   };
 
   if (loading) {
-  return (
-    <>
-      {showOnboarding && <OnboardingWizard onComplete={completeOnboarding} />}
+    return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
@@ -40,27 +38,29 @@ const DashboardLayout = () => {
   if (!user) return <Navigate to="/auth" replace />;
 
   return (
-    <SidebarProvider>
-      <div className="min-h-screen flex w-full" dir="rtl">
-        <DashboardSidebar />
-        <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 flex items-center border-b border-border px-4 gap-3 bg-card/50 backdrop-blur-sm sticky top-0 z-10">
-            <SidebarTrigger className="mr-0">
-              <Menu className="w-5 h-5" />
-            </SidebarTrigger>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-                <MessageCircle className="w-4 h-4 text-primary-foreground" />
+    <>
+      {showOnboarding && <OnboardingWizard onComplete={completeOnboarding} />}
+      <SidebarProvider>
+        <div className="min-h-screen flex w-full" dir="rtl">
+          <DashboardSidebar />
+          <div className="flex-1 flex flex-col min-w-0">
+            <header className="h-14 flex items-center border-b border-border px-4 gap-3 bg-card/50 backdrop-blur-sm sticky top-0 z-10">
+              <SidebarTrigger className="mr-0">
+                <Menu className="w-5 h-5" />
+              </SidebarTrigger>
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
+                  <MessageCircle className="w-4 h-4 text-primary-foreground" />
+                </div>
+                <span className="font-bold text-foreground">ChatFlow</span>
               </div>
-              <span className="font-bold text-foreground">ChatFlow</span>
-            </div>
-          </header>
-          <main className="flex-1 p-4 md:p-6 overflow-auto">
-            <Outlet />
-          </main>
+            </header>
+            <main className="flex-1 p-4 md:p-6 overflow-auto">
+              <Outlet />
+            </main>
+          </div>
         </div>
-      </div>
-    </SidebarProvider>
+      </SidebarProvider>
     </>
   );
 };
