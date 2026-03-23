@@ -18,10 +18,11 @@ interface ChatWindowProps {
   businessType: BusinessType;
   fullPage?: boolean;
   onClose?: () => void;
+  customFlow?: ChatFlow;
 }
 
-const ChatWindow = ({ businessType, fullPage = false, onClose }: ChatWindowProps) => {
-  const flow = chatFlows[businessType];
+const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow }: ChatWindowProps) => {
+  const flow = customFlow || chatFlows[businessType];
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentStep, setCurrentStep] = useState<ChatStep | null>(null);
   const [isTyping, setIsTyping] = useState(false);
