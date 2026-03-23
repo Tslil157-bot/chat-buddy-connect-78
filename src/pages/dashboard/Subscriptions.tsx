@@ -4,14 +4,17 @@ import { useAuth } from "@/hooks/useAuth";
 import { Navigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Search, Calendar, Mail, Globe, User, Loader2 } from "lucide-react";
+import { Search, Calendar, Mail, Globe, User, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { toast } from "sonner";
 
 interface Subscription {
   id: string;
   user_id: string;
+  business_id: string | null;
   plan: string;
   status: string;
   customer_name: string;
@@ -41,18 +44,68 @@ const Subscriptions = () => {
   const [subs, setSubs] = useState<Subscription[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  const fetchSubs = async () => {
+    const { data } = await supabase
+      .from("subscriptions")
+      .select("*")
+      .order("created_at", { ascending: false });
+    setSubs((data as any) || []);
+    setLoading(false);
+  };
 
   useEffect(() => {
-    const fetchSubs = async () => {
-      const { data } = await supabase
-        .from("subscriptions")
-        .select("*")
-        .order("created_at", { ascending: false });
-      setSubs((data as any) || []);
-      setLoading(false);
-    };
     fetchSubs();
   }, []);
+
+  const activateSubscription = async (sub: Subscription) => {
+    setActionLoading(sub.id);
+    try {
+      // Update subscription to active
+      await supabase
+        .from("subscriptions")
+        .update({ status: "active", activated_at: new Date().toISOString() })
+        .eq("id", sub.id);
+
+      // Reactivate the business
+      if (sub.business_id) {
+        await supabase
+          .from("businesses")
+          .update({ is_active: true })
+          .eq("id", sub.business_id);
+      }
+
+      toast.success("המנוי הופעל והצ'אט חזר לפעולה ✅");
+      await fetchSubs();
+    } catch {
+      toast.error("שגיאה בהפעלת המנוי");
+    }
+    setActionLoading(null);
+  };
+
+  const deactivateSubscription = async (sub: Subscription) => {
+    setActionLoading(sub.id);
+    try {
+      await supabase
+        .from("subscriptions")
+        .update({ status: "expired" })
+        .eq("id", sub.id);
+
+      if (sub.business_id) {
+        await supabase
+          .from("businesses")
+          .update({ is_active: false })
+          .eq("id", sub.business_id);
+      }
+
+      toast.success("המנוי הושבת והצ'אט הופסק ⛔");
+      await fetchSubs();
+    } catch {
+      toast.error("שגיאה בהשבתת המנוי");
+    }
+    setActionLoading(null);
+  };
 
   if (authLoading) return null;
   if (!isAdmin) return <Navigate to="/dashboard" replace />;
@@ -132,6 +185,7 @@ const Subscriptions = () => {
                 <TableHead className="text-right">
                   <span className="flex items-center gap-1.5"><Globe className="w-3.5 h-3.5" /> אתר</span>
                 </TableHead>
+                <TableHead className="text-right">פעולות</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -156,7 +210,7 @@ const Subscriptions = () => {
                           {daysLeft > 0 ? `${daysLeft} ימים` : "מסתיים היום"}
                         </span>
                       ) : sub.status === "active" ? (
-                        <span className="text-sm text-green-400">—</span>
+                        <span className="text-sm text-emerald-500">—</span>
                       ) : (
                         <span className="text-sm text-muted-foreground">הסתיים</span>
                       )}
@@ -168,6 +222,30 @@ const Subscriptions = () => {
                         </a>
                       ) : (
                         <span className="text-muted-foreground text-sm">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {sub.status === "active" ? (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          className="text-xs gap-1"
+                          disabled={actionLoading === sub.id}
+                          onClick={() => deactivateSubscription(sub)}
+                        >
+                          {actionLoading === sub.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <XCircle className="w-3 h-3" />}
+                          השבת
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          className="text-xs gap-1 bg-emerald-600 hover:bg-emerald-700"
+                          disabled={actionLoading === sub.id}
+                          onClick={() => activateSubscription(sub)}
+                        >
+                          {actionLoading === sub.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle className="w-3 h-3" />}
+                          הפעל (שולם)
+                        </Button>
                       )}
                     </TableCell>
                   </TableRow>

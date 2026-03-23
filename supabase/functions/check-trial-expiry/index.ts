@@ -30,50 +30,71 @@ Deno.serve(async (req) => {
       .gte("trial_end_date", `${reminderDateStr}T00:00:00`)
       .lt("trial_end_date", `${reminderDateStr}T23:59:59`);
 
-    // Send day 25 reminder emails
     for (const sub of reminderSubs || []) {
       console.log(`Day 25 reminder for: ${sub.customer_email}`);
-      // TODO: Send actual email when email infra is ready
-      // await supabase.functions.invoke("send-transactional-email", {
-      //   body: {
-      //     templateName: "trial-reminder",
-      //     recipientEmail: sub.customer_email,
-      //     idempotencyKey: `trial-reminder-${sub.id}`,
-      //     templateData: { name: sub.customer_name },
-      //   },
-      // });
     }
 
     // Find expired trials (past trial_end_date)
     const { data: expiredSubs } = await supabase
       .from("subscriptions")
-      .select("*")
+      .select("*, business_id")
       .eq("status", "trial")
       .lt("trial_end_date", now.toISOString());
 
-    // Mark as expired and send expiry email
+    let deactivatedCount = 0;
+
     for (const sub of expiredSubs || []) {
+      // Mark subscription as expired
       await supabase
         .from("subscriptions")
         .update({ status: "expired" })
         .eq("id", sub.id);
 
-      console.log(`Trial expired for: ${sub.customer_email}`);
-      // TODO: Send actual email when email infra is ready
-      // await supabase.functions.invoke("send-transactional-email", {
-      //   body: {
-      //     templateName: "trial-expired",
-      //     recipientEmail: sub.customer_email,
-      //     idempotencyKey: `trial-expired-${sub.id}`,
-      //     templateData: { name: sub.customer_name },
-      //   },
-      // });
+      // Deactivate the associated business so the chat widget stops working
+      if (sub.business_id) {
+        await supabase
+          .from("businesses")
+          .update({ is_active: false })
+          .eq("id", sub.business_id);
+        deactivatedCount++;
+      }
+
+      console.log(`Trial expired & business deactivated for: ${sub.customer_email}`);
+    }
+
+    // Reactivate businesses whose subscription became 'active' (paid)
+    const { data: activeSubs } = await supabase
+      .from("subscriptions")
+      .select("*, business_id")
+      .eq("status", "active")
+      .not("business_id", "is", null);
+
+    let reactivatedCount = 0;
+
+    for (const sub of activeSubs || []) {
+      // Check if the business is currently inactive — reactivate it
+      const { data: biz } = await supabase
+        .from("businesses")
+        .select("is_active")
+        .eq("id", sub.business_id)
+        .single();
+
+      if (biz && !biz.is_active) {
+        await supabase
+          .from("businesses")
+          .update({ is_active: true })
+          .eq("id", sub.business_id);
+        reactivatedCount++;
+        console.log(`Business reactivated for paid subscription: ${sub.customer_email}`);
+      }
     }
 
     return new Response(
       JSON.stringify({
         reminders_sent: reminderSubs?.length || 0,
         expired: expiredSubs?.length || 0,
+        deactivated: deactivatedCount,
+        reactivated: reactivatedCount,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
