@@ -1,18 +1,21 @@
 import { X, Sparkles, MessageCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { BusinessType } from "@/data/chatFlows";
+import type { BusinessType, ChatFlow } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
 import { demoSiteContent, defaultDemoContent } from "@/data/demoSiteContent";
+import type { DemoSiteData } from "@/data/demoSiteContent";
 
 interface ExitIntentOverlayProps {
   businessType: BusinessType;
   onStartChat: () => void;
   onDismiss?: () => void;
+  customFlow?: ChatFlow;
+  customContent?: DemoSiteData;
 }
 
-const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss }: ExitIntentOverlayProps) => {
-  const flow = chatFlows[businessType];
-  const content = demoSiteContent[businessType] || defaultDemoContent;
+const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, customContent }: ExitIntentOverlayProps) => {
+  const flow = customFlow || chatFlows[businessType];
+  const content = customContent || demoSiteContent[businessType] || defaultDemoContent;
   const accentHsl = content.accent;
   const glowHsl = content.accentGlow;
 

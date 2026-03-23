@@ -217,7 +217,7 @@ export const ChatWidget = ({ businessType, defaultOpen = false, customFlow }: { 
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
           >
             <div className="relative">
-              <ChatWindow businessType={businessType} onClose={() => setOpen(false)} />
+              <ChatWindow businessType={businessType} onClose={() => setOpen(false)} customFlow={customFlow} />
             </div>
           </motion.div>
         )}
