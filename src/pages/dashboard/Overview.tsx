@@ -81,6 +81,7 @@ const Overview = () => {
   }, [leads, businesses]);
 
   const activeCount = businesses.filter(b => b.is_active).length;
+  const hasLeads = leads.length > 0;
 
   const cards = [
     { label: "עסקים", value: businesses.length, icon: Building2, color: "from-primary to-primary/70" },
