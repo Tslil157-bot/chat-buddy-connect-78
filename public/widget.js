@@ -156,25 +156,30 @@
   document.body.appendChild(overlay);
 
   // ── Fetch business data from API ──
-  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name&is_active=eq.true', {
+  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active', {
     headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
   })
   .then(function(res) { return res.json(); })
   .then(function(data) {
-    if (data && data.length > 0) {
-      var biz = data[0];
-      colors.primary = biz.primary_color || colors.primary;
-      colors.secondary = biz.secondary_color || colors.secondary;
-      colors.bg = biz.background_color || colors.bg;
-      colors.text = biz.text_color || colors.text;
-      logoUrl = biz.logo_url || '';
-      bizName = biz.name || '';
-      if (biz.exit_intent_message) {
-        exitMsg = biz.exit_intent_message;
-        titleEl.textContent = exitMsg;
-      }
-      applyColors();
+    if (!data || data.length === 0 || !data[0].is_active) {
+      // Business not found or inactive — hide widget completely
+      btn.style.display = 'none';
+      container.style.display = 'none';
+      overlay.style.display = 'none';
+      return;
     }
+    var biz = data[0];
+    colors.primary = biz.primary_color || colors.primary;
+    colors.secondary = biz.secondary_color || colors.secondary;
+    colors.bg = biz.background_color || colors.bg;
+    colors.text = biz.text_color || colors.text;
+    logoUrl = biz.logo_url || '';
+    bizName = biz.name || '';
+    if (biz.exit_intent_message) {
+      exitMsg = biz.exit_intent_message;
+      titleEl.textContent = exitMsg;
+    }
+    applyColors();
   })
   .catch(function() { /* use defaults */ });
 
