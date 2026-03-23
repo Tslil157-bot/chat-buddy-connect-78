@@ -95,7 +95,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       ],
       options: [
         { label: "כן! דברו איתי 📲", nextStepId: "whatsapp", value: "convinced" },
-        { label: "בואו נתחיל הזמנה 🛒", nextStepId: "start", value: "start_order" },
+        { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
         { label: "אולי בפעם אחרת", nextStepId: "exit-end", value: "passed" },
       ],
       collectField: "final_decision",

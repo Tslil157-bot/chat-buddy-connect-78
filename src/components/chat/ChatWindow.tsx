@@ -74,7 +74,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
       ],
       options: [
         { label: "אוקיי, בואו נדבר 📲", nextStepId: "whatsapp", value: "cta" },
-        { label: "בואו נתחיל הזמנה 🛒", nextStepId: "start", value: "start_order" },
+        { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
         { label: "חזרו להצעה", nextStepId: "exit-offer", value: "back_to_offer" },
       ],
       collectField: "value_interest",
