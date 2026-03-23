@@ -6,6 +6,7 @@ import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { MessageCircle, Menu } from "lucide-react";
 import { useLeadNotifications } from "@/hooks/useLeadNotifications";
 import OnboardingWizard from "@/components/dashboard/OnboardingWizard";
+import { supabase } from "@/integrations/supabase/client";
 
 const DashboardLayout = () => {
   const { user, loading } = useAuth();
@@ -15,9 +16,32 @@ const DashboardLayout = () => {
   useEffect(() => {
     if (!user) return;
     const key = `onboarding_done_${user.id}`;
-    if (!localStorage.getItem(key)) {
-      setShowOnboarding(true);
-    }
+    if (localStorage.getItem(key)) return;
+
+    // Only show onboarding if the business has no leads (= script not embedded yet)
+    const checkLeads = async () => {
+      const { data: businesses } = await supabase
+        .from("businesses")
+        .select("id")
+        .eq("owner_id", user.id)
+        .limit(1);
+
+      if (!businesses?.length) {
+        setShowOnboarding(true);
+        return;
+      }
+
+      const { count } = await supabase
+        .from("leads")
+        .select("id", { count: "exact", head: true })
+        .eq("business_id", businesses[0].id);
+
+      if (!count || count === 0) {
+        setShowOnboarding(true);
+      }
+    };
+
+    checkLeads();
   }, [user]);
 
   const completeOnboarding = () => {
