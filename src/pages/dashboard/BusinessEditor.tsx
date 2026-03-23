@@ -4,15 +4,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowRight, Save, MessageSquare, Tag, Eye, Settings } from "lucide-react";
+import { ArrowRight, Save, MessageSquare, Tag, Eye, Settings, RotateCcw, Loader2, Sparkles } from "lucide-react";
 import ChatStepsEditor from "@/components/dashboard/ChatStepsEditor";
 import PromotionsEditor from "@/components/dashboard/PromotionsEditor";
 import ChatPreview from "@/components/dashboard/ChatPreview";
 import BusinessSettingsTab from "@/components/dashboard/BusinessSettingsTab";
 import type { Database } from "@/integrations/supabase/types";
 import type { Promotion } from "@/components/dashboard/PromotionsEditor";
-import { chatFlows, type BusinessType } from "@/data/chatFlows";
-import { RotateCcw } from "lucide-react";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
