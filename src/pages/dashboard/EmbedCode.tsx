@@ -95,16 +95,14 @@ const platformGuides: PlatformGuide[] = [
 const EmbedCode = () => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [businesses, setBusinesses] = useState<Business[]>([]);
-  const [selected, setSelected] = useState<string>("");
+  const [business, setBusiness] = useState<Business | null>(null);
   const [copied, setCopied] = useState(false);
   const [expandedPlatform, setExpandedPlatform] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("businesses").select("id, name, logo_url, primary_color, business_type").eq("is_active", true).then(({ data }) => {
-      setBusinesses(data || []);
-      if (data && data.length > 0) setSelected(data[0].id);
+    supabase.from("businesses").select("id, name, logo_url, primary_color, business_type").eq("owner_id", user.id).eq("is_active", true).limit(1).single().then(({ data }) => {
+      setBusiness(data || null);
     });
   }, [user]);
 
