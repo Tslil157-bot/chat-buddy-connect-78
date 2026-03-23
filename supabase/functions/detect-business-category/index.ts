@@ -174,7 +174,13 @@ Content excerpt: ${bodyText.slice(0, 1500)}`
       };
 
       if (result.chat_steps && Array.isArray(result.chat_steps) && result.chat_steps.length > 0) {
-        updateData.chat_steps = result.chat_steps;
+        // Sanitize collectField - must be a string, not an object
+        updateData.chat_steps = result.chat_steps.map((step: any) => {
+          if (step.collectField && typeof step.collectField !== "string") {
+            step.collectField = step.collectField.name || undefined;
+          }
+          return step;
+        });
       }
       if (result.welcome_message) {
         updateData.welcome_message = result.welcome_message;
