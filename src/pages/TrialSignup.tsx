@@ -79,34 +79,77 @@ const TrialSignup = () => {
 
   if (step === "success") {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-4" dir="rtl">
+      <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8" dir="rtl">
         <div className="fixed inset-0 gradient-hero pointer-events-none" />
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="relative z-10 max-w-md w-full text-center"
+          className="relative z-10 max-w-lg w-full text-center"
         >
           <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-6 shadow-float">
-            <Mail className="w-10 h-10 text-primary" />
+            <Rocket className="w-10 h-10 text-primary" />
           </div>
-          <h1 className="text-3xl font-black text-foreground mb-3 font-display">כמעט שם! 📬</h1>
-          <p className="text-foreground text-lg font-bold mb-2">שלחנו לך מייל אימות לכתובת:</p>
-          <p className="text-primary font-bold text-lg mb-4 dir-ltr">{form.email}</p>
-          <div className="glass-strong rounded-xl p-4 mb-6 text-right space-y-2">
-            <p className="text-muted-foreground text-sm">📌 <strong>שלב 1:</strong> פתח/י את תיבת המייל שלך</p>
-            <p className="text-muted-foreground text-sm">📌 <strong>שלב 2:</strong> חפש/י מייל עם הנושא "אימות חשבון"</p>
-            <p className="text-muted-foreground text-sm">📌 <strong>שלב 3:</strong> לחץ/י על הלינק לאימות</p>
-            <p className="text-muted-foreground text-sm">📌 <strong>שלב 4:</strong> התחבר/י לדשבורד והתחל/י!</p>
+          <h1 className="text-3xl font-black text-foreground mb-2 font-display">ההרשמה הושלמה! 🎉</h1>
+          <p className="text-muted-foreground mb-6">הכל מוכן — בואו נתחיל בכמה צעדים פשוטים</p>
+
+          <div className="glass-strong rounded-2xl p-5 mb-6 text-right space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center shrink-0 mt-0.5">
+                <span className="text-primary-foreground font-bold text-sm">1</span>
+              </div>
+              <div>
+                <p className="font-bold text-foreground">אמת/י את המייל שלך 📬</p>
+                <p className="text-sm text-muted-foreground">שלחנו מייל אימות ל-<span className="text-primary font-bold" dir="ltr">{form.email}</span>. לחץ/י על הלינק באימייל כדי לאשר.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center shrink-0 mt-0.5">
+                <span className="text-primary-foreground font-bold text-sm">2</span>
+              </div>
+              <div>
+                <p className="font-bold text-foreground">התחבר/י לדשבורד 🖥️</p>
+                <p className="text-sm text-muted-foreground">אחרי האימות, היכנס/י לדשבורד עם המייל והסיסמה שבחרת.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center shrink-0 mt-0.5">
+                <span className="text-primary-foreground font-bold text-sm">3</span>
+              </div>
+              <div>
+                <p className="font-bold text-foreground">הצ׳אט כבר מוכן! 🤖</p>
+                <p className="text-sm text-muted-foreground">המערכת סרקה את האתר שלך וזיהתה את תחום העסק. צ׳אט מותאם אישית כבר מחכה לך בדשבורד — הכל אוטומטי!</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center shrink-0 mt-0.5">
+                <span className="text-primary-foreground font-bold text-sm">4</span>
+              </div>
+              <div>
+                <p className="font-bold text-foreground">התקן/י את הסקריפט באתר 🔌</p>
+                <p className="text-sm text-muted-foreground">בדשבורד תמצא/י קוד הטמעה פשוט — פשוט העתק/י והדבק/י אותו באתר שלך. תוך דקה הצ׳אט יהיה פעיל!</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-full bg-accent/30 flex items-center justify-center shrink-0 mt-0.5">
+                <Check className="w-4 h-4 text-primary" />
+              </div>
+              <div>
+                <p className="font-bold text-foreground">זהו! הלידים מתחילים לזרום 🚀</p>
+                <p className="text-sm text-muted-foreground">מרגע שהסקריפט באתר — כל גולש יקבל צ׳אט חכם שמוביל אותו לוואטסאפ שלך.</p>
+              </div>
+            </div>
           </div>
-          <p className="text-xs text-muted-foreground mb-6">
-            לא קיבלת? בדוק/י בתיקיית הספאם או נסה/י להירשם שוב.
-          </p>
+
           <div className="space-y-3">
             <Button
               onClick={() => navigate("/auth")}
               className="w-full gradient-cta text-primary-foreground font-bold py-3"
             >
-              ✅ אימתתי - קח אותי לדשבורד
+              ✅ אימתתי — קח אותי לדשבורד
             </Button>
             <Button
               variant="outline"
