@@ -16,6 +16,35 @@ interface BusinessSettingsTabProps {
   onLiveColorChange?: (colors: { primary_color: string; secondary_color: string; background_color: string; text_color: string }) => void;
 }
 
+const avatarLabels: Record<string, string> = {
+  restaurant: "שף / מסעדה",
+  beauty: "מכון יופי",
+  gym: "מאמן כושר",
+  lawyer: "עורך דין",
+  dental: "רופא שיניים",
+  cleaning: "ניקיון",
+  garage: "מכונאי",
+  realestate: "נדל״ן",
+  photographer: "צלם",
+  pets: "חיות מחמד",
+  flowers: "פרחים",
+  travel: "נסיעות",
+  fashion: "אופנה",
+  electronics: "טכנולוגיה",
+  furniture: "מעצב פנים",
+  baby: "תינוקות",
+  insurance: "ביטוח",
+  hotel: "צימרים",
+  fruits: "פירות וירקות",
+  jewelry: "תכשיטים",
+  ambulance: "רפואה",
+  general: "כללי",
+};
+
+const avatarEntries: [string, string, string][] = Object.entries(avatarMap)
+  .filter(([key], idx, arr) => arr.findIndex(([, v]) => v === avatarMap[key]) === idx)
+  .map(([key, src]) => [key, src, avatarLabels[key] || key]);
+
 const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: BusinessSettingsTabProps) => {
   const { toast } = useToast();
   const [name, setName] = useState(business.name);
