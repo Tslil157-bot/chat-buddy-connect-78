@@ -24,7 +24,7 @@ import jewelryAvatar from "@/assets/avatars/jewelry.png";
 import ambulanceAvatar from "@/assets/avatars/ambulance.png";
 import generalAvatar from "@/assets/avatars/general.png";
 
-const avatarMap: Record<string, string> = {
+export const avatarMap: Record<string, string> = {
   restaurant: restaurantAvatar,
   beauty: beautyAvatar,
   cosmetics: beautyAvatar,
