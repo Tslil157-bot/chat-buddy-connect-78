@@ -44,9 +44,21 @@ const TrialSignup = () => {
       if (authError) throw authError;
       if (!authData.user) throw new Error("לא ניתן ליצור משתמש");
 
-      // Supabase returns empty identities if email already exists
-      if (authData.user.identities && authData.user.identities.length === 0) {
-        toast.error("כתובת המייל הזו כבר רשומה במערכת. נסה להתחבר דרך דף ההתחברות.");
+      // Check if email already exists:
+      // 1. Empty identities = definite duplicate
+      // 2. User created_at is older than 60 seconds = existing user (fake success response)
+      const isEmptyIdentities = authData.user.identities && authData.user.identities.length === 0;
+      const createdAt = new Date(authData.user.created_at).getTime();
+      const isOldUser = (Date.now() - createdAt) > 60000;
+      
+      if (isEmptyIdentities || isOldUser) {
+        toast.error("כתובת המייל הזו כבר רשומה במערכת. נסה להתחבר דרך דף ההתחברות.", {
+          duration: 6000,
+          action: {
+            label: "לדף התחברות",
+            onClick: () => navigate("/auth"),
+          },
+        });
         setLoading(false);
         return;
       }
