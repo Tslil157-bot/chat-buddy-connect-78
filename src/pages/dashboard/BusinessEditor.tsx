@@ -28,12 +28,15 @@ const BusinessEditor = () => {
   const [business, setBusiness] = useState<Business | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [regenerating, setRegenerating] = useState(false);
   const [chatSteps, setChatSteps] = useState<ChatStep[]>([]);
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [liveColors, setLiveColors] = useState<{ primary_color: string; secondary_color: string; background_color: string; text_color: string } | null>(null);
+  const [categoryLabel, setCategoryLabel] = useState<string>("");
+  const [categoryEmoji, setCategoryEmoji] = useState<string>("");
 
   useEffect(() => {
-    const fetch = async () => {
+    const fetchData = async () => {
       if (!id) return;
       const { data, error } = await supabase.from("businesses").select("*").eq("id", id).single();
       if (error || !data) {
@@ -43,27 +46,27 @@ const BusinessEditor = () => {
       }
       setBusiness(data);
       const existingSteps = (data.chat_steps as unknown as ChatStep[]) || [];
-      // Auto-populate with defaults from chatFlows if empty
-      if (existingSteps.length === 0 && data.business_type) {
-        const flow = chatFlows[data.business_type as BusinessType];
-        if (flow) {
-          const defaultSteps: ChatStep[] = flow.steps.map(s => ({
-            id: s.id,
-            messages: [...s.messages],
-            options: s.options.map(o => ({ label: o.label, nextStepId: o.nextStepId, value: o.value })),
-            collectField: s.collectField,
-          }));
-          setChatSteps(defaultSteps);
-        } else {
-          setChatSteps(existingSteps);
-        }
-      } else {
-        setChatSteps(existingSteps);
-      }
+      setChatSteps(existingSteps);
       setPromotions((data.promotions as unknown as Promotion[]) || []);
+
+      // Fetch category label
+      if (data.business_type && data.business_type !== "general") {
+        const { data: catData } = await supabase
+          .from("business_categories")
+          .select("label, emoji")
+          .eq("value", data.business_type)
+          .single();
+        if (catData) {
+          setCategoryLabel(catData.label);
+          setCategoryEmoji(catData.emoji);
+        } else {
+          setCategoryLabel(data.business_type);
+        }
+      }
+
       setLoading(false);
     };
-    fetch();
+    fetchData();
   }, [id]);
 
   const handleSave = async () => {
