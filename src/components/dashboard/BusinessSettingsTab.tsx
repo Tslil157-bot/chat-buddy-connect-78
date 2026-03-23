@@ -4,8 +4,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Upload, Globe, Sparkles, Loader2 } from "lucide-react";
+import { Upload, Globe, Sparkles, Loader2, Check } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
+import { avatarMap } from "@/components/chat/CategoryAvatar";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
@@ -150,6 +151,38 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
             <Upload className="w-4 h-4" /> העלה לוגו
             <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
           </label>
+        </div>
+      </div>
+
+      {/* Avatar picker */}
+      <div>
+        <label className="text-sm font-medium mb-1 block">או בחר אווטאר לצ׳אט</label>
+        <p className="text-xs text-muted-foreground mb-3">
+          אם לא תעלה לוגו, האווטאר שנבחר יוצג בצ׳אט ליד ההודעות
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(avatarMap)
+            .filter(([key], idx, arr) => arr.findIndex(([, v]) => v === avatarMap[key]) === idx)
+            .map(([key, src]) => {
+              const isSelected = business.business_type === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => onUpdate({ business_type: key })}
+                  className={`relative w-14 h-14 rounded-xl overflow-hidden border-2 transition-all hover:scale-105 ${
+                    isSelected ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-primary/50"
+                  }`}
+                >
+                  <img src={src} alt={key} className="w-full h-full object-cover" />
+                  {isSelected && (
+                    <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
+                      <Check className="w-5 h-5 text-primary" />
+                    </div>
+                  )}
+                </button>
+              );
+            })}
         </div>
       </div>
 
