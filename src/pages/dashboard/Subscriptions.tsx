@@ -4,10 +4,12 @@ import { useAuth } from "@/hooks/useAuth";
 import { Navigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Search, Calendar, Mail, Globe, User, Loader2 } from "lucide-react";
+import { Search, Calendar, Mail, Globe, User, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { toast } from "sonner";
 
 interface Subscription {
   id: string;
