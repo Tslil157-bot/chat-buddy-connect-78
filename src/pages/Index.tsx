@@ -154,7 +154,7 @@ const Index = () => {
           transition={{ duration: 0.6, delay: 0.1 }}
         >
           <video
-            src="/chatflow-sales.mp4"
+            src="/chatflow-sales.mp4?v=2"
             autoPlay
             muted
             loop
