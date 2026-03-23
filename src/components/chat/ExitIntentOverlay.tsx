@@ -85,7 +85,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
             >
-              {flow.exitIntentMessage}
+              רגע לפני שעוזבים! 🙋‍♂️
             </motion.p>
             <motion.p
               className="text-muted-foreground text-sm mb-7"
@@ -93,7 +93,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
               animate={{ opacity: 1 }}
               transition={{ delay: 0.25 }}
             >
-              לא תרצה לפספס את זה! 🔥
+              שמנו לב שאתה עומד לעזוב — יש לנו משהו מיוחד בשבילך לפני שתלך 💡
             </motion.p>
 
             <div className="flex flex-col gap-3">
@@ -108,13 +108,13 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
                 whileTap={{ scale: 0.97 }}
               >
                 <Sparkles className="w-4 h-4" />
-                כן, אני רוצה!
+                רוצה לשמוע!
               </motion.button>
               <button
                 onClick={handleDismiss}
                 className="min-h-[46px] rounded-xl border border-border/50 bg-card/40 backdrop-blur-sm text-muted-foreground font-medium px-6 py-3 hover:bg-card transition-colors text-sm"
               >
-                אולי אחר כך
+                לא עכשיו, תודה
               </button>
             </div>
           </div>
