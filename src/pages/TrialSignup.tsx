@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
-import { Rocket, Mail, User, Globe, Loader2, Check } from "lucide-react";
+import { Rocket, Mail, User, Globe, Loader2, Check, Building2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -10,12 +10,12 @@ import { toast } from "sonner";
 const TrialSignup = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", website: "", password: "" });
+  const [form, setForm] = useState({ name: "", email: "", website: "", password: "", businessName: "" });
   const [step, setStep] = useState<"form" | "success">("form");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.password.trim() || !form.website.trim()) {
+    if (!form.name.trim() || !form.email.trim() || !form.password.trim() || !form.website.trim() || !form.businessName.trim()) {
       toast.error("נא למלא את כל השדות הנדרשים");
       return;
     }
@@ -37,7 +37,7 @@ const TrialSignup = () => {
         email: form.email.trim(),
         password: form.password,
         options: {
-          data: { display_name: form.name.trim() },
+          data: { display_name: form.name.trim(), business_name: form.businessName.trim(), website: websiteUrl },
         },
       });
 
@@ -51,19 +51,10 @@ const TrialSignup = () => {
         return;
       }
 
-      // Update subscription with website (created automatically by trigger)
-      const { data: subData } = await supabase.from("subscriptions")
-        .update({ customer_website: websiteUrl, customer_name: form.name.trim() } as any)
-        .eq("user_id", authData.user.id)
-        .select("id")
-        .maybeSingle();
-
       // Detect business category from website (fire and forget)
-      if (subData?.id) {
-        supabase.functions.invoke("detect-business-category", {
-          body: { url: websiteUrl, subscription_id: subData.id },
-        }).catch(err => console.error("Category detection error:", err));
-      }
+      supabase.functions.invoke("detect-business-category", {
+        body: { url: websiteUrl, user_id: authData.user.id },
+      }).catch(err => console.error("Category detection error:", err));
 
       setStep("success");
       toast.success("נרשמת בהצלחה! תקופת הניסיון שלך התחילה 🎉");
@@ -141,6 +132,20 @@ const TrialSignup = () => {
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="ישראל ישראלי"
+              required
+              className="bg-secondary border-border"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-foreground flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-primary" />
+              שם העסק *
+            </label>
+            <Input
+              value={form.businessName}
+              onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+              placeholder="לדוגמה: סטודיו לעיצוב גרפי"
               required
               className="bg-secondary border-border"
             />
