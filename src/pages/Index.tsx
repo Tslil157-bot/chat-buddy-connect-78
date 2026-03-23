@@ -1,27 +1,57 @@
-import { Sparkles, Zap, MessageSquare, MousePointerClick, ChevronDown, MousePointer, ArrowLeft } from "lucide-react";
+import { Sparkles, Zap, MessageSquare, MousePointerClick, MousePointer, ArrowLeft, Shield, Palette, BarChart3, Globe, Bot, Clock, Smartphone, UserCheck, Code, Eye, Bell, Download, Rocket } from "lucide-react";
 import PricingSection from "@/components/PricingSection";
-import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
-import { useState, useMemo } from "react";
+import { motion, useInView } from "framer-motion";
+import { useNavigate, Link } from "react-router-dom";
+import { useState, useMemo, useRef } from "react";
 import { useCategories } from "@/hooks/useCategories";
+import { avatarMap } from "@/components/chat/CategoryAvatar";
+
+// Avatars to showcase (pick a few representative ones)
+const showcaseAvatars = ["restaurant", "lawyer", "dental", "realestate", "beauty", "gym", "pets", "travel"];
 
 const stats = [
-  { value: "95%", label: "שיעור מענה" },
-  { value: "3x", label: "יותר לידים" },
-  { value: "24/7", label: "זמינות מלאה" },
-  { value: "30s", label: "זמן תגובה" },
+  { value: "95%", label: "שיעור מענה", icon: UserCheck },
+  { value: "3x", label: "יותר לידים", icon: BarChart3 },
+  { value: "24/7", label: "זמינות מלאה", icon: Clock },
+  { value: "30s", label: "זמן תגובה", icon: Zap },
 ];
 
-const features = [
-  { icon: MousePointerClick, title: "ללא הקלדה", desc: "הלקוח רק לוחץ – בלי להקליד מילה" },
-  { icon: Zap, title: "מענה מיידי", desc: "תגובה אוטומטית 24/7 בכל שעה" },
-  { icon: MessageSquare, title: "ל-WhatsApp", desc: "מעביר את הליד ישירות לוואטסאפ" },
+const mainFeatures = [
+  { icon: MousePointerClick, title: "ללא הקלדה", desc: "הלקוח רק לוחץ על תשובות מוכנות – בלי להקליד מילה. חוויה חלקה שמובילה לסגירה.", color: "262 83% 58%" },
+  { icon: Zap, title: "מענה מיידי 24/7", desc: "תגובה אוטומטית בכל שעה. גם ב-3 בלילה הצ׳אט עובד ומייצר לידים.", color: "185 96% 55%" },
+  { icon: MessageSquare, title: "סגירה ב-WhatsApp", desc: "מעביר את הליד ישירות לוואטסאפ שלך עם סיכום מלא של השיחה.", color: "142 71% 45%" },
+  { icon: MousePointer, title: "זיהוי נטישה חכם", desc: "מזהה כשהגולש עומד לעזוב ומפעיל פופאפ מכירתי ממותג שמחזיר אותו.", color: "330 80% 60%" },
+  { icon: Bot, title: "אווטאר אנושי לכל תחום", desc: "שף למסעדה, עורך דין למשרד, מעצבת ליופי – דמות שמרגישה אמיתית.", color: "38 92% 50%" },
+  { icon: Palette, title: "מיתוג אוטומטי מהאתר", desc: "המערכת סורקת את האתר שלך ומייבאת צבעים, לוגו ועיצוב בקליק.", color: "285 80% 50%" },
+];
+
+const advancedFeatures = [
+  { icon: Globe, title: "התקנה בשורה אחת", desc: "שורת קוד אחת – והצ׳אט באוויר. עובד עם WordPress, Wix, Shopify ועוד." },
+  { icon: Sparkles, title: "AI שמזהה את התחום", desc: "המערכת מזהה אוטומטית את סוג העסק ויוצרת צ׳אט מותאם." },
+  { icon: BarChart3, title: "ניהול לידים מתקדם", desc: "דשבורד עם כל הלידים, היסטוריית שיחות וייצוא ל-CSV." },
+  { icon: Bell, title: "התראות בזמן אמת", desc: "קבל התראה על כל ליד חדש ישירות למייל." },
+  { icon: Eye, title: "תצוגה מקדימה חיה", desc: "ערוך את הצ׳אט וראה שינויים בזמן אמת." },
+  { icon: Smartphone, title: "רספונסיבי מושלם", desc: "נראה מעולה בכל מכשיר – מובייל, טאבלט ודסקטופ." },
+];
+
+const howItWorks = [
+  { step: "1", title: "נרשמים ומזינים את האתר", desc: "המערכת סורקת את האתר, מזהה את התחום ויוצרת צ׳אט מותאם אוטומטית.", icon: Rocket },
+  { step: "2", title: "מתאימים ומעצבים", desc: "עורכים את שלבי השיחה, בוחרים אווטאר, ומתאימים צבעים ומיתוג.", icon: Palette },
+  { step: "3", title: "מדביקים קוד ומתחילים", desc: "שורת קוד אחת באתר – והצ׳אט החכם מתחיל לייצר לידים.", icon: Code },
 ];
 
 const Index = () => {
   const navigate = useNavigate();
   const { categories: dbCategories, loading } = useCategories();
   const [activeCategory, setActiveCategory] = useState("הכל");
+  const [hoveredAvatar, setHoveredAvatar] = useState<string | null>(null);
+
+  const featuresRef = useRef(null);
+  const avatarsRef = useRef(null);
+  const howRef = useRef(null);
+  const featuresInView = useInView(featuresRef, { once: true, margin: "-50px" });
+  const avatarsInView = useInView(avatarsRef, { once: true, margin: "-50px" });
+  const howInView = useInView(howRef, { once: true, margin: "-50px" });
 
   const groupNames = useMemo(() => {
     const groups = [...new Set(dbCategories.map(c => c.group_name))];
@@ -39,13 +69,9 @@ const Index = () => {
       <div className="fixed top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-primary/5 blur-[120px] pointer-events-none animate-pulse-glow" />
       <div className="fixed bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-brand-pink/5 blur-[100px] pointer-events-none animate-pulse-glow" style={{ animationDelay: "1s" }} />
 
-      {/* Hero */}
+      {/* ═══════ HERO ═══════ */}
       <div className="relative z-10 max-w-5xl mx-auto px-4 pt-16 pb-8 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full glass text-base font-bold mb-8 glow-ring">
             <Sparkles className="w-5 h-5 text-primary" />
             <span className="text-foreground">הצ׳אט בוט החכם שמגדיל מכירות</span>
@@ -54,9 +80,7 @@ const Index = () => {
 
         <motion.h1
           className="text-5xl sm:text-7xl lg:text-8xl font-black mb-7 leading-[1.05] tracking-tight font-display"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1 }}
+          initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }}
         >
           <span className="text-foreground">הפוך כל גולש</span>
           <br />
@@ -65,76 +89,288 @@ const Index = () => {
 
         <motion.p
           className="text-muted-foreground text-lg sm:text-2xl max-w-3xl mx-auto mb-10 leading-relaxed font-medium"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
+          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
         >
           צ׳אט מכירתי אוטומטי שעובד <strong className="text-foreground">24/7</strong> — הלקוח רק לוחץ על תשובות מוכנות
           <br className="hidden sm:block" />
           והמערכת מובילה אותו עד לסגירה ב-<strong className="text-foreground">WhatsApp</strong>
         </motion.p>
 
+        {/* CTA buttons */}
+        <motion.div
+          className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
+          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
+        >
+          <button
+            onClick={() => navigate("/trial-signup")}
+            className="px-8 py-4 rounded-2xl gradient-cta text-primary-foreground font-bold text-lg shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300 flex items-center gap-2"
+          >
+            <Rocket className="w-5 h-5" />
+            התחל חינם ל-30 יום
+          </button>
+          <a
+            href="#demos"
+            className="px-8 py-4 rounded-2xl glass text-foreground font-bold text-lg hover:glass-strong transition-all duration-300 flex items-center gap-2"
+          >
+            <Eye className="w-5 h-5" />
+            צפה בהדגמה חיה
+          </a>
+        </motion.div>
+
         {/* Stats */}
         <motion.div
-          className="grid grid-cols-4 gap-3 sm:gap-6 max-w-xl mx-auto mb-10"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
+          className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 max-w-2xl mx-auto mb-10"
+          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }}
         >
           {stats.map((s) => (
-            <div key={s.label} className="p-4 rounded-2xl glass-strong text-center">
-              <div className="text-2xl sm:text-3xl font-black text-gradient font-display">{s.value}</div>
+            <div key={s.label} className="p-5 rounded-2xl glass-strong text-center group hover:glow-ring transition-all duration-300">
+              <s.icon className="w-5 h-5 text-primary mx-auto mb-2 group-hover:scale-110 transition-transform" />
+              <div className="text-3xl sm:text-4xl font-black text-gradient font-display">{s.value}</div>
               <div className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium">{s.label}</div>
             </div>
           ))}
         </motion.div>
-
-        {/* Feature cards */}
-        <motion.div
-          className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto mb-10"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-        >
-          {features.map((f) => (
-            <div key={f.title} className="flex flex-col items-center gap-3 p-6 rounded-2xl glass-strong text-center">
-              <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center shadow-float">
-                <f.icon className="w-7 h-7 text-primary-foreground" />
-              </div>
-              <div className="text-lg font-extrabold text-foreground">{f.title}</div>
-              <div className="text-sm text-muted-foreground leading-relaxed">{f.desc}</div>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* Exit intent CTA */}
-        <motion.div
-          className="max-w-lg mx-auto mb-8 p-4 rounded-2xl glass-strong border border-primary/20"
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-        >
-          <div className="flex items-center gap-3 justify-center">
-            <MousePointer className="w-5 h-5 text-primary" />
-            <p className="text-sm sm:text-base text-muted-foreground">
-              <strong className="text-foreground">🚀 קופץ בזמן נטישה!</strong>{" "}
-              בחר/י תחום למטה כדי לחוות את זה 👇
-            </p>
-          </div>
-        </motion.div>
       </div>
 
-      {/* Pricing */}
+      {/* ═══════ AVATAR SHOWCASE ═══════ */}
+      <section ref={avatarsRef} className="relative z-10 max-w-5xl mx-auto px-4 py-20">
+        <motion.div
+          className="text-center mb-12"
+          initial={{ opacity: 0, y: 30 }}
+          animate={avatarsInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6 }}
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass text-sm font-bold mb-4">
+            <Bot className="w-4 h-4 text-primary" />
+            חדש!
+          </div>
+          <h2 className="text-3xl sm:text-5xl font-black mb-4 font-display">
+            <span className="text-foreground">אווטאר אנושי </span>
+            <span className="text-gradient">לכל תחום</span>
+          </h2>
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+            הלקוח מרגיש שהוא מדבר עם בן אדם אמיתי — שף למסעדה, עורך דין למשפטים, רופאת שיניים למרפאה
+          </p>
+        </motion.div>
+
+        {/* Animated avatar gallery */}
+        <div className="flex flex-wrap justify-center gap-5 sm:gap-7">
+          {showcaseAvatars.map((key, i) => (
+            <motion.div
+              key={key}
+              className="relative group cursor-pointer"
+              initial={{ opacity: 0, y: 40, scale: 0.8 }}
+              animate={avatarsInView ? { opacity: 1, y: 0, scale: 1 } : {}}
+              transition={{ duration: 0.5, delay: i * 0.08, type: "spring", stiffness: 200 }}
+              onMouseEnter={() => setHoveredAvatar(key)}
+              onMouseLeave={() => setHoveredAvatar(null)}
+            >
+              <motion.div
+                className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden border-2 border-border transition-all duration-300 group-hover:border-primary group-hover:shadow-float"
+                animate={hoveredAvatar === key ? { scale: 1.15, y: -8 } : { scale: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              >
+                <img src={avatarMap[key]} alt={key} className="w-full h-full object-cover" />
+              </motion.div>
+              {/* Glow effect */}
+              <div className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" style={{ boxShadow: "0 0 30px hsl(262 83% 58% / 0.4)" }} />
+              {/* Speech bubble on hover */}
+              <motion.div
+                className="absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-xl glass-strong text-[11px] font-bold text-foreground whitespace-nowrap pointer-events-none"
+                initial={{ opacity: 0, y: 5, scale: 0.8 }}
+                animate={hoveredAvatar === key ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 5, scale: 0.8 }}
+                transition={{ duration: 0.2 }}
+              >
+                {key === "restaurant" && "👨‍🍳 שף"}
+                {key === "lawyer" && "⚖️ עורך דין"}
+                {key === "dental" && "🦷 רופאת שיניים"}
+                {key === "realestate" && "🏠 סוכנת נדל״ן"}
+                {key === "beauty" && "💅 קוסמטיקאית"}
+                {key === "gym" && "💪 מאמנת"}
+                {key === "pets" && "🐾 חנות חיות"}
+                {key === "travel" && "✈️ סוכנת נסיעות"}
+              </motion.div>
+            </motion.div>
+          ))}
+        </div>
+
+        <motion.p
+          className="text-center text-sm text-muted-foreground mt-8"
+          initial={{ opacity: 0 }}
+          animate={avatarsInView ? { opacity: 1 } : {}}
+          transition={{ delay: 0.8 }}
+        >
+          + עוד עשרות תחומים — המערכת מזהה את העסק שלך ומתאימה אווטאר אוטומטית
+        </motion.p>
+      </section>
+
+      {/* ═══════ MAIN FEATURES ═══════ */}
+      <section ref={featuresRef} className="relative z-10 max-w-5xl mx-auto px-4 py-20">
+        <motion.div
+          className="text-center mb-14"
+          initial={{ opacity: 0, y: 30 }}
+          animate={featuresInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6 }}
+        >
+          <h2 className="text-3xl sm:text-5xl font-black mb-4 font-display">
+            <span className="text-foreground">הכל כלול. </span>
+            <span className="text-gradient">הכל אוטומטי.</span>
+          </h2>
+          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
+            כל מה שעסק צריך כדי להפוך גולשים ללקוחות — בחבילה אחת
+          </p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {mainFeatures.map((f, i) => (
+            <motion.div
+              key={f.title}
+              className="group relative p-6 rounded-2xl glass-strong hover:glow-ring transition-all duration-500 overflow-hidden"
+              initial={{ opacity: 0, y: 30 }}
+              animate={featuresInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.5, delay: i * 0.08 }}
+              whileHover={{ y: -4, transition: { duration: 0.25 } }}
+            >
+              {/* Corner glow on hover */}
+              <div
+                className="absolute top-0 right-0 w-32 h-32 rounded-full blur-[50px] opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none"
+                style={{ background: `hsl(${f.color})` }}
+              />
+              <div
+                className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-110 group-hover:shadow-float"
+                style={{ background: `hsl(${f.color} / 0.15)` }}
+              >
+                <f.icon className="w-7 h-7" style={{ color: `hsl(${f.color})` }} />
+              </div>
+              <h3 className="text-lg font-extrabold text-foreground mb-2">{f.title}</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* ═══════ HOW IT WORKS ═══════ */}
+      <section ref={howRef} className="relative z-10 max-w-4xl mx-auto px-4 py-20">
+        <motion.div
+          className="text-center mb-14"
+          initial={{ opacity: 0, y: 30 }}
+          animate={howInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6 }}
+        >
+          <h2 className="text-3xl sm:text-5xl font-black mb-4 font-display">
+            <span className="text-foreground">3 צעדים </span>
+            <span className="text-gradient">וזה באוויר</span>
+          </h2>
+          <p className="text-muted-foreground text-lg">
+            מההרשמה ועד הצ׳אט הראשון — פחות מ-5 דקות
+          </p>
+        </motion.div>
+
+        <div className="relative">
+          {/* Connecting line */}
+          <div className="hidden sm:block absolute top-1/2 right-0 left-0 h-px bg-gradient-to-l from-transparent via-primary/30 to-transparent -translate-y-1/2" />
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            {howItWorks.map((item, i) => (
+              <motion.div
+                key={item.step}
+                className="relative flex flex-col items-center text-center p-6 rounded-2xl glass-strong"
+                initial={{ opacity: 0, y: 30 }}
+                animate={howInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.5, delay: i * 0.15 }}
+              >
+                <div className="w-12 h-12 rounded-full gradient-cta flex items-center justify-center text-primary-foreground font-black text-lg mb-4 shadow-float">
+                  {item.step}
+                </div>
+                <item.icon className="w-6 h-6 text-primary mb-3" />
+                <h3 className="text-base font-extrabold text-foreground mb-2">{item.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════ ADVANCED FEATURES GRID ═══════ */}
+      <section className="relative z-10 max-w-5xl mx-auto px-4 py-16">
+        <motion.div
+          className="text-center mb-12"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
+          <h2 className="text-3xl sm:text-5xl font-black mb-4 font-display">
+            <span className="text-foreground">ועוד </span>
+            <span className="text-gradient">המון יתרונות</span>
+          </h2>
+        </motion.div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {advancedFeatures.map((f, i) => (
+            <motion.div
+              key={f.title}
+              className="flex items-start gap-4 p-5 rounded-2xl glass hover:glass-strong hover:glow-ring transition-all duration-300 group"
+              initial={{ opacity: 0, x: i % 2 === 0 ? -20 : 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.4, delay: i * 0.06 }}
+            >
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/20 transition-colors">
+                <f.icon className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h3 className="text-sm font-extrabold text-foreground mb-1">{f.title}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* ═══════ EXIT INTENT CTA ═══════ */}
+      <motion.div
+        className="relative z-10 max-w-lg mx-auto px-4 mb-8"
+        initial={{ opacity: 0, scale: 0.95 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6 }}
+      >
+        <div className="p-5 rounded-2xl glass-strong border border-primary/20 text-center">
+          <div className="flex items-center gap-3 justify-center mb-2">
+            <MousePointer className="w-5 h-5 text-primary" />
+            <p className="text-base font-bold text-foreground">
+              🚀 רוצה לחוות את זה?
+            </p>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            בחר/י תחום למטה כדי לראות דמו חי של הצ׳אט החכם עם זיהוי נטישה
+          </p>
+        </div>
+      </motion.div>
+
+      {/* ═══════ PRICING ═══════ */}
       <PricingSection />
 
-      {/* Category filter + Grid */}
-      <div className="relative z-10 max-w-5xl mx-auto px-4 pb-16">
+      {/* ═══════ DEMO GRID ═══════ */}
+      <div id="demos" className="relative z-10 max-w-5xl mx-auto px-4 pb-20">
+        <motion.div
+          className="text-center mb-8"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+        >
+          <h2 className="text-3xl sm:text-5xl font-black mb-4 font-display">
+            <span className="text-foreground">נסה את הצ׳אט </span>
+            <span className="text-gradient">בתחום שלך</span>
+          </h2>
+          <p className="text-muted-foreground text-lg">לחץ על התחום שלך לחוויה אמיתית</p>
+        </motion.div>
+
         {/* Category tabs */}
         <motion.div
           className="flex gap-1.5 overflow-x-auto pb-4 mb-5 scrollbar-none justify-start sm:justify-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
+          initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.2 }}
         >
           {groupNames.map((cat) => (
             <button
@@ -152,10 +388,7 @@ const Index = () => {
         </motion.div>
 
         {/* Business cards grid */}
-        <motion.div
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"
-          layout
-        >
+        <motion.div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3" layout>
           {filteredTypes.map((biz, i) => (
             <motion.button
               key={biz.id}
@@ -167,9 +400,16 @@ const Index = () => {
               transition={{ duration: 0.3, delay: i * 0.02 }}
               className="group relative flex flex-col items-center gap-2.5 p-4 sm:p-5 rounded-2xl transition-all duration-300 glass hover:glass-strong hover:glow-ring hover:scale-[1.03] hover:shadow-card-hover"
             >
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl transition-all duration-300 bg-secondary group-hover:gradient-primary group-hover:shadow-float group-hover:scale-110">
-                {biz.emoji}
-              </div>
+              {/* Show avatar if available, else emoji */}
+              {avatarMap[biz.value] ? (
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden transition-all duration-300 group-hover:scale-110 group-hover:shadow-float border border-border group-hover:border-primary/50">
+                  <img src={avatarMap[biz.value]} alt={biz.label} className="w-full h-full object-cover" />
+                </div>
+              ) : (
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl transition-all duration-300 bg-secondary group-hover:gradient-primary group-hover:shadow-float group-hover:scale-110">
+                  {biz.emoji}
+                </div>
+              )}
               <div className="text-center">
                 <span className="text-sm font-bold text-foreground block">{biz.label}</span>
                 <span className="text-[11px] text-muted-foreground leading-tight">{biz.description}</span>
@@ -180,6 +420,34 @@ const Index = () => {
           ))}
         </motion.div>
       </div>
+
+      {/* ═══════ FINAL CTA ═══════ */}
+      <section className="relative z-10 max-w-3xl mx-auto px-4 py-20 text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
+          <h2 className="text-3xl sm:text-5xl font-black mb-6 font-display">
+            <span className="text-foreground">מוכן להגדיל </span>
+            <span className="text-gradient">את המכירות?</span>
+          </h2>
+          <p className="text-muted-foreground text-lg mb-8 max-w-lg mx-auto">
+            הצטרף לעסקים שכבר מייצרים לידים 24/7 עם הצ׳אט החכם שלנו
+          </p>
+          <button
+            onClick={() => navigate("/trial-signup")}
+            className="px-10 py-5 rounded-2xl gradient-cta text-primary-foreground font-black text-xl shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300 flex items-center gap-3 mx-auto"
+          >
+            <Rocket className="w-6 h-6" />
+            התחל חינם עכשיו — 30 יום ניסיון
+          </button>
+          <p className="text-sm text-muted-foreground mt-4">
+            ללא כרטיס אשראי • ביטול בכל עת • תמיכה מלאה
+          </p>
+        </motion.div>
+      </section>
     </div>
   );
 };
