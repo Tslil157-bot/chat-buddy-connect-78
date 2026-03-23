@@ -101,9 +101,20 @@ const Index = () => {
     return ["הכל", ...groups];
   }, [dbCategories]);
 
-  const filteredTypes = activeCategory === "הכל"
-    ? dbCategories
-    : dbCategories.filter((b) => b.group_name === activeCategory);
+  const filteredTypes = useMemo(() => {
+    let results = activeCategory === "הכל"
+      ? dbCategories
+      : dbCategories.filter((b) => b.group_name === activeCategory);
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      results = results.filter((b) =>
+        b.label.toLowerCase().includes(q) ||
+        b.description.toLowerCase().includes(q) ||
+        b.value.toLowerCase().includes(q)
+      );
+    }
+    return results;
+  }, [dbCategories, activeCategory, searchQuery]);
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden" dir="rtl">
