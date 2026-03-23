@@ -101,8 +101,24 @@ const BusinessDemo = () => {
   const [showExitIntent, setShowExitIntent] = useState(false);
   const [showTip, setShowTip] = useState(true);
 
+  const isCustom = type === "custom";
+  
+  // Load custom demo data from localStorage if type is "custom"
+  const customDemo = useMemo(() => {
+    if (!isCustom) return null;
+    try {
+      const stored = localStorage.getItem("customDemo");
+      if (stored) return JSON.parse(stored);
+    } catch {}
+    return null;
+  }, [isCustom]);
+
   const businessType = type as BusinessType;
-  const flow = chatFlows[businessType];
+  const flow: ChatFlow | null = isCustom
+    ? customDemo?.chatFlow
+      ? { ...customDemo.chatFlow, businessType: "custom" as any }
+      : null
+    : chatFlows[businessType] || null;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -113,7 +129,9 @@ const BusinessDemo = () => {
     return null;
   }
 
-  const content = demoSiteContent[businessType] || defaultDemoContent;
+  const content: DemoSiteData = isCustom && customDemo?.siteContent
+    ? customDemo.siteContent
+    : (demoSiteContent[businessType] || defaultDemoContent);
   const accentHsl = content.accent;
   const glowHsl = content.accentGlow;
 
