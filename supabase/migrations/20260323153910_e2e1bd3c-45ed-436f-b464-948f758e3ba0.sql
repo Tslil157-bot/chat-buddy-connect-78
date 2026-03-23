@@ -1,0 +1,1 @@
+ALTER TABLE public.businesses ADD COLUMN avatar_variant text NOT NULL DEFAULT 'default';
