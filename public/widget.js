@@ -61,6 +61,17 @@
     ctaBtn.onmouseenter = function() { ctaBtn.style.transform = 'scale(1.03)'; ctaBtn.style.boxShadow = '0 6px 20px ' + shadowColor(colors.primary, 0.5); };
     ctaBtn.onmouseleave = function() { ctaBtn.style.transform = 'scale(1)'; ctaBtn.style.boxShadow = '0 4px 15px ' + shadow; };
 
+    // Secondary buttons
+    var secBorder = shadowColor(colors.primary, 0.4);
+    questionBtn.style.borderColor = secBorder;
+    questionBtn.style.color = colors.primary;
+    questionBtn.onmouseenter = function() { questionBtn.style.transform = 'scale(1.02)'; };
+    questionBtn.onmouseleave = function() { questionBtn.style.transform = 'scale(1)'; };
+    valueBtn.style.borderColor = secBorder;
+    valueBtn.style.color = colors.primary;
+    valueBtn.onmouseenter = function() { valueBtn.style.transform = 'scale(1.02)'; };
+    valueBtn.onmouseleave = function() { valueBtn.style.transform = 'scale(1)'; };
+
     // No button
     noBtn.style.color = bgLight ? '#9ca3af' : 'rgba(255,255,255,0.4)';
     closeBtn.style.color = bgLight ? '#999' : 'rgba(255,255,255,0.5)';
