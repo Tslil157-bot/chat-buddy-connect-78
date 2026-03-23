@@ -198,7 +198,17 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow }: Cha
 
 export default ChatWindow;
 
-export const ChatWidget = ({ businessType, defaultOpen = false, customFlow }: { businessType: BusinessType; defaultOpen?: boolean; customFlow?: ChatFlow }) => {
+export const ChatWidget = ({
+  businessType,
+  defaultOpen = false,
+  customFlow,
+  hideLauncher = false,
+}: {
+  businessType: BusinessType;
+  defaultOpen?: boolean;
+  customFlow?: ChatFlow;
+  hideLauncher?: boolean;
+}) => {
   const [open, setOpen] = useState(defaultOpen);
 
   useEffect(() => {
@@ -222,7 +232,7 @@ export const ChatWidget = ({ businessType, defaultOpen = false, customFlow }: { 
           </motion.div>
         )}
       </AnimatePresence>
-      {!open && (
+      {!open && !hideLauncher && (
         <motion.button
           onClick={() => setOpen(true)}
           className="w-16 h-16 rounded-full gradient-cta text-primary-foreground shadow-float flex items-center justify-center hover:scale-110 transition-all duration-300 group relative"
