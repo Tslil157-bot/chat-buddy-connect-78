@@ -175,7 +175,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose }: ChatWindowProps
             </motion.div>
           ))}
         </AnimatePresence>
-        {isTyping && <TypingIndicator businessEmoji={flow.businessEmoji} />}
+        {isTyping && <TypingIndicator businessType={businessType} />}
       </div>
 
       {/* Quick replies */}
