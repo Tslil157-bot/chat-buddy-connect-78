@@ -33,6 +33,7 @@ const Overview = () => {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [businesses, setBusinesses] = useState<BusinessInfo[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!user) return;
