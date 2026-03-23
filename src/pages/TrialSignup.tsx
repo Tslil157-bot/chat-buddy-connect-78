@@ -148,6 +148,20 @@ const TrialSignup = () => {
 
           <div className="space-y-1.5">
             <label className="text-sm font-bold text-foreground flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-primary" />
+              שם העסק *
+            </label>
+            <Input
+              value={form.businessName}
+              onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+              placeholder="לדוגמה: סטודיו לעיצוב גרפי"
+              required
+              className="bg-secondary border-border"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-sm font-bold text-foreground flex items-center gap-2">
               <Mail className="w-4 h-4 text-primary" />
               אימייל *
             </label>
