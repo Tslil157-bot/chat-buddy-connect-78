@@ -189,7 +189,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       <div className="bg-muted/50 rounded-xl border border-border p-4">
         <label className="text-sm font-bold mb-1 block">אווטאר הצ׳אט שלך 🎭</label>
         <p className="text-xs text-muted-foreground mb-4">
-          העלה לוגו משלך <strong>או</strong> השתמש באווטאר שמותאם לתחום שלך — הוא יופיע ליד כל הודעה בצ׳אט
+          העלה לוגו משלך <strong>או</strong> בחר אווטאר שמותאם לתחום שלך — הוא יופיע ליד כל הודעה בצ׳אט
         </p>
 
         <div className="flex items-start gap-6">
@@ -197,7 +197,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
           <div className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
             logoPreview ? "border-primary bg-primary/5" : "border-dashed border-border"
           }`}>
-            <span className="text-xs font-semibold text-muted-foreground mb-1">אפשרות 1</span>
+            <span className="text-xs font-semibold text-muted-foreground mb-1">אפשרות 1 — לוגו</span>
             {logoPreview ? (
               <img src={logoPreview} alt="Logo" className="w-20 h-20 rounded-2xl object-cover border border-border shadow-sm" />
             ) : (
@@ -221,27 +221,50 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
             <div className="w-px h-8 bg-border" />
           </div>
 
-          {/* Option 2: Category avatar */}
-          <div className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
+          {/* Option 2: Category avatar variants */}
+          <div className={`flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all ${
             !logoPreview ? "border-primary bg-primary/5" : "border-border"
           }`}>
-            <span className="text-xs font-semibold text-muted-foreground mb-1">אפשרות 2</span>
-            <div className="w-20 h-20 rounded-2xl overflow-hidden shadow-sm border-2 border-primary/20">
-              <img
-                src={avatarMap[business.business_type] || avatarMap.general}
-                alt={avatarLabels[business.business_type] || "אווטאר"}
-                className="w-full h-full object-cover"
-              />
+            <span className="text-xs font-semibold text-muted-foreground mb-1">אפשרות 2 — בחר אווטאר</span>
+            
+            <div className="flex flex-wrap justify-center gap-3">
+              {getVariantsForType(business.business_type).map(({ key, label, src }) => {
+                const isSelected = avatarVariant === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setAvatarVariant(key)}
+                    className={`group relative flex flex-col items-center gap-1.5 p-2 rounded-xl transition-all ${
+                      isSelected
+                        ? "ring-2 ring-primary bg-primary/10 scale-105"
+                        : "hover:bg-muted/80 hover:scale-105"
+                    }`}
+                  >
+                    <div className={`w-16 h-16 rounded-2xl overflow-hidden shadow-sm border-2 transition-all ${
+                      isSelected ? "border-primary" : "border-transparent group-hover:border-primary/30"
+                    }`}>
+                      <img
+                        src={src}
+                        alt={label}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                    <span className="text-[11px] font-medium text-foreground">{label}</span>
+                    {isSelected && (
+                      <div className="absolute -top-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
+                        <Check className="w-3 h-3 text-primary-foreground" />
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
             </div>
-            <span className="text-sm font-bold text-foreground">
-              {avatarLabels[business.business_type] || business.business_type}
-            </span>
+
             {!logoPreview && (
               <span className="text-[10px] text-primary font-bold">✓ אווטאר פעיל</span>
             )}
-            <span className="text-[10px] text-muted-foreground text-center">
-              האווטאר מותאם אוטומטית לתחום העסק שלך
-            </span>
           </div>
         </div>
       </div>
