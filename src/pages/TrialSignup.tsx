@@ -15,7 +15,7 @@ const TrialSignup = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.password.trim() || !form.website.trim()) {
+    if (!form.name.trim() || !form.email.trim() || !form.password.trim() || !form.website.trim() || !form.businessName.trim()) {
       toast.error("נא למלא את כל השדות הנדרשים");
       return;
     }
