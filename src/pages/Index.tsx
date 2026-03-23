@@ -71,7 +71,7 @@ const VideoWithSound = () => {
     >
       <video
         ref={videoRef}
-        src="/chatflow-sales.mp4?v=2"
+        src="/chatflow-sales.mp4?v=3"
         autoPlay
         muted
         loop
