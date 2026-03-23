@@ -548,7 +548,19 @@ const Index = () => {
             <span className="text-foreground">נסה את הצ׳אט </span>
             <span className="text-gradient">בתחום שלך</span>
           </h2>
-          <p className="text-muted-foreground text-lg">לחץ על התחום שלך לחוויה אמיתית</p>
+          <p className="text-muted-foreground text-lg mb-6">לחץ על התחום שלך לחוויה אמיתית</p>
+
+          {/* Search input */}
+          <div className="relative max-w-sm mx-auto">
+            <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="חפש תחום..."
+              className="w-full pr-11 pl-4 py-3 rounded-xl glass-strong border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all bg-transparent"
+            />
+          </div>
         </motion.div>
 
         {/* Category tabs */}
