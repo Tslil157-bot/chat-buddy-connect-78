@@ -313,8 +313,11 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
               transition={{ type: "spring", stiffness: 300, damping: 25 }}
             >
               <div className={`flex items-end gap-2 ${msg.sender === "bot" ? "justify-end" : "justify-start flex-row-reverse"}`}>
+                {msg.sender === "bot" && (
+                  <CategoryAvatar businessType={business.business_type} size={32} />
+                )}
                 <div
-                  className="max-w-[78%] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line"
+                  className="max-w-[72%] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line"
                   style={{
                     background: msg.sender === "bot" ? botBubbleBg : business.primary_color,
                     color: msg.sender === "bot" ? business.text_color : (primaryIsLight ? "#1a1a1a" : "#fff"),
