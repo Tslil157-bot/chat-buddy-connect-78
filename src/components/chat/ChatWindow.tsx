@@ -6,6 +6,7 @@ import { chatFlows } from "@/data/chatFlows";
 import ChatBubble from "./ChatBubble";
 import TypingIndicator from "./TypingIndicator";
 import QuickReplyChips from "./QuickReplyChips";
+import CategoryAvatar from "./CategoryAvatar";
 
 interface Message {
   id: string;
