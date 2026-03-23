@@ -181,7 +181,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         addBotMessages(nextStep);
       }
     },
-    [currentStep, collected, flow, addBotMessages, scrollToBottom]
+    [currentStep, collected, flow, addBotMessages, scrollToBottom, exitIntentSteps]
   );
 
   return (
