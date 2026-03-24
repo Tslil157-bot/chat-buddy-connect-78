@@ -13,6 +13,8 @@ interface ChatStep {
   messages: string[];
   options: { label: string; nextStepId: string; value?: string }[];
   collectField?: string;
+  freeTextNextStepId?: string;
+  freeTextPlaceholder?: string;
 }
 
 interface Message {
@@ -76,14 +78,24 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     {
       id: "exit-feedback",
       messages: [
-        "בטח! 💬 מה תרצו לדעת?"
+        "בטח! 💬 כתבו לנו את השאלה שלכם ונחזור אליכם עם תשובה:"
+      ],
+      options: [],
+      freeTextNextStepId: "exit-feedback-response",
+      freeTextPlaceholder: "מה השאלה שלכם? ✍️",
+      collectField: "user_question",
+    },
+    {
+      id: "exit-feedback-response",
+      messages: [
+        "תודה על השאלה! 🙏",
+        "נשמח לענות לכם — שלחו לנו הודעה בוואטסאפ ונחזור אליכם מיד 💬"
       ],
       options: [
-        { label: "מה המחירים? 💰", nextStepId: "exit-value", value: "price" },
-        { label: "מה כולל השירות?", nextStepId: "exit-value", value: "unclear_value" },
-        { label: "אני רוצה לדבר עם נציג", nextStepId: "whatsapp", value: "want_rep" },
+        { label: "שלחו את השאלה בוואטסאפ 📲", nextStepId: "whatsapp", value: "send_question" },
+        { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
       ],
-      collectField: "hesitation_reason",
+      collectField: "feedback_response",
     },
     {
       id: "exit-value",
@@ -130,6 +142,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   const [isTyping, setIsTyping] = useState(false);
   const [collected, setCollected] = useState<Record<string, string>>({});
   const [triggerType, setTriggerType] = useState<"chat" | "exit_intent">("chat");
+  const [freeTextValue, setFreeTextValue] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const pageLoadTime = useRef(Date.now());
   const scrollTimeoutsRef = useRef<number[]>([]);
@@ -305,6 +318,24 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     }
   }, [currentStep, collected, business, steps, exitIntentSteps, isExitIntentMode, addBotMessages, scrollToBottom, triggerType, messages]);
 
+  const handleFreeTextSubmit = useCallback(() => {
+    const text = freeTextValue.trim();
+    if (!text || !currentStep) return;
+
+    setMessages((prev) => [...prev, { id: `user-${Date.now()}`, text, sender: "user" }]);
+    if (currentStep.collectField) {
+      setCollected((prev) => ({ ...prev, [currentStep.collectField!]: text }));
+    }
+    setFreeTextValue("");
+    scrollToBottom();
+
+    if (currentStep.freeTextNextStepId) {
+      const allSteps = [...exitIntentSteps, ...steps];
+      const nextStep = allSteps.find((s) => s.id === currentStep.freeTextNextStepId);
+      if (nextStep) addBotMessages(nextStep);
+    }
+  }, [freeTextValue, currentStep, exitIntentSteps, steps, addBotMessages, scrollToBottom]);
+
   return (
     <div
       className="flex flex-col h-full w-full overflow-hidden"
@@ -406,9 +437,55 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
         )}
       </div>
 
-      {/* Quick reply options - ALWAYS visible when available */}
+      {/* Free text input */}
       <AnimatePresence>
-        {currentStep && !isTyping && currentStep.options.length > 0 && (
+        {currentStep && !isTyping && currentStep.freeTextNextStepId && (
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 15 }}
+            className="shrink-0 px-4 pb-4 pt-2"
+            dir="rtl"
+            style={{
+              borderTop: `1px solid ${business.primary_color}15`,
+              background: business.background_color,
+            }}
+          >
+            <div className="flex gap-2 items-center">
+              <input
+                type="text"
+                value={freeTextValue}
+                onChange={(e) => setFreeTextValue(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleFreeTextSubmit()}
+                placeholder={currentStep.freeTextPlaceholder || "כתבו כאן..."}
+                className="flex-1 px-4 py-2.5 rounded-xl text-sm"
+                style={{
+                  border: `1.5px solid ${optionBorderColor}`,
+                  background: "transparent",
+                  color: business.text_color,
+                  outline: "none",
+                }}
+              />
+              <button
+                onClick={handleFreeTextSubmit}
+                disabled={!freeTextValue.trim()}
+                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-opacity"
+                style={{
+                  background: `linear-gradient(135deg, ${business.primary_color}, ${business.secondary_color})`,
+                  color: primaryIsLight ? "#1a1a1a" : "#fff",
+                  opacity: freeTextValue.trim() ? 1 : 0.4,
+                }}
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Quick reply options */}
+      <AnimatePresence>
+        {currentStep && !isTyping && !currentStep.freeTextNextStepId && currentStep.options.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}

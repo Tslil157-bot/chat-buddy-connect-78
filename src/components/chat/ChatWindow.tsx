@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { MessageCircle, X, Phone, MoreVertical } from "lucide-react";
+import { MessageCircle, X, Phone, MoreVertical, Send } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { BusinessType, ChatOption, ChatStep, ChatFlow } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
@@ -56,14 +56,24 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     {
       id: "exit-feedback",
       messages: [
-        "בטח! 💬 מה תרצו לדעת?"
+        "בטח! 💬 כתבו לנו את השאלה שלכם ונחזור אליכם עם תשובה:"
+      ],
+      options: [],
+      freeTextNextStepId: "exit-feedback-response",
+      freeTextPlaceholder: "מה השאלה שלכם? ✍️",
+      collectField: "user_question",
+    },
+    {
+      id: "exit-feedback-response",
+      messages: [
+        "תודה על השאלה! 🙏",
+        "נשמח לענות לכם — שלחו לנו הודעה בוואטסאפ ונחזור אליכם מיד 💬"
       ],
       options: [
-        { label: "מה המחירים? 💰", nextStepId: "exit-value", value: "price" },
-        { label: "מה כולל השירות?", nextStepId: "exit-value", value: "unclear_value" },
-        { label: "אני רוצה לדבר עם נציג", nextStepId: "whatsapp", value: "want_rep" },
+        { label: "שלחו את השאלה בוואטסאפ 📲", nextStepId: "whatsapp", value: "send_question" },
+        { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
       ],
-      collectField: "hesitation_reason",
+      collectField: "feedback_response",
     },
     {
       id: "exit-value",
@@ -96,6 +106,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
   const [collected, setCollected] = useState<Record<string, string>>({});
   const [idleTimer, setIdleTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
   const [idleSent, setIdleSent] = useState(false);
+  const [freeTextValue, setFreeTextValue] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = useCallback(() => {
@@ -193,6 +204,24 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     [currentStep, collected, flow, addBotMessages, scrollToBottom, exitIntentSteps]
   );
 
+  const handleFreeTextSubmit = useCallback(() => {
+    const text = freeTextValue.trim();
+    if (!text || !currentStep) return;
+
+    setMessages((prev) => [...prev, { id: `user-${Date.now()}`, text, sender: "user" }]);
+    if (currentStep.collectField) {
+      setCollected((prev) => ({ ...prev, [currentStep.collectField!]: text }));
+    }
+    setFreeTextValue("");
+    scrollToBottom();
+
+    const nextStepId = (currentStep as any).freeTextNextStepId;
+    if (nextStepId) {
+      const nextStep = exitIntentSteps.find((s) => s.id === nextStepId) || flow.steps.find((s) => s.id === nextStepId);
+      if (nextStep) addBotMessages(nextStep);
+    }
+  }, [freeTextValue, currentStep, exitIntentSteps, flow.steps, addBotMessages, scrollToBottom]);
+
   return (
     <div className={`flex flex-col ${fullPage ? "h-screen max-w-lg mx-auto" : "h-[520px] w-[400px]"} bg-chat-widget-bg rounded-2xl overflow-hidden shadow-chat border border-border/50`}>
       {/* Header */}
@@ -249,9 +278,37 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         {isTyping && <TypingIndicator businessType={businessType} />}
       </div>
 
-      {/* Quick replies */}
+      {/* Quick replies or free text input */}
       <AnimatePresence>
-        {currentStep && !isTyping && (
+        {currentStep && !isTyping && (currentStep as any).freeTextNextStepId && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+            className="px-3 pb-3 pt-2"
+            dir="rtl"
+          >
+            <div className="flex gap-2 items-center">
+              <input
+                type="text"
+                value={freeTextValue}
+                onChange={(e) => setFreeTextValue(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleFreeTextSubmit()}
+                placeholder={(currentStep as any).freeTextPlaceholder || "כתבו כאן..."}
+                className="flex-1 px-4 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              />
+              <button
+                onClick={handleFreeTextSubmit}
+                disabled={!freeTextValue.trim()}
+                className="w-10 h-10 rounded-xl gradient-cta text-primary-foreground flex items-center justify-center shrink-0 disabled:opacity-40 transition-opacity"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+        {currentStep && !isTyping && !(currentStep as any).freeTextNextStepId && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
