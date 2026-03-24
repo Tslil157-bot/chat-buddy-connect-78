@@ -78,14 +78,24 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     {
       id: "exit-feedback",
       messages: [
-        "בטח! 💬 מה תרצו לדעת?"
+        "בטח! 💬 כתבו לנו את השאלה שלכם ונחזור אליכם עם תשובה:"
+      ],
+      options: [],
+      freeTextNextStepId: "exit-feedback-response",
+      freeTextPlaceholder: "מה השאלה שלכם? ✍️",
+      collectField: "user_question",
+    },
+    {
+      id: "exit-feedback-response",
+      messages: [
+        "תודה על השאלה! 🙏",
+        "נשמח לענות לכם — שלחו לנו הודעה בוואטסאפ ונחזור אליכם מיד 💬"
       ],
       options: [
-        { label: "מה המחירים? 💰", nextStepId: "exit-value", value: "price" },
-        { label: "מה כולל השירות?", nextStepId: "exit-value", value: "unclear_value" },
-        { label: "אני רוצה לדבר עם נציג", nextStepId: "whatsapp", value: "want_rep" },
+        { label: "שלחו את השאלה בוואטסאפ 📲", nextStepId: "whatsapp", value: "send_question" },
+        { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
       ],
-      collectField: "hesitation_reason",
+      collectField: "feedback_response",
     },
     {
       id: "exit-value",
