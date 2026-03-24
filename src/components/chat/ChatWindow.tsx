@@ -278,9 +278,37 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         {isTyping && <TypingIndicator businessType={businessType} />}
       </div>
 
-      {/* Quick replies */}
+      {/* Quick replies or free text input */}
       <AnimatePresence>
-        {currentStep && !isTyping && (
+        {currentStep && !isTyping && (currentStep as any).freeTextNextStepId && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+            className="px-3 pb-3 pt-2"
+            dir="rtl"
+          >
+            <div className="flex gap-2 items-center">
+              <input
+                type="text"
+                value={freeTextValue}
+                onChange={(e) => setFreeTextValue(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleFreeTextSubmit()}
+                placeholder={(currentStep as any).freeTextPlaceholder || "כתבו כאן..."}
+                className="flex-1 px-4 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              />
+              <button
+                onClick={handleFreeTextSubmit}
+                disabled={!freeTextValue.trim()}
+                className="w-10 h-10 rounded-xl gradient-cta text-primary-foreground flex items-center justify-center shrink-0 disabled:opacity-40 transition-opacity"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+        {currentStep && !isTyping && !(currentStep as any).freeTextNextStepId && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
