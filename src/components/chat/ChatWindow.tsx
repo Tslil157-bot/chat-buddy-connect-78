@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { MessageCircle, X, Phone, MoreVertical } from "lucide-react";
+import { MessageCircle, X, Phone, MoreVertical, Send } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { BusinessType, ChatOption, ChatStep, ChatFlow } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
