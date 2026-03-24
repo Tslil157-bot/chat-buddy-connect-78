@@ -214,7 +214,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
 
   const [isExitIntentMode, setIsExitIntentMode] = useState(false);
 
-  const startChat = useCallback((useReminder = false) => {
+  const startChat = useCallback((useReminder = false, entryPoint?: string) => {
     setMessages([]);
     setCurrentStep(null);
     setCollected({});
@@ -223,7 +223,11 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     if (useReminder) {
       // Use the dedicated exit-intent conversion flow
       setIsExitIntentMode(true);
-      const firstStep = exitIntentSteps[0];
+      // Pick the right entry step based on the entry point from the overlay
+      let targetStepId = "exit-offer"; // default
+      if (entryPoint === "question") targetStepId = "exit-feedback";
+      else if (entryPoint === "value") targetStepId = "exit-value";
+      const firstStep = exitIntentSteps.find(s => s.id === targetStepId) || exitIntentSteps[0];
       if (firstStep) addBotMessages(firstStep);
       return;
     }
@@ -256,7 +260,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
         if (e.data.timeOnPage) {
           pageLoadTime.current = Date.now() - (e.data.timeOnPage * 1000);
         }
-        startChat(true);
+        startChat(true, e.data.entryPoint);
       }
     };
     window.addEventListener("message", handler);
