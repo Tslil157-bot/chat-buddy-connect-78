@@ -13,6 +13,8 @@ interface ChatStep {
   messages: string[];
   options: { label: string; nextStepId: string; value?: string }[];
   collectField?: string;
+  freeTextNextStepId?: string;
+  freeTextPlaceholder?: string;
 }
 
 interface Message {
