@@ -204,6 +204,24 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     [currentStep, collected, flow, addBotMessages, scrollToBottom, exitIntentSteps]
   );
 
+  const handleFreeTextSubmit = useCallback(() => {
+    const text = freeTextValue.trim();
+    if (!text || !currentStep) return;
+
+    setMessages((prev) => [...prev, { id: `user-${Date.now()}`, text, sender: "user" }]);
+    if (currentStep.collectField) {
+      setCollected((prev) => ({ ...prev, [currentStep.collectField!]: text }));
+    }
+    setFreeTextValue("");
+    scrollToBottom();
+
+    const nextStepId = (currentStep as any).freeTextNextStepId;
+    if (nextStepId) {
+      const nextStep = exitIntentSteps.find((s) => s.id === nextStepId) || flow.steps.find((s) => s.id === nextStepId);
+      if (nextStep) addBotMessages(nextStep);
+    }
+  }, [freeTextValue, currentStep, exitIntentSteps, flow.steps, addBotMessages, scrollToBottom]);
+
   return (
     <div className={`flex flex-col ${fullPage ? "h-screen max-w-lg mx-auto" : "h-[520px] w-[400px]"} bg-chat-widget-bg rounded-2xl overflow-hidden shadow-chat border border-border/50`}>
       {/* Header */}
