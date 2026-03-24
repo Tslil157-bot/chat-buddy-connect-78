@@ -318,6 +318,24 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     }
   }, [currentStep, collected, business, steps, exitIntentSteps, isExitIntentMode, addBotMessages, scrollToBottom, triggerType, messages]);
 
+  const handleFreeTextSubmit = useCallback(() => {
+    const text = freeTextValue.trim();
+    if (!text || !currentStep) return;
+
+    setMessages((prev) => [...prev, { id: `user-${Date.now()}`, text, sender: "user" }]);
+    if (currentStep.collectField) {
+      setCollected((prev) => ({ ...prev, [currentStep.collectField!]: text }));
+    }
+    setFreeTextValue("");
+    scrollToBottom();
+
+    if (currentStep.freeTextNextStepId) {
+      const allSteps = [...exitIntentSteps, ...steps];
+      const nextStep = allSteps.find((s) => s.id === currentStep.freeTextNextStepId);
+      if (nextStep) addBotMessages(nextStep);
+    }
+  }, [freeTextValue, currentStep, exitIntentSteps, steps, addBotMessages, scrollToBottom]);
+
   return (
     <div
       className="flex flex-col h-full w-full overflow-hidden"
