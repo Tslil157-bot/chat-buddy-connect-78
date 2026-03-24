@@ -106,6 +106,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
   const [collected, setCollected] = useState<Record<string, string>>({});
   const [idleTimer, setIdleTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
   const [idleSent, setIdleSent] = useState(false);
+  const [freeTextValue, setFreeTextValue] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = useCallback(() => {
