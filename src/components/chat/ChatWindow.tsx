@@ -50,7 +50,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
       options: [
         { label: "שלחו לי הצעה בוואטסאפ 📲", nextStepId: "whatsapp", value: "accepted_offer" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
-        { label: "יש לי שאלה לפני", nextStepId: "exit-feedback", value: "has_question" },
+        { label: "יש לי שאלה לפני ❓", nextStepId: "ai-ask-again", value: "has_question" },
       ],
       collectField: "offer_response",
     },
