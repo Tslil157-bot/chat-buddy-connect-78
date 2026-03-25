@@ -252,7 +252,12 @@ ${bodyText.slice(0, 1000)}`
 - יתרונות ייחודיים
 - כל מידע רלוונטי אחר שלקוח עשוי לשאול
 
-כתוב את הסיכום בעברית, בצורה מסודרת עם כותרות וסעיפים. אם מידע מסוים לא קיים באתר, פשוט דלג עליו.`
+כתוב את הסיכום בעברית, בצורה מסודרת עם כותרות וסעיפים.
+חשוב: אם מידע מסוים לא קיים באתר - פשוט דלג עליו לגמרי. אל תכתוב "מידע חסר" או "לא נמצא". כתוב רק מידע שבאמת מופיע באתר.
+
+בסוף הסיכום, הוסף שורה אחרונה בפורמט הבא (חובה):
+FOUND_FIELDS: services,hours,address,phone,about,faq
+(רשום רק את השדות שבאמת נמצאו באתר, מופרדים בפסיקים. שמות השדות: services, hours, address, phone, about, faq)`
             },
             {
               role: "user",
@@ -266,7 +271,19 @@ ${bodyText.slice(0, 1000)}`
 
       if (contextRes.ok) {
         const contextData = await contextRes.json();
-        result.ai_context = contextData.choices?.[0]?.message?.content || "";
+        let aiText = contextData.choices?.[0]?.message?.content || "";
+        
+        // Extract found_fields from the AI response
+        const foundMatch = aiText.match(/FOUND_FIELDS:\s*(.+)/i);
+        if (foundMatch) {
+          result.found_fields = foundMatch[1].trim().split(",").map((f: string) => f.trim()).filter(Boolean);
+          // Remove the FOUND_FIELDS line from the context
+          aiText = aiText.replace(/\n*FOUND_FIELDS:.+/i, "").trim();
+        } else {
+          result.found_fields = [];
+        }
+        
+        result.ai_context = aiText;
       }
     }
 
