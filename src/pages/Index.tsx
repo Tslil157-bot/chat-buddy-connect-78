@@ -151,7 +151,7 @@ const Index = () => {
       <div className="relative z-10 max-w-5xl mx-auto px-4 pt-10 pb-8 text-center">
         {/* Logo */}
         <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
-          <img src={nxchatLogo} alt="NXCHAT" className="h-28 sm:h-40 mx-auto mb-8 drop-shadow-[0_0_40px_hsl(262,83%,58%,0.6)]" />
+          <img src={nxchatLogo} alt="NXTCHAT" className="h-28 sm:h-40 mx-auto mb-8 drop-shadow-[0_0_40px_hsl(262,83%,58%,0.6)]" />
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
