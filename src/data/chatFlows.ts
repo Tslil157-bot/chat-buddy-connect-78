@@ -981,8 +981,8 @@ export const chatFlows: Record<BusinessType, ChatFlow> = {
     ],
   },
 
-  photography: {
-    businessType: "photography",
+  photographer: {
+    businessType: "photographer",
     businessName: "צלם מקצועי",
     businessEmoji: "📸",
     greeting: "שלום! 📸 צילום מקצועי לכל אירוע!",
