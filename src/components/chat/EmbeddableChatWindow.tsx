@@ -56,7 +56,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
         `יש לנו משהו מיוחד בשבילך ב${business.name} 🎁`
       ],
       options: [
-        { label: "מה ההצעה? 😍", nextStepId: "exit-offer", value: "interested" },
+        { label: "כן, מעוניין לשמוע! 😍", nextStepId: "ai-generate-offer", value: "interested" },
         { label: "רוצה לדבר עם נציג 💬", nextStepId: "whatsapp", value: "want_rep" },
         { label: "לא עכשיו", nextStepId: "exit-end", value: "not_now" },
       ],
@@ -116,7 +116,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
         `אנחנו כאן בכל עת — אם תרצו לחזור, נשמח לעזור ב${business.name} 💛`
       ],
       options: [
-        { label: "בעצם, כן — רוצה לשמוע 😄", nextStepId: "exit-offer", value: "changed_mind" },
+        { label: "בעצם, כן — רוצה לשמוע 😄", nextStepId: "ai-generate-offer", value: "changed_mind" },
       ],
       collectField: "final_decision",
     },
@@ -320,6 +320,52 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: "בטח! שאלו אותי מה שתרצו 😊", sender: "bot" }]);
       setCurrentStep(null);
       scrollToBottom();
+      return;
+    }
+
+    // AI-generated offer
+    if (option.nextStepId === "ai-generate-offer") {
+      setIsAiThinking(true);
+      setIsTyping(true);
+      setCurrentStep(null);
+
+      try {
+        const { data } = await supabase.functions.invoke("chat-ai", {
+          body: {
+            question: "צור הצעה מפתה ללקוח",
+            businessName: business.name,
+            businessType: business.business_type,
+            mode: "offer",
+          },
+        });
+
+        const offer = data?.answer || "יש לנו הצעה מיוחדת בשבילך! דברו איתנו לפרטים 🎁";
+
+        setMessages((prev) => [...prev, { id: `offer-${Date.now()}`, text: offer, sender: "bot" }]);
+        scrollToBottom();
+
+        setTimeout(() => {
+          setIsTyping(false);
+          setCurrentStep({
+            id: "offer-followup",
+            messages: [],
+            options: [
+              { label: "מעוניין! שלחו לי בוואטסאפ 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+              { label: "יש לי שאלה לפני ❓", nextStepId: "ai-ask-again", value: "has_question" },
+              { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+            ],
+            collectField: "offer_response",
+          });
+          setIsAiThinking(false);
+          scrollToBottom();
+        }, 300);
+      } catch (e) {
+        console.error("AI offer error:", e);
+        setMessages((prev) => [...prev, { id: `offer-err-${Date.now()}`, text: "יש לנו הצעה מיוחדת! דברו איתנו בוואטסאפ לפרטים 🎁", sender: "bot" }]);
+        setIsTyping(false);
+        setIsAiThinking(false);
+        scrollToBottom();
+      }
       return;
     }
 

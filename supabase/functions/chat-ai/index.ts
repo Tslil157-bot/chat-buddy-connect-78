@@ -10,11 +10,26 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { question, businessName, businessType, chatHistory } = await req.json();
+    const { question, businessName, businessType, chatHistory, mode } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    const systemPrompt = `אתה נציג שירות לקוחות חכם ואדיב של העסק "${businessName}" (תחום: ${businessType}).
+    let systemPrompt: string;
+
+    if (mode === "offer") {
+      systemPrompt = `אתה נציג מכירות מנוסה ויצירתי של העסק "${businessName}" (תחום: ${businessType}).
+המשימה שלך: לכתוב הצעה מפתה ואטרקטיבית ללקוח שעומד לעזוב את האתר.
+כללים חשובים:
+- כתוב בעברית, בטון חם ומשכנע
+- צור הצעה ספציפית ומפתה שמתאימה לתחום העסק
+- חובה לכלול מספרים ספציפיים: אחוזי הנחה (כמו 15%-25%), מתנה ספציפית, או הטבה מוחשית
+- חובה לכלול תחושת דחיפות: "רק היום", "ל-24 השעות הקרובות", "רק ל-5 הפונים הבאים"
+- אל תשאל שאלות! פשוט תן את ההצעה ישירות
+- כתוב 2-3 משפטים בלבד
+- השתמש באימוג'ים כדי ליצור עניין
+- אל תציג את עצמך כבוט, כתוב כאילו אתה נציג אנושי`;
+    } else {
+      systemPrompt = `אתה נציג שירות לקוחות חכם ואדיב של העסק "${businessName}" (תחום: ${businessType}).
 כללים חשובים:
 - ענה בעברית תמיד, בטון ידידותי ומקצועי
 - תן תשובות קצרות וממוקדות (2-3 משפטים מקסימום)
@@ -23,6 +38,7 @@ serve(async (req) => {
 - השתמש באימוג'ים באופן מתון
 - בסוף כל תשובה, הצע לשלוח הודעה בוואטסאפ לפרטים נוספים או להמשיך לשאול שאלות
 - אל תציג את עצמך כבוט או AI, פשוט ענה בצורה טבעית`;
+    }
 
     const messages = [
       { role: "system", content: systemPrompt },
@@ -38,7 +54,7 @@ serve(async (req) => {
       }
     }
 
-    messages.push({ role: "user", content: question });
+    messages.push({ role: "user", content: mode === "offer" ? "הלקוח מתעניין בשירות שלנו ועומד לעזוב את האתר. כתוב לו הצעה ספציפית עם מספרים (אחוזי הנחה, מתנות, זמן מוגבל) שתשכנע אותו להישאר ולפנות אלינו. אל תשאל שאלות, פשוט תן את ההצעה." : question });
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
