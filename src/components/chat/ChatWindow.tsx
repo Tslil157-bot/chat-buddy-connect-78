@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { MessageCircle, X, Phone, MoreVertical, Send } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
 import type { BusinessType, ChatOption, ChatStep, ChatFlow } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
 import ChatBubble from "./ChatBubble";
