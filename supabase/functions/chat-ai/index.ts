@@ -53,7 +53,7 @@ serve(async (req) => {
       }
     }
 
-    messages.push({ role: "user", content: question });
+    messages.push({ role: "user", content: mode === "offer" ? "הלקוח מתעניין בשירות שלנו ועומד לעזוב את האתר. כתוב לו הצעה ספציפית עם מספרים (אחוזי הנחה, מתנות, זמן מוגבל) שתשכנע אותו להישאר ולפנות אלינו. אל תשאל שאלות, פשוט תן את ההצעה." : question });
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
