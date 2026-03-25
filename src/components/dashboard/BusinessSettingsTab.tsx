@@ -393,6 +393,26 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
           ככל שתכתוב יותר מידע, ככה הצ'אט יהיה חכם יותר!
         </p>
 
+        {/* Found info */}
+        {foundFields.length > 0 && (
+          <div className="mb-3 p-3 rounded-lg border border-green-500/30 bg-green-500/5">
+            <div className="flex items-center gap-2 mb-2">
+              <Check className="w-4 h-4 text-green-500 shrink-0" />
+              <span className="text-xs font-bold text-green-600 dark:text-green-400">מידע שזוהה מהאתר:</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {foundFields.map(field => (
+                <span
+                  key={field}
+                  className="text-[11px] px-2 py-0.5 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20"
+                >
+                  ✓ {field}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Missing info alert */}
         {missingFields.length > 0 && (
           <div className="mb-3 p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5">
