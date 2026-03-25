@@ -271,8 +271,12 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     setFreeTextValue("");
     scrollToBottom();
 
-    // If the current step has a specific freeTextNextStepId, use the old flow
-    if ((currentStep as any)?.freeTextNextStepId) {
+    // If the current step collects structured data (name, phone, email), use the old flow
+    const structuredFields = ["name", "phone", "email", "address", "שם", "טלפון"];
+    const isStructuredInput = currentStep?.collectField && structuredFields.some(f => 
+      (currentStep.collectField as string).toLowerCase().includes(f)
+    );
+    if (isStructuredInput && (currentStep as any)?.freeTextNextStepId) {
       const nextStepId = (currentStep as any).freeTextNextStepId;
       const nextStep = exitIntentSteps.find((s) => s.id === nextStepId) || flow.steps.find((s) => s.id === nextStepId);
       if (nextStep) addBotMessages(nextStep);
