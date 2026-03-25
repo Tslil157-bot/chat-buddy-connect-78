@@ -203,6 +203,52 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         return;
       }
 
+      // AI-generated offer
+      if (option.nextStepId === "ai-generate-offer") {
+        setIsAiThinking(true);
+        setIsTyping(true);
+        setCurrentStep(null);
+
+        try {
+          const { data } = await supabase.functions.invoke("chat-ai", {
+            body: {
+              question: "צור הצעה מפתה ללקוח",
+              businessName: flow.businessName,
+              businessType: businessType,
+              mode: "offer",
+            },
+          });
+
+          const offer = data?.answer || "יש לנו הצעה מיוחדת בשבילך! דברו איתנו לפרטים 🎁";
+
+          setMessages((prev) => [...prev, { id: `offer-${Date.now()}`, text: offer, sender: "bot" }]);
+          scrollToBottom();
+
+          setTimeout(() => {
+            setIsTyping(false);
+            setCurrentStep({
+              id: "offer-followup",
+              messages: [],
+              options: [
+                { label: "מעוניין! שלחו לי בוואטסאפ 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+                { label: "יש לי שאלה לפני ❓", nextStepId: "ai-ask-again", value: "has_question" },
+                { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+              ],
+              collectField: "offer_response",
+            });
+            setIsAiThinking(false);
+            scrollToBottom();
+          }, 300);
+        } catch (e) {
+          console.error("AI offer error:", e);
+          setMessages((prev) => [...prev, { id: `offer-err-${Date.now()}`, text: "יש לנו הצעה מיוחדת! דברו איתנו בוואטסאפ לפרטים 🎁", sender: "bot" }]);
+          setIsTyping(false);
+          setIsAiThinking(false);
+          scrollToBottom();
+        }
+        return;
+      }
+
       // Search both exit intent and regular steps so the flow can transition between them
       const nextStep = exitIntentSteps.find((s) => s.id === option.nextStepId)
         || flow.steps.find((s) => s.id === option.nextStepId);
