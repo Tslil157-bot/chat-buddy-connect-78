@@ -148,10 +148,10 @@ const Index = () => {
       <div className="fixed bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-brand-pink/5 blur-[100px] pointer-events-none animate-pulse-glow" style={{ animationDelay: "1s" }} />
 
       {/* ═══════ HERO ═══════ */}
-      <div className="relative z-10 max-w-5xl mx-auto px-4 pt-4 pb-8 text-center">
+      <div className="relative z-10 max-w-5xl mx-auto px-4 pt-2 pb-8 text-center">
         {/* Logo */}
-        <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
-          <img src={nxchatLogo} alt="NXTCHAT" className="h-36 sm:h-52 md:h-60 mx-auto mb-3 drop-shadow-[0_0_50px_hsl(262,83%,58%,0.7)]" />
+        <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }} className="-my-4 sm:-my-6 md:-my-8">
+          <img src={nxchatLogo} alt="NXTCHAT" className="h-28 sm:h-44 md:h-52 mx-auto drop-shadow-[0_0_50px_hsl(262,83%,58%,0.7)]" />
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
