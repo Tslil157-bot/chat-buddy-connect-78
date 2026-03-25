@@ -691,8 +691,8 @@ export const chatFlows: Record<BusinessType, ChatFlow> = {
     ],
   },
 
-  clinic: {
-    businessType: "clinic",
+  dental: {
+    businessType: "dental",
     businessName: "מרפאת שיניים",
     businessEmoji: "🦷",
     greeting: "שלום! 🦷 ברוכים הבאים למרפאת השיניים!",
