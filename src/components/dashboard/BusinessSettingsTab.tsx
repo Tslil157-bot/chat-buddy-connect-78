@@ -424,27 +424,29 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
           </div>
         )}
 
-        {/* Missing info alert */}
-        {missingFields.length > 0 && (
+        {/* Missing info - clickable tags */}
+        {missingFieldObjects.length > 0 && (
           <div className="mb-3 p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5">
             <div className="flex items-center gap-2 mb-2">
               <AlertCircle className="w-4 h-4 text-yellow-500 shrink-0" />
-              <span className="text-xs font-bold text-yellow-600 dark:text-yellow-400">מידע חסר — הוסף כדי לשפר את הצ'אט:</span>
+              <span className="text-xs font-bold text-yellow-600 dark:text-yellow-400">מידע חסר — לחץ להוספת תבנית:</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {missingFields.map(field => (
-                <span
-                  key={field}
-                  className="text-[11px] px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20"
+              {missingFieldObjects.map(field => (
+                <button
+                  key={field.key}
+                  type="button"
+                  onClick={() => handleAddTemplate(field)}
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20 hover:bg-yellow-500/20 hover:scale-105 transition-all cursor-pointer"
                 >
-                  {field}
-                </span>
+                  + {field.label}
+                </button>
               ))}
             </div>
           </div>
         )}
 
-        {missingFields.length === 0 && aiContext.trim() && (
+        {missingFieldObjects.length === 0 && aiContext.trim() && (
           <div className="mb-3 p-2 rounded-lg border border-green-500/30 bg-green-500/5 flex items-center gap-2">
             <Check className="w-4 h-4 text-green-500" />
             <span className="text-xs font-bold text-green-600 dark:text-green-400">מאגר הידע מלא! הצ'אט שלך מוכן 🎉</span>
