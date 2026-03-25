@@ -97,20 +97,25 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
     onLiveColorChange?.({ primary_color: primaryColor, secondary_color: secondaryColor, background_color: bgColor, text_color: textColor });
   }, [primaryColor, secondaryColor, bgColor, textColor, onLiveColorChange]);
 
-  // Detect found vs missing knowledge fields
-  const { foundFields, missingFields } = useMemo(() => {
-    if (!aiContext.trim()) return { foundFields: [] as string[], missingFields: KNOWLEDGE_FIELDS.map(f => f.label) };
+  // Detect found vs missing knowledge fields (return full field objects for missing)
+  const { foundFields, missingFieldObjects } = useMemo(() => {
+    if (!aiContext.trim()) return { foundFields: [] as string[], missingFieldObjects: KNOWLEDGE_FIELDS };
     const found: string[] = [];
-    const missing: string[] = [];
+    const missing: typeof KNOWLEDGE_FIELDS = [];
     KNOWLEDGE_FIELDS.forEach(field => {
       if (field.keywords.some(kw => aiContext.includes(kw))) {
         found.push(field.label);
       } else {
-        missing.push(field.label);
+        missing.push(field);
       }
     });
-    return { foundFields: found, missingFields: missing };
+    return { foundFields: found, missingFieldObjects: missing };
   }, [aiContext]);
+
+  const handleAddTemplate = (field: typeof KNOWLEDGE_FIELDS[0]) => {
+    setAiContext(prev => prev ? prev + "\n\n" + field.template : field.template);
+    toast({ title: `תבנית "${field.label}" נוספה למאגר הידע ✏️`, description: "ערוך את הפרטים בהתאם לעסק שלך" });
+  };
 
   // Combined import: design + knowledge in one click
   const handleImportAll = async () => {
