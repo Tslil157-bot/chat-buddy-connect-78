@@ -4,7 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowRight, Save, MessageSquare, Tag, Eye, Settings, RotateCcw, Loader2, Sparkles } from "lucide-react";
+import { ArrowRight, Save, MessageSquare, Tag, Eye, Settings, RotateCcw, Loader2, Sparkles, Pencil } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useCategories } from "@/hooks/useCategories";
 import ChatStepsEditor from "@/components/dashboard/ChatStepsEditor";
 import PromotionsEditor from "@/components/dashboard/PromotionsEditor";
 import ChatPreview from "@/components/dashboard/ChatPreview";
@@ -34,6 +36,8 @@ const BusinessEditor = () => {
   const [liveColors, setLiveColors] = useState<{ primary_color: string; secondary_color: string; background_color: string; text_color: string } | null>(null);
   const [categoryLabel, setCategoryLabel] = useState<string>("");
   const [categoryEmoji, setCategoryEmoji] = useState<string>("");
+  const [editingCategory, setEditingCategory] = useState(false);
+  const { categories } = useCategories();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -175,10 +179,48 @@ const BusinessEditor = () => {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold text-foreground">{business.name}</h1>
-              {categoryLabel && (
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+              {editingCategory ? (
+                <div className="flex items-center gap-2">
+                  <Select
+                    value={business.business_type}
+                    onValueChange={async (value) => {
+                      const cat = categories.find(c => c.value === value);
+                      await supabase.from("businesses").update({ business_type: value }).eq("id", business.id);
+                      setBusiness(prev => prev ? { ...prev, business_type: value } : prev);
+                      setCategoryLabel(cat?.label || value);
+                      setCategoryEmoji(cat?.emoji || "💼");
+                      setEditingCategory(false);
+                      toast({ title: "הקטגוריה עודכנה! ✅" });
+                    }}
+                  >
+                    <SelectTrigger className="h-8 w-[180px] text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.map(cat => (
+                        <SelectItem key={cat.value} value={cat.value}>
+                          {cat.emoji} {cat.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setEditingCategory(false)}>ביטול</Button>
+                </div>
+              ) : categoryLabel ? (
+                <button
+                  onClick={() => setEditingCategory(true)}
+                  className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors cursor-pointer"
+                >
                   {categoryEmoji} {categoryLabel}
-                </span>
+                  <Pencil className="w-3 h-3 mr-1 opacity-60" />
+                </button>
+              ) : (
+                <button
+                  onClick={() => setEditingCategory(true)}
+                  className="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-muted text-muted-foreground border border-border hover:bg-accent transition-colors cursor-pointer"
+                >
+                  + בחר קטגוריה
+                </button>
               )}
             </div>
             <p className="text-sm text-muted-foreground">ניהול תוכן הצ'אט</p>
