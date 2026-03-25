@@ -227,7 +227,27 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       setIsExitIntentMode(true);
       // Pick the right entry step based on the entry point from the overlay
       let targetStepId = "exit-offer"; // default
-      if (entryPoint === "question") targetStepId = "exit-feedback";
+      if (entryPoint === "question") {
+        // Show AI question menu instead of old exit-feedback flow
+        setIsExitIntentMode(false);
+        setMessages([{ id: `bot-${Date.now()}`, text: "בטח! הנה כמה שאלות נפוצות, או כתבו שאלה משלכם 😊", sender: "bot" }]);
+        setCurrentStep({
+          id: "ai-questions-menu",
+          messages: [],
+          options: [
+            { label: "מה שעות הפעילות שלכם? 🕐", nextStepId: "ai-answer", value: "מה שעות הפעילות שלכם?" },
+            { label: "מה המחירים שלכם? 💰", nextStepId: "ai-answer", value: "מה המחירים שלכם?" },
+            { label: "איפה אתם נמצאים? 📍", nextStepId: "ai-answer", value: "איפה אתם נמצאים?" },
+            { label: "מה השירותים שאתם מציעים? 🛎️", nextStepId: "ai-answer", value: "מה השירותים שאתם מציעים?" },
+            { label: "איך אפשר לקבוע תור? 📅", nextStepId: "ai-answer", value: "איך אפשר לקבוע תור?" },
+            { label: "יש לכם מבצעים? 🎁", nextStepId: "ai-answer", value: "יש לכם מבצעים כרגע?" },
+            { label: "מה מומלץ אצלכם? ⭐", nextStepId: "ai-answer", value: "מה הכי מומלץ אצלכם?" },
+            { label: "שאלה אחרת... ✏️", nextStepId: "ai-ask-freetext", value: "freetext" },
+          ],
+          collectField: "question_choice",
+        });
+        return;
+      }
       else if (entryPoint === "value") {
         // "value" entry → go directly to main menu
         setIsExitIntentMode(false);
