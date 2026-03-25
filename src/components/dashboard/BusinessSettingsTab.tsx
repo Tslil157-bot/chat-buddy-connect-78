@@ -91,12 +91,19 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
     onLiveColorChange?.({ primary_color: primaryColor, secondary_color: secondaryColor, background_color: bgColor, text_color: textColor });
   }, [primaryColor, secondaryColor, bgColor, textColor, onLiveColorChange]);
 
-  // Detect missing knowledge fields
-  const missingFields = useMemo(() => {
-    if (!aiContext.trim()) return KNOWLEDGE_FIELDS.map(f => f.label);
-    return KNOWLEDGE_FIELDS
-      .filter(field => !field.keywords.some(kw => aiContext.includes(kw)))
-      .map(f => f.label);
+  // Detect found vs missing knowledge fields
+  const { foundFields, missingFields } = useMemo(() => {
+    if (!aiContext.trim()) return { foundFields: [] as string[], missingFields: KNOWLEDGE_FIELDS.map(f => f.label) };
+    const found: string[] = [];
+    const missing: string[] = [];
+    KNOWLEDGE_FIELDS.forEach(field => {
+      if (field.keywords.some(kw => aiContext.includes(kw))) {
+        found.push(field.label);
+      } else {
+        missing.push(field.label);
+      }
+    });
+    return { foundFields: found, missingFields: missing };
   }, [aiContext]);
 
   // Combined import: design + knowledge in one click
@@ -385,6 +392,26 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
           כתוב כאן את כל המידע שהצ'אט צריך לדעת על העסק שלך.
           ככל שתכתוב יותר מידע, ככה הצ'אט יהיה חכם יותר!
         </p>
+
+        {/* Found info */}
+        {foundFields.length > 0 && (
+          <div className="mb-3 p-3 rounded-lg border border-green-500/30 bg-green-500/5">
+            <div className="flex items-center gap-2 mb-2">
+              <Check className="w-4 h-4 text-green-500 shrink-0" />
+              <span className="text-xs font-bold text-green-600 dark:text-green-400">מידע שזוהה מהאתר:</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {foundFields.map(field => (
+                <span
+                  key={field}
+                  className="text-[11px] px-2 py-0.5 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20"
+                >
+                  ✓ {field}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Missing info alert */}
         {missingFields.length > 0 && (
