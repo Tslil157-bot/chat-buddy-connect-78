@@ -175,6 +175,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       idle_reminder_message: idleMsg,
       logo_url: logoUrl,
       avatar_variant: avatarVariant,
+      ai_context: aiContext,
     };
 
     const { error } = await supabase
