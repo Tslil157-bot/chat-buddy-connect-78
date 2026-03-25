@@ -228,7 +228,13 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       // Pick the right entry step based on the entry point from the overlay
       let targetStepId = "exit-offer"; // default
       if (entryPoint === "question") targetStepId = "exit-feedback";
-      else if (entryPoint === "value") targetStepId = "exit-value";
+      else if (entryPoint === "value") {
+        // "value" entry → go directly to main menu
+        setIsExitIntentMode(false);
+        const startStep = steps.find((step) => step.id === "start") || steps[0];
+        if (startStep) addBotMessages(startStep);
+        return;
+      }
       const firstStep = exitIntentSteps.find(s => s.id === targetStepId) || exitIntentSteps[0];
       if (firstStep) addBotMessages(firstStep);
       return;

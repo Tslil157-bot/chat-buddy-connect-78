@@ -149,9 +149,15 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     setCurrentStep(null);
     setCollected({});
     setIdleSent(false);
-    const startStep = exitIntentEntry
-      ? exitIntentSteps.find((step) => step.id === initialExitStepId)
-      : flow.steps.find((s) => s.id === "start");
+    let startStep;
+    if (exitIntentEntry === "value") {
+      // "value" entry → go directly to main menu
+      startStep = flow.steps.find((s) => s.id === "start");
+    } else if (exitIntentEntry) {
+      startStep = exitIntentSteps.find((step) => step.id === initialExitStepId);
+    } else {
+      startStep = flow.steps.find((s) => s.id === "start");
+    }
     if (startStep) addBotMessages(startStep);
   }, [businessType, flow.steps, addBotMessages, exitIntentEntry, exitIntentSteps, initialExitStepId]);
 
