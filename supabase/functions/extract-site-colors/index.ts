@@ -11,7 +11,7 @@ serve(async (req) => {
   }
 
   try {
-    const { url } = await req.json();
+    const { url, extractContent } = await req.json();
     if (!url) throw new Error("URL is required");
 
     // Fetch website HTML
