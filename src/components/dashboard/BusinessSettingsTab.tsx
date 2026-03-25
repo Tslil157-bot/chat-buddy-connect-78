@@ -91,12 +91,19 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
     onLiveColorChange?.({ primary_color: primaryColor, secondary_color: secondaryColor, background_color: bgColor, text_color: textColor });
   }, [primaryColor, secondaryColor, bgColor, textColor, onLiveColorChange]);
 
-  // Detect missing knowledge fields
-  const missingFields = useMemo(() => {
-    if (!aiContext.trim()) return KNOWLEDGE_FIELDS.map(f => f.label);
-    return KNOWLEDGE_FIELDS
-      .filter(field => !field.keywords.some(kw => aiContext.includes(kw)))
-      .map(f => f.label);
+  // Detect found vs missing knowledge fields
+  const { foundFields, missingFields } = useMemo(() => {
+    if (!aiContext.trim()) return { foundFields: [] as string[], missingFields: KNOWLEDGE_FIELDS.map(f => f.label) };
+    const found: string[] = [];
+    const missing: string[] = [];
+    KNOWLEDGE_FIELDS.forEach(field => {
+      if (field.keywords.some(kw => aiContext.includes(kw))) {
+        found.push(field.label);
+      } else {
+        missing.push(field.label);
+      }
+    });
+    return { foundFields: found, missingFields: missing };
   }, [aiContext]);
 
   // Combined import: design + knowledge in one click
