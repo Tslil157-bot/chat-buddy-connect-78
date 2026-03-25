@@ -498,7 +498,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
         )}
       </div>
 
-      {/* Free text input */}
+      {/* Free text input for specific freeTextNextStepId steps */}
       <AnimatePresence>
         {currentStep && !isTyping && currentStep.freeTextNextStepId && (
           <motion.div
@@ -551,7 +551,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 15 }}
-            className="shrink-0 px-4 pb-4 pt-2 flex flex-wrap gap-2 justify-end"
+            className="shrink-0 px-4 pb-2 pt-2 flex flex-wrap gap-2 justify-end"
             dir="rtl"
             style={{
               borderTop: `1px solid ${business.primary_color}15`,
@@ -590,6 +590,47 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Always-visible AI input bar (when no specific freeText step is active) */}
+      {!isTyping && !(currentStep?.freeTextNextStepId) && (
+        <div
+          className="shrink-0 px-4 pb-4 pt-2"
+          dir="rtl"
+          style={{
+            borderTop: `1px solid ${business.primary_color}15`,
+            background: business.background_color,
+          }}
+        >
+          <div className="flex gap-2 items-center">
+            <input
+              type="text"
+              value={freeTextValue}
+              onChange={(e) => setFreeTextValue(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleFreeTextSubmit()}
+              placeholder="יש לכם שאלה? כתבו כאן... 💬"
+              className="flex-1 px-4 py-2.5 rounded-xl text-sm"
+              style={{
+                border: `1.5px solid ${optionBorderColor}`,
+                background: "transparent",
+                color: business.text_color,
+                outline: "none",
+              }}
+            />
+            <button
+              onClick={handleFreeTextSubmit}
+              disabled={!freeTextValue.trim() || isAiThinking}
+              className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-opacity"
+              style={{
+                background: `linear-gradient(135deg, ${business.primary_color}, ${business.secondary_color})`,
+                color: primaryIsLight ? "#1a1a1a" : "#fff",
+                opacity: freeTextValue.trim() && !isAiThinking ? 1 : 0.4,
+              }}
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
