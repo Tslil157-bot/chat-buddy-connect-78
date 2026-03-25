@@ -364,7 +364,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
             </div>
           </motion.div>
         )}
-        {currentStep && !isTyping && !(currentStep as any).freeTextNextStepId && (
+        {currentStep && !isTyping && !(currentStep as any).freeTextNextStepId && currentStep.options.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -375,6 +375,29 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Always-visible AI input bar */}
+      {!isTyping && !(currentStep as any)?.freeTextNextStepId && (
+        <div className="px-3 pb-3 pt-2 border-t border-border/30" dir="rtl">
+          <div className="flex gap-2 items-center">
+            <input
+              type="text"
+              value={freeTextValue}
+              onChange={(e) => setFreeTextValue(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleFreeTextSubmit()}
+              placeholder="יש לכם שאלה? כתבו כאן... 💬"
+              className="flex-1 px-4 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+            />
+            <button
+              onClick={handleFreeTextSubmit}
+              disabled={!freeTextValue.trim() || isAiThinking}
+              className="w-10 h-10 rounded-xl gradient-cta text-primary-foreground flex items-center justify-center shrink-0 disabled:opacity-40 transition-opacity"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
