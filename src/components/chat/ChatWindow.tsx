@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { MessageCircle, X, Phone, MoreVertical, Send } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
 import type { BusinessType, ChatOption, ChatStep, ChatFlow } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
 import ChatBubble from "./ChatBubble";
@@ -107,6 +108,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
   const [idleTimer, setIdleTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
   const [idleSent, setIdleSent] = useState(false);
   const [freeTextValue, setFreeTextValue] = useState("");
+  const [isAiThinking, setIsAiThinking] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = useCallback(() => {
@@ -193,6 +195,14 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         return;
       }
 
+      // Handle "ask again" for AI follow-up
+      if (option.nextStepId === "ai-ask-again") {
+        setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: "בטח! שאלו אותי מה שתרצו 😊", sender: "bot" }]);
+        setCurrentStep(null);
+        scrollToBottom();
+        return;
+      }
+
       // Search both exit intent and regular steps so the flow can transition between them
       const nextStep = exitIntentSteps.find((s) => s.id === option.nextStepId)
         || flow.steps.find((s) => s.id === option.nextStepId);
@@ -204,23 +214,69 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     [currentStep, collected, flow, addBotMessages, scrollToBottom, exitIntentSteps]
   );
 
-  const handleFreeTextSubmit = useCallback(() => {
+  const handleFreeTextSubmit = useCallback(async () => {
     const text = freeTextValue.trim();
-    if (!text || !currentStep) return;
+    if (!text) return;
 
     setMessages((prev) => [...prev, { id: `user-${Date.now()}`, text, sender: "user" }]);
-    if (currentStep.collectField) {
+    if (currentStep?.collectField) {
       setCollected((prev) => ({ ...prev, [currentStep.collectField!]: text }));
     }
     setFreeTextValue("");
     scrollToBottom();
 
-    const nextStepId = (currentStep as any).freeTextNextStepId;
-    if (nextStepId) {
+    // If the current step has a specific freeTextNextStepId, use the old flow
+    if ((currentStep as any)?.freeTextNextStepId) {
+      const nextStepId = (currentStep as any).freeTextNextStepId;
       const nextStep = exitIntentSteps.find((s) => s.id === nextStepId) || flow.steps.find((s) => s.id === nextStepId);
       if (nextStep) addBotMessages(nextStep);
+      return;
     }
-  }, [freeTextValue, currentStep, exitIntentSteps, flow.steps, addBotMessages, scrollToBottom]);
+
+    // Otherwise, use AI to answer
+    setIsAiThinking(true);
+    setIsTyping(true);
+    setCurrentStep(null);
+
+    try {
+      const chatHistory = messages.map(m => ({ text: m.text, sender: m.sender }));
+      const { data } = await supabase.functions.invoke("chat-ai", {
+        body: {
+          question: text,
+          businessName: flow.businessName,
+          businessType: businessType,
+          chatHistory,
+        },
+      });
+
+      const answer = data?.answer || "סליחה, לא הצלחתי לענות. נסו לשאול שוב 🙏";
+
+      setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: answer, sender: "bot" }]);
+      scrollToBottom();
+
+      setTimeout(() => {
+        setIsTyping(false);
+        setCurrentStep({
+          id: "ai-followup",
+          messages: [],
+          options: [
+            { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
+            { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
+            { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+          ],
+          collectField: "ai_followup",
+        });
+        setIsAiThinking(false);
+        scrollToBottom();
+      }, 300);
+    } catch (e) {
+      console.error("AI chat error:", e);
+      setMessages((prev) => [...prev, { id: `ai-err-${Date.now()}`, text: "משהו השתבש, נסו שוב 🙏", sender: "bot" }]);
+      setIsTyping(false);
+      setIsAiThinking(false);
+      scrollToBottom();
+    }
+  }, [freeTextValue, currentStep, exitIntentSteps, flow, businessType, addBotMessages, scrollToBottom, messages]);
 
   return (
     <div className={`flex flex-col ${fullPage ? "h-screen max-w-lg mx-auto" : "h-[520px] w-[400px]"} bg-chat-widget-bg rounded-2xl overflow-hidden shadow-chat border border-border/50`}>
@@ -308,7 +364,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
             </div>
           </motion.div>
         )}
-        {currentStep && !isTyping && !(currentStep as any).freeTextNextStepId && (
+        {currentStep && !isTyping && !(currentStep as any).freeTextNextStepId && currentStep.options.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -319,6 +375,29 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Always-visible AI input bar */}
+      {!isTyping && !(currentStep as any)?.freeTextNextStepId && (
+        <div className="px-3 pb-3 pt-2 border-t border-border/30" dir="rtl">
+          <div className="flex gap-2 items-center">
+            <input
+              type="text"
+              value={freeTextValue}
+              onChange={(e) => setFreeTextValue(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleFreeTextSubmit()}
+              placeholder="יש לכם שאלה? כתבו כאן... 💬"
+              className="flex-1 px-4 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+            />
+            <button
+              onClick={handleFreeTextSubmit}
+              disabled={!freeTextValue.trim() || isAiThinking}
+              className="w-10 h-10 rounded-xl gradient-cta text-primary-foreground flex items-center justify-center shrink-0 disabled:opacity-40 transition-opacity"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
