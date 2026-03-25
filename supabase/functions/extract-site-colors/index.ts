@@ -11,7 +11,7 @@ serve(async (req) => {
   }
 
   try {
-    const { url } = await req.json();
+    const { url, extractContent } = await req.json();
     if (!url) throw new Error("URL is required");
 
     // Fetch website HTML
@@ -224,6 +224,49 @@ ${bodyText.slice(0, 1000)}`
         result.logo_url = new URL(result.logo_url, url).href;
       } catch {
         result.logo_url = null;
+      }
+    }
+
+    // If extractContent mode, also generate AI context from the website content
+    if (extractContent) {
+      const contextRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${LOVABLE_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: "google/gemini-2.5-flash",
+          messages: [
+            {
+              role: "system",
+              content: `אתה מומחה בניתוח אתרים עסקיים. המשימה שלך: לחלץ את כל המידע השימושי מהאתר ולסכם אותו בעברית בצורה מסודרת.
+חלץ את המידע הבא (אם קיים):
+- שירותים / מוצרים שהעסק מציע (עם מחירים אם יש)
+- שעות פעילות
+- כתובת ומיקום
+- מספרי טלפון
+- מידע על החברה / אודות
+- שאלות נפוצות (FAQ)
+- הטבות / מבצעים
+- יתרונות ייחודיים
+- כל מידע רלוונטי אחר שלקוח עשוי לשאול
+
+כתוב את הסיכום בעברית, בצורה מסודרת עם כותרות וסעיפים. אם מידע מסוים לא קיים באתר, פשוט דלג עליו.`
+            },
+            {
+              role: "user",
+              content: `תוכן האתר ${url}:\n\n${bodyText.slice(0, 4000)}\n\nכותרת: ${siteTitle}\nתיאור: ${siteDescription}`
+            }
+          ],
+          temperature: 0.3,
+          max_tokens: 2000,
+        }),
+      });
+
+      if (contextRes.ok) {
+        const contextData = await contextRes.json();
+        result.ai_context = contextData.choices?.[0]?.message?.content || "";
       }
     }
 

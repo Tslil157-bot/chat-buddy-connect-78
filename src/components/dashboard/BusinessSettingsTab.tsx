@@ -4,7 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Upload, Globe, Sparkles, Loader2, Check } from "lucide-react";
+import { Upload, Globe, Sparkles, Loader2, Check, Brain, RefreshCw } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 import { avatarMap, getVariantsForType, variantLabels } from "@/components/chat/CategoryAvatar";
 
@@ -62,7 +62,8 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
   const [siteUrl, setSiteUrl] = useState("");
   const [extracting, setExtracting] = useState(false);
   const [avatarVariant, setAvatarVariant] = useState((business as any).avatar_variant || "default");
-
+  const [aiContext, setAiContext] = useState((business as any).ai_context || "");
+  const [scrapingContext, setScrapingContext] = useState(false);
   // Push color changes to parent in real-time for live preview
   useEffect(() => {
     onLiveColorChange?.({ primary_color: primaryColor, secondary_color: secondaryColor, background_color: bgColor, text_color: textColor });
@@ -107,6 +108,36 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
     }
   };
 
+  const handleScrapeForContext = async () => {
+    const url = siteUrl.trim() || (business as any).customer_website;
+    if (!url) {
+      toast({ title: "הכנס כתובת אתר קודם", variant: "destructive" });
+      return;
+    }
+
+    let formattedUrl = url;
+    if (!formattedUrl.startsWith("http")) formattedUrl = "https://" + formattedUrl;
+
+    setScrapingContext(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("extract-site-colors", {
+        body: { url: formattedUrl, extractContent: true },
+      });
+
+      if (error) throw error;
+      if (data?.ai_context) {
+        setAiContext((prev: string) => prev ? prev + "\n\n--- מידע שיובא מהאתר ---\n" + data.ai_context : data.ai_context);
+        toast({ title: "תוכן האתר יובא בהצלחה! 🧠" });
+      } else {
+        toast({ title: "לא הצלחנו לחלץ תוכן מהאתר", variant: "destructive" });
+      }
+    } catch (error: any) {
+      toast({ title: "שגיאה בסריקת האתר", description: error.message, variant: "destructive" });
+    } finally {
+      setScrapingContext(false);
+    }
+  };
+
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -144,6 +175,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       idle_reminder_message: idleMsg,
       logo_url: logoUrl,
       avatar_variant: avatarVariant,
+      ai_context: aiContext,
     };
 
     const { error } = await supabase
@@ -350,6 +382,47 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       <div>
         <label className="text-sm font-medium mb-1 block">הודעת תזכורת (Idle)</label>
         <Textarea value={idleMsg} onChange={(e) => setIdleMsg(e.target.value)} rows={2} />
+      </div>
+
+      {/* AI Knowledge Base */}
+      <div className="bg-muted/50 rounded-xl border border-border p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Brain className="w-4 h-4 text-primary" />
+          <label className="text-sm font-bold">מאגר הידע של הצ'אט 🧠</label>
+        </div>
+        <p className="text-xs text-muted-foreground mb-3">
+          כתוב כאן את כל המידע שהצ'אט צריך לדעת על העסק שלך — שירותים, מחירים, שעות פעילות, שאלות נפוצות, הטבות מיוחדות וכל דבר שהלקוחות שואלים.
+          ככל שתכתוב יותר מידע, ככה הצ'אט יהיה חכם יותר ויענה טוב יותר!
+        </p>
+        <Textarea
+          value={aiContext}
+          onChange={(e) => setAiContext(e.target.value)}
+          rows={8}
+          placeholder={`דוגמה:\n\nשעות פעילות: א-ה 9:00-18:00, ו 9:00-13:00\n\nשירותים:\n- תספורת גברים ₪60\n- תספורת נשים ₪120-₪180\n- צביעה ₪200-₪350\n\nשאלות נפוצות:\n- האם צריך תור? כן, מומלץ לקבוע תור מראש\n- יש חניה? כן, חניה חינם ברחוב\n- כתובת: רח' הרצל 15, תל אביב`}
+          className="mb-3"
+        />
+        <Button
+          onClick={handleScrapeForContext}
+          disabled={scrapingContext || !siteUrl.trim()}
+          variant="outline"
+          size="sm"
+          className="gap-2"
+        >
+          {scrapingContext ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              סורק את האתר...
+            </>
+          ) : (
+            <>
+              <RefreshCw className="w-4 h-4" />
+              ייבא מידע מהאתר אוטומטית
+            </>
+          )}
+        </Button>
+        {!siteUrl.trim() && (
+          <p className="text-[10px] text-muted-foreground mt-1">הכנס כתובת אתר למעלה כדי לייבא מידע אוטומטית</p>
+        )}
       </div>
 
       <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground w-full h-11">
