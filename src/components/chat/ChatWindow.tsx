@@ -172,7 +172,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
   }, [messages.length]);
 
   const handleSelect = useCallback(
-    (option: ChatOption) => {
+    async (option: ChatOption) => {
       setIdleSent(false);
       setMessages((prev) => [
         ...prev,
