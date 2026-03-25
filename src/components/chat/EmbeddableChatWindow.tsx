@@ -143,6 +143,8 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   const [collected, setCollected] = useState<Record<string, string>>({});
   const [triggerType, setTriggerType] = useState<"chat" | "exit_intent">("chat");
   const [freeTextValue, setFreeTextValue] = useState("");
+  const [isAiThinking, setIsAiThinking] = useState(false);
+  const [showAlwaysInput, setShowAlwaysInput] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pageLoadTime = useRef(Date.now());
   const scrollTimeoutsRef = useRef<number[]>([]);
