@@ -98,8 +98,12 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
     onLiveColorChange?.({ primary_color: primaryColor, secondary_color: secondaryColor, background_color: bgColor, text_color: textColor });
   }, [primaryColor, secondaryColor, bgColor, textColor, onLiveColorChange]);
 
-  // Detect found vs missing knowledge fields (return full field objects for missing)
   const { foundFields, missingFieldObjects } = useMemo(() => {
+    if (serverFoundFields) {
+      const found = KNOWLEDGE_FIELDS.filter(f => serverFoundFields.includes(f.key)).map(f => f.label);
+      const missing = KNOWLEDGE_FIELDS.filter(f => !serverFoundFields.includes(f.key));
+      return { foundFields: found, missingFieldObjects: missing };
+    }
     if (!aiContext.trim()) return { foundFields: [] as string[], missingFieldObjects: KNOWLEDGE_FIELDS };
     const found: string[] = [];
     const missing: typeof KNOWLEDGE_FIELDS = [];
@@ -111,7 +115,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       }
     });
     return { foundFields: found, missingFieldObjects: missing };
-  }, [aiContext]);
+  }, [aiContext, serverFoundFields]);
 
   const handleAddTemplate = (field: typeof KNOWLEDGE_FIELDS[0]) => {
     setAiContext(prev => prev ? prev + "\n\n" + field.template : field.template);
