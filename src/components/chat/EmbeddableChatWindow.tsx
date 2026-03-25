@@ -391,8 +391,13 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     setFreeTextValue("");
     scrollToBottom();
 
-    // If the current step has a specific freeTextNextStepId, use the old flow
-    if (currentStep?.freeTextNextStepId) {
+    // If the current step collects structured data (name, phone, email), use the old flow
+    // Otherwise, treat free text as a question and route to AI
+    const structuredFields = ["name", "phone", "email", "address", "שם", "טלפון"];
+    const isStructuredInput = currentStep?.collectField && structuredFields.some(f => 
+      currentStep.collectField!.toLowerCase().includes(f)
+    );
+    if (isStructuredInput && currentStep?.freeTextNextStepId) {
       const allSteps = [...exitIntentSteps, ...steps];
       const nextStep = allSteps.find((s) => s.id === currentStep.freeTextNextStepId);
       if (nextStep) addBotMessages(nextStep);
