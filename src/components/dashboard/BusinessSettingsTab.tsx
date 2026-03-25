@@ -45,14 +45,20 @@ const avatarEntries: [string, string, string][] = Object.entries(avatarMap)
   .filter(([key], idx, arr) => arr.findIndex(([, v]) => v === avatarMap[key]) === idx)
   .map(([key, src]) => [key, src, avatarLabels[key] || key]);
 
-// Define required knowledge fields for missing info detection
+// Define required knowledge fields with templates
 const KNOWLEDGE_FIELDS = [
-  { key: "services", label: "שירותים / מוצרים", keywords: ["שירות", "מוצר", "שירותים", "מוצרים", "מחיר", "₪"] },
-  { key: "hours", label: "שעות פעילות", keywords: ["שעות", "פעילות", "פתוח", "סגור", "א-ה", "ראשון", "שישי"] },
-  { key: "address", label: "כתובת ומיקום", keywords: ["כתובת", "מיקום", "רחוב", "רח'", "עיר"] },
-  { key: "phone", label: "טלפון ליצירת קשר", keywords: ["טלפון", "נייד", "050", "052", "053", "054", "055", "058", "03-", "02-", "04-", "08-", "09-"] },
-  { key: "about", label: "אודות העסק", keywords: ["אודות", "על העסק", "הסיפור", "ניסיון", "שנות"] },
-  { key: "faq", label: "שאלות נפוצות", keywords: ["שאלות", "FAQ", "תשובות", "האם", "?"] },
+  { key: "services", label: "שירותים / מוצרים", keywords: ["שירות", "מוצר", "שירותים", "מוצרים", "מחיר", "₪"],
+    template: "שירותים / מוצרים:\n- [שם שירות/מוצר] — ₪[מחיר]\n- [שם שירות/מוצר] — ₪[מחיר]\n- [שם שירות/מוצר] — ₪[מחיר]" },
+  { key: "hours", label: "שעות פעילות", keywords: ["שעות", "פעילות", "פתוח", "סגור", "א-ה", "ראשון", "שישי"],
+    template: "שעות פעילות:\nא-ה: [שעה]-[שעה]\nשישי: [שעה]-[שעה]\nשבת: סגור / [שעה]-[שעה]" },
+  { key: "address", label: "כתובת ומיקום", keywords: ["כתובת", "מיקום", "רחוב", "רח'", "עיר"],
+    template: "כתובת: רח' [שם רחוב] [מספר], [עיר]\nחניה: [יש/אין חניה זמינה]" },
+  { key: "phone", label: "טלפון ליצירת קשר", keywords: ["טלפון", "נייד", "050", "052", "053", "054", "055", "058", "03-", "02-", "04-", "08-", "09-"],
+    template: "טלפון: [מספר טלפון]\nנייד: [מספר נייד]" },
+  { key: "about", label: "אודות העסק", keywords: ["אודות", "על העסק", "הסיפור", "ניסיון", "שנות"],
+    template: "אודות העסק:\n[תיאור קצר של העסק — מה אתם עושים, כמה שנות ניסיון, מה מייחד אתכם]" },
+  { key: "faq", label: "שאלות נפוצות", keywords: ["שאלות", "FAQ", "תשובות", "האם", "?"],
+    template: "שאלות נפוצות:\nשאלה: [שאלה נפוצה]?\nתשובה: [תשובה]\n\nשאלה: [שאלה נפוצה]?\nתשובה: [תשובה]" },
 ];
 
 const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: BusinessSettingsTabProps) => {
