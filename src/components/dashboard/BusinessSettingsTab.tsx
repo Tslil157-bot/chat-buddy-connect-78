@@ -79,6 +79,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
   const [importing, setImporting] = useState(false);
   const [avatarVariant, setAvatarVariant] = useState((business as any).avatar_variant || "default");
   const [aiContext, setAiContext] = useState((business as any).ai_context || "");
+  const [serverFoundFields, setServerFoundFields] = useState<string[] | null>(null);
 
   // Load website URL from subscription
   useEffect(() => {
