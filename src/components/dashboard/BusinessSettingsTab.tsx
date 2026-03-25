@@ -429,7 +429,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
           <div className="mb-3 p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5">
             <div className="flex items-center gap-2 mb-2">
               <AlertCircle className="w-4 h-4 text-yellow-500 shrink-0" />
-              <span className="text-xs font-bold text-yellow-600 dark:text-yellow-400">מידע חסר — לחץ להוספת תבנית:</span>
+              <span className="text-xs font-bold text-yellow-600 dark:text-yellow-400">מידע חסר — לחץ על תגית כדי להוסיף תבנית מוכנה למילוי 👇</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {missingFieldObjects.map(field => (
