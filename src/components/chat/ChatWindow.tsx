@@ -95,7 +95,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         `אנחנו כאן בכל עת — אם תרצו לחזור, נשמח לעזור ב${flow.businessName} 💛`
       ],
       options: [
-        { label: "בעצם, כן — רוצה לשמוע 😄", nextStepId: "exit-offer", value: "changed_mind" },
+        { label: "בעצם, כן — רוצה לשמוע 😄", nextStepId: "ai-generate-offer", value: "changed_mind" },
       ],
       collectField: "final_decision",
     },
