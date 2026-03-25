@@ -226,7 +226,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     scrollToBottom();
 
     // If the current step has a specific freeTextNextStepId, use the old flow
-    if (currentStep?.freeTextNextStepId) {
+    if ((currentStep as any)?.freeTextNextStepId) {
       const nextStepId = (currentStep as any).freeTextNextStepId;
       const nextStep = exitIntentSteps.find((s) => s.id === nextStepId) || flow.steps.find((s) => s.id === nextStepId);
       if (nextStep) addBotMessages(nextStep);
