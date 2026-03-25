@@ -195,6 +195,14 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         return;
       }
 
+      // Handle "ask again" for AI follow-up
+      if (option.nextStepId === "ai-ask-again") {
+        setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: "בטח! שאלו אותי מה שתרצו 😊", sender: "bot" }]);
+        setCurrentStep(null);
+        scrollToBottom();
+        return;
+      }
+
       // Search both exit intent and regular steps so the flow can transition between them
       const nextStep = exitIntentSteps.find((s) => s.id === option.nextStepId)
         || flow.steps.find((s) => s.id === option.nextStepId);
