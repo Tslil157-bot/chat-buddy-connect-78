@@ -35,7 +35,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         `יש לנו משהו מיוחד בשבילך ב${flow.businessName} 🎁`
       ],
       options: [
-        { label: "מה ההצעה? 😍", nextStepId: "exit-offer", value: "interested" },
+        { label: "כן, מעוניין לשמוע! 😍", nextStepId: "ai-generate-offer", value: "interested" },
         { label: "רוצה לדבר עם נציג 💬", nextStepId: "whatsapp", value: "want_rep" },
         { label: "לא עכשיו", nextStepId: "exit-end", value: "not_now" },
       ],
