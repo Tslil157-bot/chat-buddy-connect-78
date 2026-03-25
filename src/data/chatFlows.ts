@@ -1578,4 +1578,50 @@ export const chatFlows: Record<BusinessType, ChatFlow> = {
       },
     ],
   },
+
+  general: {
+    businessType: "general",
+    businessName: "העסק שלנו",
+    businessEmoji: "💼",
+    greeting: "שלום! 💼 ברוכים הבאים!",
+    exitIntentMessage: "רגע! 🙂 יש לנו הצעה מיוחדת בשבילך!",
+    idleReminderMessage: "עדיין כאן? 💼 נשמח לעזור!",
+    whatsappNumber: "972501234599",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! 💼 ברוכים הבאים.", "איך נוכל לעזור?"],
+        options: [
+          { label: "📋 מידע על השירותים", nextStepId: "services" },
+          { label: "💰 מחירים", nextStepId: "prices" },
+          { label: "📞 יצירת קשר", nextStepId: "summary" },
+        ],
+      },
+      {
+        id: "services",
+        messages: ["אנחנו מציעים מגוון שירותים!", "נשמח לספר לך עוד. שלח הודעה ונחזור אליך!"],
+        options: [
+          { label: "📱 שלח הודעה", nextStepId: "summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "prices",
+        messages: ["💰 המחירים שלנו תחרותיים!", "נשמח לשלוח לך הצעת מחיר מותאמת אישית."],
+        options: [
+          { label: "📱 קבל הצעת מחיר", nextStepId: "summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "summary",
+        messages: ["מעולה! 🎉 נשמח לעזור.\nשלח הודעה ב-WhatsApp ונחזור אליך בהקדם!"],
+        isFinal: true,
+        options: [
+          { label: "📱 שלח ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
 };
