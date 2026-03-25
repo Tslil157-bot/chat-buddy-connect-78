@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Upload, Globe, Sparkles, Loader2, Check, Brain, RefreshCw } from "lucide-react";
+import { Upload, Globe, Sparkles, Loader2, Check, Brain, AlertCircle } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 import { avatarMap, getVariantsForType, variantLabels } from "@/components/chat/CategoryAvatar";
 
@@ -45,6 +45,16 @@ const avatarEntries: [string, string, string][] = Object.entries(avatarMap)
   .filter(([key], idx, arr) => arr.findIndex(([, v]) => v === avatarMap[key]) === idx)
   .map(([key, src]) => [key, src, avatarLabels[key] || key]);
 
+// Define required knowledge fields for missing info detection
+const KNOWLEDGE_FIELDS = [
+  { key: "services", label: "שירותים / מוצרים", keywords: ["שירות", "מוצר", "שירותים", "מוצרים", "מחיר", "₪"] },
+  { key: "hours", label: "שעות פעילות", keywords: ["שעות", "פעילות", "פתוח", "סגור", "א-ה", "ראשון", "שישי"] },
+  { key: "address", label: "כתובת ומיקום", keywords: ["כתובת", "מיקום", "רחוב", "רח'", "עיר"] },
+  { key: "phone", label: "טלפון ליצירת קשר", keywords: ["טלפון", "נייד", "050", "052", "053", "054", "055", "058", "03-", "02-", "04-", "08-", "09-"] },
+  { key: "about", label: "אודות העסק", keywords: ["אודות", "על העסק", "הסיפור", "ניסיון", "שנות"] },
+  { key: "faq", label: "שאלות נפוצות", keywords: ["שאלות", "FAQ", "תשובות", "האם", "?"] },
+];
+
 const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: BusinessSettingsTabProps) => {
   const { toast } = useToast();
   const [name, setName] = useState(business.name);
@@ -60,16 +70,37 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [siteUrl, setSiteUrl] = useState("");
-  const [extracting, setExtracting] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [avatarVariant, setAvatarVariant] = useState((business as any).avatar_variant || "default");
   const [aiContext, setAiContext] = useState((business as any).ai_context || "");
-  const [scrapingContext, setScrapingContext] = useState(false);
-  // Push color changes to parent in real-time for live preview
+
+  // Load website URL from subscription
+  useEffect(() => {
+    const loadWebsite = async () => {
+      const { data } = await supabase
+        .from("subscriptions")
+        .select("customer_website")
+        .eq("business_id", business.id)
+        .single();
+      if (data?.customer_website) setSiteUrl(data.customer_website);
+    };
+    loadWebsite();
+  }, [business.id]);
+
   useEffect(() => {
     onLiveColorChange?.({ primary_color: primaryColor, secondary_color: secondaryColor, background_color: bgColor, text_color: textColor });
   }, [primaryColor, secondaryColor, bgColor, textColor, onLiveColorChange]);
 
-  const handleExtractColors = async () => {
+  // Detect missing knowledge fields
+  const missingFields = useMemo(() => {
+    if (!aiContext.trim()) return KNOWLEDGE_FIELDS.map(f => f.label);
+    return KNOWLEDGE_FIELDS
+      .filter(field => !field.keywords.some(kw => aiContext.includes(kw)))
+      .map(f => f.label);
+  }, [aiContext]);
+
+  // Combined import: design + knowledge in one click
+  const handleImportAll = async () => {
     if (!siteUrl.trim()) {
       toast({ title: "הכנס כתובת אתר", variant: "destructive" });
       return;
@@ -78,63 +109,39 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
     let url = siteUrl.trim();
     if (!url.startsWith("http")) url = "https://" + url;
 
-    setExtracting(true);
+    setImporting(true);
     try {
       const { data, error } = await supabase.functions.invoke("extract-site-colors", {
-        body: { url },
+        body: { url, extractContent: true },
       });
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
+      // Apply design
       setPrimaryColor(data.primary_color);
       setSecondaryColor(data.secondary_color);
       setBgColor(data.background_color);
       setTextColor(data.text_color);
-
-      // Apply branding & content
       if (data.business_name) setName(data.business_name);
       if (data.welcome_message) setWelcomeMsg(data.welcome_message);
       if (data.exit_intent_message) setExitMsg(data.exit_intent_message);
       if (data.idle_reminder_message) setIdleMsg(data.idle_reminder_message);
       if (data.logo_url) setLogoPreview(data.logo_url);
 
-      const description = data.design_style ? `סגנון: ${data.design_style}` : "הצבעים הותאמו לפי עיצוב האתר שלך";
-      toast({ title: "העיצוב יובא בהצלחה! 🎨", description });
-    } catch (error: any) {
-      toast({ title: "שגיאה בייבוא עיצוב", description: error.message, variant: "destructive" });
-    } finally {
-      setExtracting(false);
-    }
-  };
-
-  const handleScrapeForContext = async () => {
-    const url = siteUrl.trim() || (business as any).customer_website;
-    if (!url) {
-      toast({ title: "הכנס כתובת אתר קודם", variant: "destructive" });
-      return;
-    }
-
-    let formattedUrl = url;
-    if (!formattedUrl.startsWith("http")) formattedUrl = "https://" + formattedUrl;
-
-    setScrapingContext(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("extract-site-colors", {
-        body: { url: formattedUrl, extractContent: true },
-      });
-
-      if (error) throw error;
-      if (data?.ai_context) {
+      // Apply knowledge
+      if (data.ai_context) {
         setAiContext((prev: string) => prev ? prev + "\n\n--- מידע שיובא מהאתר ---\n" + data.ai_context : data.ai_context);
-        toast({ title: "תוכן האתר יובא בהצלחה! 🧠" });
-      } else {
-        toast({ title: "לא הצלחנו לחלץ תוכן מהאתר", variant: "destructive" });
       }
+
+      const parts = [];
+      if (data.design_style) parts.push(`עיצוב: ${data.design_style}`);
+      if (data.ai_context) parts.push("מאגר ידע יובא");
+      toast({ title: "הייבוא הושלם בהצלחה! 🎨🧠", description: parts.join(" • ") || "העיצוב יובא" });
     } catch (error: any) {
-      toast({ title: "שגיאה בסריקת האתר", description: error.message, variant: "destructive" });
+      toast({ title: "שגיאה בייבוא", description: error.message, variant: "destructive" });
     } finally {
-      setScrapingContext(false);
+      setImporting(false);
     }
   };
 
@@ -204,20 +211,46 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
         <Input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="972501234567" dir="ltr" />
       </div>
 
-      <div>
-        <label className="text-sm font-medium mb-1 block">לוגו</label>
-        <div className="flex items-center gap-3">
-          {logoPreview && (
-            <img src={logoPreview} alt="Logo" className="w-14 h-14 rounded-lg object-cover border border-border" />
-          )}
-          <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-sm">
-            <Upload className="w-4 h-4" /> העלה לוגו
-            <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
-          </label>
+      {/* Combined: Website URL + Import Design & Knowledge */}
+      <div className="bg-muted/50 rounded-xl border border-border p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Sparkles className="w-4 h-4 text-primary" />
+          <label className="text-sm font-bold">ייבוא מהאתר</label>
+        </div>
+        <p className="text-xs text-muted-foreground mb-3">הכנס כתובת אתר ונייבא אוטומטית: עיצוב, צבעים, לוגו, הודעות <strong>ומאגר ידע</strong> לצ'אט</p>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Globe className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              value={siteUrl}
+              onChange={(e) => setSiteUrl(e.target.value)}
+              placeholder="www.example.com"
+              dir="ltr"
+              className="pr-9"
+            />
+          </div>
+          <Button
+            onClick={handleImportAll}
+            disabled={importing || !siteUrl.trim()}
+            variant="outline"
+            className="gap-2 min-w-[140px]"
+          >
+            {importing ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                מייבא...
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" />
+                ייבא עיצוב + מידע
+              </>
+            )}
+          </Button>
         </div>
       </div>
 
-      {/* Avatar picker - only show relevant avatar for business type */}
+      {/* Avatar picker */}
       <div className="bg-muted/50 rounded-xl border border-border p-4">
         <label className="text-sm font-bold mb-1 block">אווטאר הצ׳אט שלך 🎭</label>
         <p className="text-xs text-muted-foreground mb-4">
@@ -225,7 +258,6 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
         </p>
 
         <div className="flex items-start gap-6">
-          {/* Option 1: Logo upload */}
           <div className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
             logoPreview ? "border-primary bg-primary/5" : "border-dashed border-border"
           }`}>
@@ -246,14 +278,12 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
             )}
           </div>
 
-          {/* Divider */}
           <div className="flex flex-col items-center gap-1 pt-8">
             <div className="w-px h-8 bg-border" />
             <span className="text-xs font-bold text-muted-foreground">או</span>
             <div className="w-px h-8 bg-border" />
           </div>
 
-          {/* Option 2: Category avatar variants */}
           <div className={`flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all ${
             !logoPreview ? "border-primary bg-primary/5" : "border-border"
           }`}>
@@ -301,45 +331,6 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
         </div>
       </div>
 
-      {/* Auto-extract colors from website */}
-      <div className="bg-muted/50 rounded-xl border border-border p-4">
-        <div className="flex items-center gap-2 mb-2">
-          <Sparkles className="w-4 h-4 text-primary" />
-          <label className="text-sm font-bold">ייבוא עיצוב מאתר</label>
-        </div>
-        <p className="text-xs text-muted-foreground mb-3">הכנס כתובת אתר ונייבא את העיצוב המלא שלו אוטומטית — צבעים, שם העסק, הודעות ולוגו</p>
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Globe className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              value={siteUrl}
-              onChange={(e) => setSiteUrl(e.target.value)}
-              placeholder="www.example.com"
-              dir="ltr"
-              className="pr-9"
-            />
-          </div>
-          <Button
-            onClick={handleExtractColors}
-            disabled={extracting}
-            variant="outline"
-            className="gap-2 min-w-[120px]"
-          >
-            {extracting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                מייבא...
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-4 h-4" />
-                ייבא עיצוב
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
-
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="text-sm font-medium mb-1 block">צבע ראשי</label>
@@ -384,45 +375,50 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
         <Textarea value={idleMsg} onChange={(e) => setIdleMsg(e.target.value)} rows={2} />
       </div>
 
-      {/* AI Knowledge Base */}
+      {/* AI Knowledge Base with missing info indicators */}
       <div className="bg-muted/50 rounded-xl border border-border p-4">
         <div className="flex items-center gap-2 mb-2">
           <Brain className="w-4 h-4 text-primary" />
           <label className="text-sm font-bold">מאגר הידע של הצ'אט 🧠</label>
         </div>
         <p className="text-xs text-muted-foreground mb-3">
-          כתוב כאן את כל המידע שהצ'אט צריך לדעת על העסק שלך — שירותים, מחירים, שעות פעילות, שאלות נפוצות, הטבות מיוחדות וכל דבר שהלקוחות שואלים.
-          ככל שתכתוב יותר מידע, ככה הצ'אט יהיה חכם יותר ויענה טוב יותר!
+          כתוב כאן את כל המידע שהצ'אט צריך לדעת על העסק שלך.
+          ככל שתכתוב יותר מידע, ככה הצ'אט יהיה חכם יותר!
         </p>
+
+        {/* Missing info alert */}
+        {missingFields.length > 0 && (
+          <div className="mb-3 p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5">
+            <div className="flex items-center gap-2 mb-2">
+              <AlertCircle className="w-4 h-4 text-yellow-500 shrink-0" />
+              <span className="text-xs font-bold text-yellow-600 dark:text-yellow-400">מידע חסר — הוסף כדי לשפר את הצ'אט:</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {missingFields.map(field => (
+                <span
+                  key={field}
+                  className="text-[11px] px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20"
+                >
+                  {field}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {missingFields.length === 0 && aiContext.trim() && (
+          <div className="mb-3 p-2 rounded-lg border border-green-500/30 bg-green-500/5 flex items-center gap-2">
+            <Check className="w-4 h-4 text-green-500" />
+            <span className="text-xs font-bold text-green-600 dark:text-green-400">מאגר הידע מלא! הצ'אט שלך מוכן 🎉</span>
+          </div>
+        )}
+
         <Textarea
           value={aiContext}
           onChange={(e) => setAiContext(e.target.value)}
           rows={8}
           placeholder={`דוגמה:\n\nשעות פעילות: א-ה 9:00-18:00, ו 9:00-13:00\n\nשירותים:\n- תספורת גברים ₪60\n- תספורת נשים ₪120-₪180\n- צביעה ₪200-₪350\n\nשאלות נפוצות:\n- האם צריך תור? כן, מומלץ לקבוע תור מראש\n- יש חניה? כן, חניה חינם ברחוב\n- כתובת: רח' הרצל 15, תל אביב`}
-          className="mb-3"
         />
-        <Button
-          onClick={handleScrapeForContext}
-          disabled={scrapingContext || !siteUrl.trim()}
-          variant="outline"
-          size="sm"
-          className="gap-2"
-        >
-          {scrapingContext ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              סורק את האתר...
-            </>
-          ) : (
-            <>
-              <RefreshCw className="w-4 h-4" />
-              ייבא מידע מהאתר אוטומטית
-            </>
-          )}
-        </Button>
-        {!siteUrl.trim() && (
-          <p className="text-[10px] text-muted-foreground mt-1">הכנס כתובת אתר למעלה כדי לייבא מידע אוטומטית</p>
-        )}
       </div>
 
       <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground w-full h-11">

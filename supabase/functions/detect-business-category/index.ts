@@ -48,7 +48,7 @@ serve(async (req) => {
             .replace(/<[^>]+>/g, " ")
             .replace(/\s+/g, " ")
             .trim()
-            .slice(0, 2000);
+            .slice(0, 4000);
         }
       }
     } catch {
@@ -64,7 +64,7 @@ serve(async (req) => {
       .map((c: any) => `${c.emoji} ${c.value} (${c.label}) - group: ${c.group_name}`)
       .join("\n");
 
-    // Ask AI to detect category AND generate chat steps
+    // Ask AI to detect category, generate chat steps, AND extract business knowledge
     const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -76,10 +76,11 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are a business category classifier AND chat flow generator for Israeli businesses.
+            content: `You are a business category classifier, chat flow generator, AND business knowledge extractor for Israeli businesses.
 Given a website URL and its content, you must:
 1. Determine the business category
 2. Generate a complete Hebrew chat flow (שלבי שיחה) tailored for that business type
+3. Extract all useful business knowledge from the website for the AI chatbot
 
 Here are the EXISTING categories in the system:
 ${categoriesList || "No categories exist yet."}
@@ -99,6 +100,18 @@ Rules for chat_steps:
 7. Include a "human" step for talking to a representative
 8. IMPORTANT: collectField must be a simple string (e.g. "service_type"), NEVER an object
 
+Rules for ai_context (business knowledge):
+Extract ALL useful information from the website in Hebrew, organized with headers:
+- שירותים / מוצרים (with prices if available)
+- שעות פעילות
+- כתובת ומיקום
+- מספרי טלפון ליצירת קשר
+- אודות העסק
+- שאלות נפוצות
+- מבצעים / הטבות
+- יתרונות ייחודיים
+If info is not found on the site, skip that section.
+
 Also generate:
 - welcome_message: A greeting in Hebrew with emoji, mentioning the business name from the website
 - exit_intent_message: A persuasive Hebrew message to prevent leaving
@@ -116,6 +129,7 @@ Return ONLY a JSON object, no markdown fences:
   "welcome_message": "הודעת פתיחה",
   "exit_intent_message": "הודעת נטישה",
   "idle_reminder_message": "הודעת תזכורת",
+  "ai_context": "מאגר הידע המלא בעברית עם כותרות וסעיפים",
   "chat_steps": [...]
 }`
           },
@@ -124,11 +138,11 @@ Return ONLY a JSON object, no markdown fences:
             content: `Website URL: ${url}
 Title: ${siteTitle}
 Description: ${siteDescription}
-Content excerpt: ${bodyText.slice(0, 1500)}`
+Content excerpt: ${bodyText.slice(0, 3000)}`
           }
         ],
         temperature: 0.3,
-        max_tokens: 3000,
+        max_tokens: 5000,
       }),
     });
 
@@ -168,13 +182,11 @@ Content excerpt: ${bodyText.slice(0, 1500)}`
     if (businesses && businesses.length > 0) {
       const businessId = businesses[0].id;
 
-      // Update business with detected type, chat steps, and messages
       const updateData: Record<string, any> = {
         business_type: result.value,
       };
 
       if (result.chat_steps && Array.isArray(result.chat_steps) && result.chat_steps.length > 0) {
-        // Sanitize collectField - must be a string, not an object
         updateData.chat_steps = result.chat_steps.map((step: any) => {
           if (step.collectField && typeof step.collectField !== "string") {
             step.collectField = step.collectField.name || undefined;
@@ -182,22 +194,17 @@ Content excerpt: ${bodyText.slice(0, 1500)}`
           return step;
         });
       }
-      if (result.welcome_message) {
-        updateData.welcome_message = result.welcome_message;
-      }
-      if (result.exit_intent_message) {
-        updateData.exit_intent_message = result.exit_intent_message;
-      }
-      if (result.idle_reminder_message) {
-        updateData.idle_reminder_message = result.idle_reminder_message;
-      }
+      if (result.welcome_message) updateData.welcome_message = result.welcome_message;
+      if (result.exit_intent_message) updateData.exit_intent_message = result.exit_intent_message;
+      if (result.idle_reminder_message) updateData.idle_reminder_message = result.idle_reminder_message;
+      if (result.ai_context) updateData.ai_context = result.ai_context;
+      if (result.business_name) updateData.name = result.business_name;
 
       await supabase
         .from("businesses")
         .update(updateData)
         .eq("id", businessId);
 
-      // Also update subscription with detected category and link to business
       await supabase
         .from("subscriptions")
         .update({ detected_category: result.value, business_id: businessId })
@@ -209,6 +216,7 @@ Content excerpt: ${bodyText.slice(0, 1500)}`
       label: result.label,
       is_new: !result.matched_existing,
       chat_steps_generated: !!(result.chat_steps?.length),
+      ai_context_generated: !!result.ai_context,
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
