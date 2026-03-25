@@ -76,7 +76,7 @@ const DashboardLayout = () => {
                 <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
                   <MessageCircle className="w-4 h-4 text-primary-foreground" />
                 </div>
-                <span className="font-bold text-foreground">NXCHAT</span>
+                <span className="font-bold text-foreground">NXTCHAT</span>
               </div>
             </header>
             <main className="flex-1 p-4 md:p-6 overflow-auto">
