@@ -315,6 +315,14 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       return;
     }
 
+    // "Ask again" — just clear step so input shows
+    if (option.nextStepId === "ai-ask-again") {
+      setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: "בטח! שאלו אותי מה שתרצו 😊", sender: "bot" }]);
+      setCurrentStep(null);
+      scrollToBottom();
+      return;
+    }
+
     // Search both exit intent and regular steps so the flow can transition
     const allSteps = [...exitIntentSteps, ...steps];
     const nextStep = allSteps.find((step) => step.id === option.nextStepId);
