@@ -161,7 +161,7 @@
   questionBtn.style.cssText = 'background:none;border:2px solid rgba(124,58,237,0.4);color:#7c3aed;padding:11px 20px;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;width:100%;transition:transform 0.2s;';
 
   var valueBtn = document.createElement('button');
-  valueBtn.textContent = '🤔 לא הבנתי מה אני מקבל';
+  valueBtn.textContent = '📋 קחו אותי לתפריט הראשי';
   valueBtn.className = 'cf-exit-value';
   valueBtn.style.cssText = 'background:none;border:2px solid rgba(124,58,237,0.4);color:#7c3aed;padding:11px 20px;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;width:100%;transition:transform 0.2s;';
 
