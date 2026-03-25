@@ -179,10 +179,48 @@ const BusinessEditor = () => {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold text-foreground">{business.name}</h1>
-              {categoryLabel && (
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+              {editingCategory ? (
+                <div className="flex items-center gap-2">
+                  <Select
+                    value={business.business_type}
+                    onValueChange={async (value) => {
+                      const cat = categories.find(c => c.value === value);
+                      await supabase.from("businesses").update({ business_type: value }).eq("id", business.id);
+                      setBusiness(prev => prev ? { ...prev, business_type: value } : prev);
+                      setCategoryLabel(cat?.label || value);
+                      setCategoryEmoji(cat?.emoji || "💼");
+                      setEditingCategory(false);
+                      toast({ title: "הקטגוריה עודכנה! ✅" });
+                    }}
+                  >
+                    <SelectTrigger className="h-8 w-[180px] text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.map(cat => (
+                        <SelectItem key={cat.value} value={cat.value}>
+                          {cat.emoji} {cat.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setEditingCategory(false)}>ביטול</Button>
+                </div>
+              ) : categoryLabel ? (
+                <button
+                  onClick={() => setEditingCategory(true)}
+                  className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors cursor-pointer"
+                >
                   {categoryEmoji} {categoryLabel}
-                </span>
+                  <Pencil className="w-3 h-3 mr-1 opacity-60" />
+                </button>
+              ) : (
+                <button
+                  onClick={() => setEditingCategory(true)}
+                  className="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-muted text-muted-foreground border border-border hover:bg-accent transition-colors cursor-pointer"
+                >
+                  + בחר קטגוריה
+                </button>
               )}
             </div>
             <p className="text-sm text-muted-foreground">ניהול תוכן הצ'אט</p>
