@@ -410,6 +410,8 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
           businessName: business.name,
           businessType: business.business_type,
           chatHistory,
+          aiContext: (business as any).ai_context || "",
+          promotions: business.promotions || [],
         },
       });
 
