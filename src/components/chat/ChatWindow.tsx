@@ -195,11 +195,80 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         return;
       }
 
-      // Handle "ask again" for AI follow-up
+      // "Ask again" — show common question options as clickable buttons
       if (option.nextStepId === "ai-ask-again") {
-        setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: "בטח! שאלו אותי מה שתרצו 😊", sender: "bot" }]);
+        setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: "בטח! הנה כמה שאלות נפוצות, או כתבו שאלה משלכם 😊", sender: "bot" }]);
+        setCurrentStep({
+          id: "ai-questions-menu",
+          messages: [],
+          options: [
+            { label: "מה שעות הפעילות שלכם? 🕐", nextStepId: "ai-answer", value: "מה שעות הפעילות שלכם?" },
+            { label: "מה המחירים שלכם? 💰", nextStepId: "ai-answer", value: "מה המחירים שלכם?" },
+            { label: "איפה אתם נמצאים? 📍", nextStepId: "ai-answer", value: "איפה אתם נמצאים?" },
+            { label: "מה השירותים שאתם מציעים? 🛎️", nextStepId: "ai-answer", value: "מה השירותים שאתם מציעים?" },
+            { label: "איך אפשר לקבוע תור? 📅", nextStepId: "ai-answer", value: "איך אפשר לקבוע תור?" },
+            { label: "יש לכם מבצעים? 🎁", nextStepId: "ai-answer", value: "יש לכם מבצעים כרגע?" },
+            { label: "מה מומלץ אצלכם? ⭐", nextStepId: "ai-answer", value: "מה הכי מומלץ אצלכם?" },
+            { label: "שאלה אחרת... ✏️", nextStepId: "ai-ask-freetext", value: "freetext" },
+          ],
+          collectField: "question_choice",
+        });
+        scrollToBottom();
+        return;
+      }
+
+      // "Ask freetext" — open free text input
+      if (option.nextStepId === "ai-ask-freetext") {
+        setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: "כתבו את השאלה שלכם ואענה מיד 😊", sender: "bot" }]);
         setCurrentStep(null);
         scrollToBottom();
+        return;
+      }
+
+      // "AI answer" — send the selected question to AI
+      if (option.nextStepId === "ai-answer") {
+        setIsAiThinking(true);
+        setIsTyping(true);
+        setCurrentStep(null);
+
+        try {
+          const chatHistory = [...messages, { id: `user-${Date.now()}`, text: option.label, sender: "user" as const }]
+            .map(m => ({ text: m.text, sender: m.sender }));
+          const { data } = await supabase.functions.invoke("chat-ai", {
+            body: {
+              question: option.value || option.label,
+              businessName: flow.businessName,
+              businessType: businessType,
+              chatHistory,
+            },
+          });
+
+          const answer = data?.answer || "סליחה, לא הצלחתי לענות. נסו לשאול שוב 🙏";
+          setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: answer, sender: "bot" }]);
+          scrollToBottom();
+
+          setTimeout(() => {
+            setIsTyping(false);
+            setCurrentStep({
+              id: "ai-followup",
+              messages: [],
+              options: [
+                { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
+                { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
+                { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+              ],
+              collectField: "ai_followup",
+            });
+            setIsAiThinking(false);
+            scrollToBottom();
+          }, 300);
+        } catch (e) {
+          console.error("AI answer error:", e);
+          setMessages((prev) => [...prev, { id: `ai-err-${Date.now()}`, text: "משהו השתבש, נסו שוב 🙏", sender: "bot" }]);
+          setIsTyping(false);
+          setIsAiThinking(false);
+          scrollToBottom();
+        }
         return;
       }
 
