@@ -133,7 +133,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
               >
-                🤔 לא הבנתי מה אני מקבל
+                📋 קחו אותי לתפריט הראשי
               </motion.button>
               <button
                 onClick={handleDismiss}
