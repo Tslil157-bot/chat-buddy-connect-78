@@ -227,6 +227,49 @@ ${bodyText.slice(0, 1000)}`
       }
     }
 
+    // If extractContent mode, also generate AI context from the website content
+    if (extractContent) {
+      const contextRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${LOVABLE_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: "google/gemini-2.5-flash",
+          messages: [
+            {
+              role: "system",
+              content: `אתה מומחה בניתוח אתרים עסקיים. המשימה שלך: לחלץ את כל המידע השימושי מהאתר ולסכם אותו בעברית בצורה מסודרת.
+חלץ את המידע הבא (אם קיים):
+- שירותים / מוצרים שהעסק מציע (עם מחירים אם יש)
+- שעות פעילות
+- כתובת ומיקום
+- מספרי טלפון
+- מידע על החברה / אודות
+- שאלות נפוצות (FAQ)
+- הטבות / מבצעים
+- יתרונות ייחודיים
+- כל מידע רלוונטי אחר שלקוח עשוי לשאול
+
+כתוב את הסיכום בעברית, בצורה מסודרת עם כותרות וסעיפים. אם מידע מסוים לא קיים באתר, פשוט דלג עליו.`
+            },
+            {
+              role: "user",
+              content: `תוכן האתר ${url}:\n\n${bodyText.slice(0, 4000)}\n\nכותרת: ${siteTitle}\nתיאור: ${siteDescription}`
+            }
+          ],
+          temperature: 0.3,
+          max_tokens: 2000,
+        }),
+      });
+
+      if (contextRes.ok) {
+        const contextData = await contextRes.json();
+        result.ai_context = contextData.choices?.[0]?.message?.content || "";
+      }
+    }
+
     return new Response(JSON.stringify(result), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
