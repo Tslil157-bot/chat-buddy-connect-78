@@ -384,6 +384,47 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
         <Textarea value={idleMsg} onChange={(e) => setIdleMsg(e.target.value)} rows={2} />
       </div>
 
+      {/* AI Knowledge Base */}
+      <div className="bg-muted/50 rounded-xl border border-border p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <Brain className="w-4 h-4 text-primary" />
+          <label className="text-sm font-bold">מאגר הידע של הצ'אט 🧠</label>
+        </div>
+        <p className="text-xs text-muted-foreground mb-3">
+          כתוב כאן את כל המידע שהצ'אט צריך לדעת על העסק שלך — שירותים, מחירים, שעות פעילות, שאלות נפוצות, הטבות מיוחדות וכל דבר שהלקוחות שואלים.
+          ככל שתכתוב יותר מידע, ככה הצ'אט יהיה חכם יותר ויענה טוב יותר!
+        </p>
+        <Textarea
+          value={aiContext}
+          onChange={(e) => setAiContext(e.target.value)}
+          rows={8}
+          placeholder={`דוגמה:\n\nשעות פעילות: א-ה 9:00-18:00, ו 9:00-13:00\n\nשירותים:\n- תספורת גברים ₪60\n- תספורת נשים ₪120-₪180\n- צביעה ₪200-₪350\n\nשאלות נפוצות:\n- האם צריך תור? כן, מומלץ לקבוע תור מראש\n- יש חניה? כן, חניה חינם ברחוב\n- כתובת: רח' הרצל 15, תל אביב`}
+          className="mb-3"
+        />
+        <Button
+          onClick={handleScrapeForContext}
+          disabled={scrapingContext || !siteUrl.trim()}
+          variant="outline"
+          size="sm"
+          className="gap-2"
+        >
+          {scrapingContext ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              סורק את האתר...
+            </>
+          ) : (
+            <>
+              <RefreshCw className="w-4 h-4" />
+              ייבא מידע מהאתר אוטומטית
+            </>
+          )}
+        </Button>
+        {!siteUrl.trim() && (
+          <p className="text-[10px] text-muted-foreground mt-1">הכנס כתובת אתר למעלה כדי לייבא מידע אוטומטית</p>
+        )}
+      </div>
+
       <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground w-full h-11">
         {saving ? "שומר..." : "שמור הגדרות"}
       </Button>
