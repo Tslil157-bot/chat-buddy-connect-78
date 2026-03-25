@@ -79,6 +79,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
   const [importing, setImporting] = useState(false);
   const [avatarVariant, setAvatarVariant] = useState((business as any).avatar_variant || "default");
   const [aiContext, setAiContext] = useState((business as any).ai_context || "");
+  const [serverFoundFields, setServerFoundFields] = useState<string[] | null>(null);
 
   // Load website URL from subscription
   useEffect(() => {
@@ -97,8 +98,12 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
     onLiveColorChange?.({ primary_color: primaryColor, secondary_color: secondaryColor, background_color: bgColor, text_color: textColor });
   }, [primaryColor, secondaryColor, bgColor, textColor, onLiveColorChange]);
 
-  // Detect found vs missing knowledge fields (return full field objects for missing)
   const { foundFields, missingFieldObjects } = useMemo(() => {
+    if (serverFoundFields) {
+      const found = KNOWLEDGE_FIELDS.filter(f => serverFoundFields.includes(f.key)).map(f => f.label);
+      const missing = KNOWLEDGE_FIELDS.filter(f => !serverFoundFields.includes(f.key));
+      return { foundFields: found, missingFieldObjects: missing };
+    }
     if (!aiContext.trim()) return { foundFields: [] as string[], missingFieldObjects: KNOWLEDGE_FIELDS };
     const found: string[] = [];
     const missing: typeof KNOWLEDGE_FIELDS = [];
@@ -110,7 +115,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       }
     });
     return { foundFields: found, missingFieldObjects: missing };
-  }, [aiContext]);
+  }, [aiContext, serverFoundFields]);
 
   const handleAddTemplate = (field: typeof KNOWLEDGE_FIELDS[0]) => {
     setAiContext(prev => prev ? prev + "\n\n" + field.template : field.template);
@@ -136,26 +141,68 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
-      // Apply design
-      setPrimaryColor(data.primary_color);
-      setSecondaryColor(data.secondary_color);
-      setBgColor(data.background_color);
-      setTextColor(data.text_color);
-      if (data.business_name) setName(data.business_name);
-      if (data.welcome_message) setWelcomeMsg(data.welcome_message);
-      if (data.exit_intent_message) setExitMsg(data.exit_intent_message);
-      if (data.idle_reminder_message) setIdleMsg(data.idle_reminder_message);
+      // Apply design locally
+      const newPrimary = data.primary_color;
+      const newSecondary = data.secondary_color;
+      const newBg = data.background_color;
+      const newText = data.text_color;
+      const newName = data.business_name || name;
+      const newWelcome = data.welcome_message || welcomeMsg;
+      const newExit = data.exit_intent_message || exitMsg;
+      const newIdle = data.idle_reminder_message || idleMsg;
+      const newLogo = data.logo_url || logoPreview;
+
+      setPrimaryColor(newPrimary);
+      setSecondaryColor(newSecondary);
+      setBgColor(newBg);
+      setTextColor(newText);
+      setName(newName);
+      setWelcomeMsg(newWelcome);
+      setExitMsg(newExit);
+      setIdleMsg(newIdle);
       if (data.logo_url) setLogoPreview(data.logo_url);
 
       // Apply knowledge
+      let newContext = aiContext;
       if (data.ai_context) {
-        setAiContext((prev: string) => prev ? prev + "\n\n--- מידע שיובא מהאתר ---\n" + data.ai_context : data.ai_context);
+        newContext = aiContext ? aiContext + "\n\n--- מידע שיובא מהאתר ---\n" + data.ai_context : data.ai_context;
+        setAiContext(newContext);
+      }
+
+      // Use server-provided found_fields for accurate detection
+      if (data.found_fields) {
+        setServerFoundFields(data.found_fields);
+      }
+
+      // Auto-save to database so data persists on refresh
+      const updates = {
+        name: newName,
+        primary_color: newPrimary,
+        secondary_color: newSecondary,
+        background_color: newBg,
+        text_color: newText,
+        welcome_message: newWelcome,
+        exit_intent_message: newExit,
+        idle_reminder_message: newIdle,
+        logo_url: newLogo,
+        ai_context: newContext,
+      };
+
+      const { error: saveError } = await supabase
+        .from("businesses")
+        .update(updates)
+        .eq("id", business.id);
+
+      if (saveError) {
+        console.error("Auto-save error:", saveError);
+      } else {
+        onUpdate(updates);
       }
 
       const parts = [];
       if (data.design_style) parts.push(`עיצוב: ${data.design_style}`);
       if (data.ai_context) parts.push("מאגר ידע יובא");
-      toast({ title: "הייבוא הושלם בהצלחה! 🎨🧠", description: parts.join(" • ") || "העיצוב יובא" });
+      toast({ title: "הייבוא נשמר בהצלחה! 🎨🧠", description: parts.join(" • ") || "העיצוב יובא" });
     } catch (error: any) {
       toast({ title: "שגיאה בייבוא", description: error.message, variant: "destructive" });
     } finally {
