@@ -1,4 +1,4 @@
-export type BusinessType = "fruits" | "realestate" | "ambulance" | "cellular" | "restaurant" | "beauty" | "gym" | "lawyer" | "clinic" | "cleaning" | "garage" | "insurance" | "photography" | "pets" | "flowers" | "travel" | "fashion" | "headcovers" | "jewelry" | "shoes" | "electronics" | "furniture" | "cosmetics" | "baby" | "hotel";
+export type BusinessType = "fruits" | "realestate" | "ambulance" | "cellular" | "restaurant" | "beauty" | "gym" | "lawyer" | "dental" | "cleaning" | "garage" | "insurance" | "photographer" | "pets" | "flowers" | "travel" | "fashion" | "headcovers" | "jewelry" | "shoes" | "electronics" | "furniture" | "cosmetics" | "baby" | "hotel" | "general";
 
 export interface ChatOption {
   label: string;
@@ -691,8 +691,8 @@ export const chatFlows: Record<BusinessType, ChatFlow> = {
     ],
   },
 
-  clinic: {
-    businessType: "clinic",
+  dental: {
+    businessType: "dental",
     businessName: "מרפאת שיניים",
     businessEmoji: "🦷",
     greeting: "שלום! 🦷 ברוכים הבאים למרפאת השיניים!",
@@ -981,8 +981,8 @@ export const chatFlows: Record<BusinessType, ChatFlow> = {
     ],
   },
 
-  photography: {
-    businessType: "photography",
+  photographer: {
+    businessType: "photographer",
     businessName: "צלם מקצועי",
     businessEmoji: "📸",
     greeting: "שלום! 📸 צילום מקצועי לכל אירוע!",
@@ -1573,6 +1573,52 @@ export const chatFlows: Record<BusinessType, ChatFlow> = {
         isFinal: true,
         options: [
           { label: "📱 שלחו לי ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+
+  general: {
+    businessType: "general",
+    businessName: "העסק שלנו",
+    businessEmoji: "💼",
+    greeting: "שלום! 💼 ברוכים הבאים!",
+    exitIntentMessage: "רגע! 🙂 יש לנו הצעה מיוחדת בשבילך!",
+    idleReminderMessage: "עדיין כאן? 💼 נשמח לעזור!",
+    whatsappNumber: "972501234599",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! 💼 ברוכים הבאים.", "איך נוכל לעזור?"],
+        options: [
+          { label: "📋 מידע על השירותים", nextStepId: "services" },
+          { label: "💰 מחירים", nextStepId: "prices" },
+          { label: "📞 יצירת קשר", nextStepId: "summary" },
+        ],
+      },
+      {
+        id: "services",
+        messages: ["אנחנו מציעים מגוון שירותים!", "נשמח לספר לך עוד. שלח הודעה ונחזור אליך!"],
+        options: [
+          { label: "📱 שלח הודעה", nextStepId: "summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "prices",
+        messages: ["💰 המחירים שלנו תחרותיים!", "נשמח לשלוח לך הצעת מחיר מותאמת אישית."],
+        options: [
+          { label: "📱 קבל הצעת מחיר", nextStepId: "summary" },
+          { label: "⬅️ חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "summary",
+        messages: ["מעולה! 🎉 נשמח לעזור.\nשלח הודעה ב-WhatsApp ונחזור אליך בהקדם!"],
+        isFinal: true,
+        options: [
+          { label: "📱 שלח ב-WhatsApp", nextStepId: "whatsapp" },
           { label: "🔄 התחל מחדש", nextStepId: "start" },
         ],
       },
