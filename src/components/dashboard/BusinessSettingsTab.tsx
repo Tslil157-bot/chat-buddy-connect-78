@@ -62,7 +62,8 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
   const [siteUrl, setSiteUrl] = useState("");
   const [extracting, setExtracting] = useState(false);
   const [avatarVariant, setAvatarVariant] = useState((business as any).avatar_variant || "default");
-
+  const [aiContext, setAiContext] = useState((business as any).ai_context || "");
+  const [scrapingContext, setScrapingContext] = useState(false);
   // Push color changes to parent in real-time for live preview
   useEffect(() => {
     onLiveColorChange?.({ primary_color: primaryColor, secondary_color: secondaryColor, background_color: bgColor, text_color: textColor });
