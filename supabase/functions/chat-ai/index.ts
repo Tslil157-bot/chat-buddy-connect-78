@@ -10,11 +10,25 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { question, businessName, businessType, chatHistory } = await req.json();
+    const { question, businessName, businessType, chatHistory, mode } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    const systemPrompt = `אתה נציג שירות לקוחות חכם ואדיב של העסק "${businessName}" (תחום: ${businessType}).
+    let systemPrompt: string;
+
+    if (mode === "offer") {
+      systemPrompt = `אתה נציג מכירות מנוסה ויצירתי של העסק "${businessName}" (תחום: ${businessType}).
+המשימה שלך: לכתוב הצעה מפתה ואטרקטיבית ללקוח שעומד לעזוב את האתר.
+כללים חשובים:
+- כתוב בעברית, בטון חם ומשכנע
+- צור הצעה ספציפית ומפתה שמתאימה לתחום העסק (למשל: הנחה, שירות מתנה, ייעוץ חינם, דוגמית, ניסיון חינם)
+- השתמש במספרים ספציפיים (למשל: "20% הנחה", "ייעוץ חינם של 15 דקות", "משלוח חינם בהזמנה הראשונה")
+- תן תחושת דחיפות ("רק היום", "רק ל-24 השעות הקרובות", "למוזמנים בלבד")
+- אל תשתמש ביותר מ-3-4 משפטים
+- השתמש באימוג'ים כדי ליצור עניין
+- אל תציג את עצמך כבוט, פשוט כתוב את ההצעה בצורה טבעית כאילו אתה נציג אנושי`;
+    } else {
+      systemPrompt = `אתה נציג שירות לקוחות חכם ואדיב של העסק "${businessName}" (תחום: ${businessType}).
 כללים חשובים:
 - ענה בעברית תמיד, בטון ידידותי ומקצועי
 - תן תשובות קצרות וממוקדות (2-3 משפטים מקסימום)
@@ -23,6 +37,7 @@ serve(async (req) => {
 - השתמש באימוג'ים באופן מתון
 - בסוף כל תשובה, הצע לשלוח הודעה בוואטסאפ לפרטים נוספים או להמשיך לשאול שאלות
 - אל תציג את עצמך כבוט או AI, פשוט ענה בצורה טבעית`;
+    }
 
     const messages = [
       { role: "system", content: systemPrompt },

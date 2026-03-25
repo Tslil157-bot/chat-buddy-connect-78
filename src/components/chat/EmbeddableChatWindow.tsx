@@ -116,7 +116,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
         `אנחנו כאן בכל עת — אם תרצו לחזור, נשמח לעזור ב${business.name} 💛`
       ],
       options: [
-        { label: "בעצם, כן — רוצה לשמוע 😄", nextStepId: "exit-offer", value: "changed_mind" },
+        { label: "בעצם, כן — רוצה לשמוע 😄", nextStepId: "ai-generate-offer", value: "changed_mind" },
       ],
       collectField: "final_decision",
     },
