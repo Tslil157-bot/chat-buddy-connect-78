@@ -5,7 +5,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useState, useMemo, useRef, useCallback } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import { avatarMap } from "@/components/chat/CategoryAvatar";
-import nxchatLogo from "@/assets/nxchat-logo.png";
+import nxchatLogo from "@/assets/nxtchat-logo.png";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
