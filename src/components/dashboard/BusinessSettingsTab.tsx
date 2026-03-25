@@ -108,6 +108,36 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
     }
   };
 
+  const handleScrapeForContext = async () => {
+    const url = siteUrl.trim() || (business as any).customer_website;
+    if (!url) {
+      toast({ title: "הכנס כתובת אתר קודם", variant: "destructive" });
+      return;
+    }
+
+    let formattedUrl = url;
+    if (!formattedUrl.startsWith("http")) formattedUrl = "https://" + formattedUrl;
+
+    setScrapingContext(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("extract-site-colors", {
+        body: { url: formattedUrl, extractContent: true },
+      });
+
+      if (error) throw error;
+      if (data?.ai_context) {
+        setAiContext((prev: string) => prev ? prev + "\n\n--- מידע שיובא מהאתר ---\n" + data.ai_context : data.ai_context);
+        toast({ title: "תוכן האתר יובא בהצלחה! 🧠" });
+      } else {
+        toast({ title: "לא הצלחנו לחלץ תוכן מהאתר", variant: "destructive" });
+      }
+    } catch (error: any) {
+      toast({ title: "שגיאה בסריקת האתר", description: error.message, variant: "destructive" });
+    } finally {
+      setScrapingContext(false);
+    }
+  };
+
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
