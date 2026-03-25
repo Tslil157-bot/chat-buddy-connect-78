@@ -214,23 +214,69 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     [currentStep, collected, flow, addBotMessages, scrollToBottom, exitIntentSteps]
   );
 
-  const handleFreeTextSubmit = useCallback(() => {
+  const handleFreeTextSubmit = useCallback(async () => {
     const text = freeTextValue.trim();
-    if (!text || !currentStep) return;
+    if (!text) return;
 
     setMessages((prev) => [...prev, { id: `user-${Date.now()}`, text, sender: "user" }]);
-    if (currentStep.collectField) {
+    if (currentStep?.collectField) {
       setCollected((prev) => ({ ...prev, [currentStep.collectField!]: text }));
     }
     setFreeTextValue("");
     scrollToBottom();
 
-    const nextStepId = (currentStep as any).freeTextNextStepId;
-    if (nextStepId) {
+    // If the current step has a specific freeTextNextStepId, use the old flow
+    if (currentStep?.freeTextNextStepId) {
+      const nextStepId = (currentStep as any).freeTextNextStepId;
       const nextStep = exitIntentSteps.find((s) => s.id === nextStepId) || flow.steps.find((s) => s.id === nextStepId);
       if (nextStep) addBotMessages(nextStep);
+      return;
     }
-  }, [freeTextValue, currentStep, exitIntentSteps, flow.steps, addBotMessages, scrollToBottom]);
+
+    // Otherwise, use AI to answer
+    setIsAiThinking(true);
+    setIsTyping(true);
+    setCurrentStep(null);
+
+    try {
+      const chatHistory = messages.map(m => ({ text: m.text, sender: m.sender }));
+      const { data } = await supabase.functions.invoke("chat-ai", {
+        body: {
+          question: text,
+          businessName: flow.businessName,
+          businessType: businessType,
+          chatHistory,
+        },
+      });
+
+      const answer = data?.answer || "סליחה, לא הצלחתי לענות. נסו לשאול שוב 🙏";
+
+      setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: answer, sender: "bot" }]);
+      scrollToBottom();
+
+      setTimeout(() => {
+        setIsTyping(false);
+        setCurrentStep({
+          id: "ai-followup",
+          messages: [],
+          options: [
+            { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
+            { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
+            { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+          ],
+          collectField: "ai_followup",
+        });
+        setIsAiThinking(false);
+        scrollToBottom();
+      }, 300);
+    } catch (e) {
+      console.error("AI chat error:", e);
+      setMessages((prev) => [...prev, { id: `ai-err-${Date.now()}`, text: "משהו השתבש, נסו שוב 🙏", sender: "bot" }]);
+      setIsTyping(false);
+      setIsAiThinking(false);
+      scrollToBottom();
+    }
+  }, [freeTextValue, currentStep, exitIntentSteps, flow, businessType, addBotMessages, scrollToBottom, messages]);
 
   return (
     <div className={`flex flex-col ${fullPage ? "h-screen max-w-lg mx-auto" : "h-[520px] w-[400px]"} bg-chat-widget-bg rounded-2xl overflow-hidden shadow-chat border border-border/50`}>
