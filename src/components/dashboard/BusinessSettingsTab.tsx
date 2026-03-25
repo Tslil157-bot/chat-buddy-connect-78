@@ -45,14 +45,20 @@ const avatarEntries: [string, string, string][] = Object.entries(avatarMap)
   .filter(([key], idx, arr) => arr.findIndex(([, v]) => v === avatarMap[key]) === idx)
   .map(([key, src]) => [key, src, avatarLabels[key] || key]);
 
-// Define required knowledge fields for missing info detection
+// Define required knowledge fields with templates
 const KNOWLEDGE_FIELDS = [
-  { key: "services", label: "שירותים / מוצרים", keywords: ["שירות", "מוצר", "שירותים", "מוצרים", "מחיר", "₪"] },
-  { key: "hours", label: "שעות פעילות", keywords: ["שעות", "פעילות", "פתוח", "סגור", "א-ה", "ראשון", "שישי"] },
-  { key: "address", label: "כתובת ומיקום", keywords: ["כתובת", "מיקום", "רחוב", "רח'", "עיר"] },
-  { key: "phone", label: "טלפון ליצירת קשר", keywords: ["טלפון", "נייד", "050", "052", "053", "054", "055", "058", "03-", "02-", "04-", "08-", "09-"] },
-  { key: "about", label: "אודות העסק", keywords: ["אודות", "על העסק", "הסיפור", "ניסיון", "שנות"] },
-  { key: "faq", label: "שאלות נפוצות", keywords: ["שאלות", "FAQ", "תשובות", "האם", "?"] },
+  { key: "services", label: "שירותים / מוצרים", keywords: ["שירות", "מוצר", "שירותים", "מוצרים", "מחיר", "₪"],
+    template: "שירותים / מוצרים:\n- [שם שירות/מוצר] — ₪[מחיר]\n- [שם שירות/מוצר] — ₪[מחיר]\n- [שם שירות/מוצר] — ₪[מחיר]" },
+  { key: "hours", label: "שעות פעילות", keywords: ["שעות", "פעילות", "פתוח", "סגור", "א-ה", "ראשון", "שישי"],
+    template: "שעות פעילות:\nא-ה: [שעה]-[שעה]\nשישי: [שעה]-[שעה]\nשבת: סגור / [שעה]-[שעה]" },
+  { key: "address", label: "כתובת ומיקום", keywords: ["כתובת", "מיקום", "רחוב", "רח'", "עיר"],
+    template: "כתובת: רח' [שם רחוב] [מספר], [עיר]\nחניה: [יש/אין חניה זמינה]" },
+  { key: "phone", label: "טלפון ליצירת קשר", keywords: ["טלפון", "נייד", "050", "052", "053", "054", "055", "058", "03-", "02-", "04-", "08-", "09-"],
+    template: "טלפון: [מספר טלפון]\nנייד: [מספר נייד]" },
+  { key: "about", label: "אודות העסק", keywords: ["אודות", "על העסק", "הסיפור", "ניסיון", "שנות"],
+    template: "אודות העסק:\n[תיאור קצר של העסק — מה אתם עושים, כמה שנות ניסיון, מה מייחד אתכם]" },
+  { key: "faq", label: "שאלות נפוצות", keywords: ["שאלות", "FAQ", "תשובות", "האם", "?"],
+    template: "שאלות נפוצות:\nשאלה: [שאלה נפוצה]?\nתשובה: [תשובה]\n\nשאלה: [שאלה נפוצה]?\nתשובה: [תשובה]" },
 ];
 
 const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: BusinessSettingsTabProps) => {
@@ -91,20 +97,25 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
     onLiveColorChange?.({ primary_color: primaryColor, secondary_color: secondaryColor, background_color: bgColor, text_color: textColor });
   }, [primaryColor, secondaryColor, bgColor, textColor, onLiveColorChange]);
 
-  // Detect found vs missing knowledge fields
-  const { foundFields, missingFields } = useMemo(() => {
-    if (!aiContext.trim()) return { foundFields: [] as string[], missingFields: KNOWLEDGE_FIELDS.map(f => f.label) };
+  // Detect found vs missing knowledge fields (return full field objects for missing)
+  const { foundFields, missingFieldObjects } = useMemo(() => {
+    if (!aiContext.trim()) return { foundFields: [] as string[], missingFieldObjects: KNOWLEDGE_FIELDS };
     const found: string[] = [];
-    const missing: string[] = [];
+    const missing: typeof KNOWLEDGE_FIELDS = [];
     KNOWLEDGE_FIELDS.forEach(field => {
       if (field.keywords.some(kw => aiContext.includes(kw))) {
         found.push(field.label);
       } else {
-        missing.push(field.label);
+        missing.push(field);
       }
     });
-    return { foundFields: found, missingFields: missing };
+    return { foundFields: found, missingFieldObjects: missing };
   }, [aiContext]);
+
+  const handleAddTemplate = (field: typeof KNOWLEDGE_FIELDS[0]) => {
+    setAiContext(prev => prev ? prev + "\n\n" + field.template : field.template);
+    toast({ title: `תבנית "${field.label}" נוספה למאגר הידע ✏️`, description: "ערוך את הפרטים בהתאם לעסק שלך" });
+  };
 
   // Combined import: design + knowledge in one click
   const handleImportAll = async () => {
@@ -413,27 +424,29 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
           </div>
         )}
 
-        {/* Missing info alert */}
-        {missingFields.length > 0 && (
+        {/* Missing info - clickable tags */}
+        {missingFieldObjects.length > 0 && (
           <div className="mb-3 p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5">
             <div className="flex items-center gap-2 mb-2">
               <AlertCircle className="w-4 h-4 text-yellow-500 shrink-0" />
-              <span className="text-xs font-bold text-yellow-600 dark:text-yellow-400">מידע חסר — הוסף כדי לשפר את הצ'אט:</span>
+              <span className="text-xs font-bold text-yellow-600 dark:text-yellow-400">מידע חסר — לחץ להוספת תבנית:</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {missingFields.map(field => (
-                <span
-                  key={field}
-                  className="text-[11px] px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20"
+              {missingFieldObjects.map(field => (
+                <button
+                  key={field.key}
+                  type="button"
+                  onClick={() => handleAddTemplate(field)}
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20 hover:bg-yellow-500/20 hover:scale-105 transition-all cursor-pointer"
                 >
-                  {field}
-                </span>
+                  + {field.label}
+                </button>
               ))}
             </div>
           </div>
         )}
 
-        {missingFields.length === 0 && aiContext.trim() && (
+        {missingFieldObjects.length === 0 && aiContext.trim() && (
           <div className="mb-3 p-2 rounded-lg border border-green-500/30 bg-green-500/5 flex items-center gap-2">
             <Check className="w-4 h-4 text-green-500" />
             <span className="text-xs font-bold text-green-600 dark:text-green-400">מאגר הידע מלא! הצ'אט שלך מוכן 🎉</span>
