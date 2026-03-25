@@ -150,15 +150,34 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     setCollected({});
     setIdleSent(false);
     let startStep;
-    if (exitIntentEntry === "value") {
-      // "value" entry → go directly to main menu
+    if (exitIntentEntry === "question") {
+      // Show AI question menu
+      setMessages([{ id: `bot-${Date.now()}`, text: "בטח! הנה כמה שאלות נפוצות, או כתבו שאלה משלכם 😊", sender: "bot" }]);
+      setCurrentStep({
+        id: "ai-questions-menu",
+        messages: [],
+        options: [
+          { label: "מה שעות הפעילות שלכם? 🕐", nextStepId: "ai-answer", value: "מה שעות הפעילות שלכם?" },
+          { label: "מה המחירים שלכם? 💰", nextStepId: "ai-answer", value: "מה המחירים שלכם?" },
+          { label: "איפה אתם נמצאים? 📍", nextStepId: "ai-answer", value: "איפה אתם נמצאים?" },
+          { label: "מה השירותים שאתם מציעים? 🛎️", nextStepId: "ai-answer", value: "מה השירותים שאתם מציעים?" },
+          { label: "איך אפשר לקבוע תור? 📅", nextStepId: "ai-answer", value: "איך אפשר לקבוע תור?" },
+          { label: "יש לכם מבצעים? 🎁", nextStepId: "ai-answer", value: "יש לכם מבצעים כרגע?" },
+          { label: "מה מומלץ אצלכם? ⭐", nextStepId: "ai-answer", value: "מה הכי מומלץ אצלכם?" },
+          { label: "שאלה אחרת... ✏️", nextStepId: "ai-ask-freetext", value: "freetext" },
+        ],
+        collectField: "question_choice",
+      });
+    } else if (exitIntentEntry === "value") {
       startStep = flow.steps.find((s) => s.id === "start");
+      if (startStep) addBotMessages(startStep);
     } else if (exitIntentEntry) {
       startStep = exitIntentSteps.find((step) => step.id === initialExitStepId);
+      if (startStep) addBotMessages(startStep);
     } else {
       startStep = flow.steps.find((s) => s.id === "start");
+      if (startStep) addBotMessages(startStep);
     }
-    if (startStep) addBotMessages(startStep);
   }, [businessType, flow.steps, addBotMessages, exitIntentEntry, exitIntentSteps, initialExitStepId]);
 
   useEffect(() => {
