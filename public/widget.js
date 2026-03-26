@@ -267,6 +267,17 @@
   // ── State ──
   var chatOpen = false;
   var exitShown = false;
+  var pageLoadTimestamp = Date.now();
+  var hasUserInteracted = false;
+  var minExitIntentDelayMs = 8000;
+  var minScrollBeforeExitIntent = 120;
+
+  function canShowExitIntent() {
+    if (exitShown || chatOpen) return false;
+    if (Date.now() - pageLoadTimestamp < minExitIntentDelayMs) return false;
+    if (!hasUserInteracted) return false;
+    return true;
+  }
 
   function openChat() {
     chatOpen = true;
@@ -292,7 +303,7 @@
   }
 
   function showExitOverlay() {
-    if (exitShown || chatOpen) return;
+    if (!canShowExitIntent()) return;
     exitShown = true;
     overlay.style.display = 'flex';
     setTimeout(function() {
