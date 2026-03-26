@@ -161,7 +161,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       setWelcomeMsg(newWelcome);
       setExitMsg(newExit);
       setIdleMsg(newIdle);
-      if (data.logo_url) setLogoPreview(data.logo_url);
+      if (data.logo_url) { setLogoPreview(data.logo_url); setAvatarDisplayMode("logo"); }
 
       // Apply knowledge
       let newContext = aiContext;
