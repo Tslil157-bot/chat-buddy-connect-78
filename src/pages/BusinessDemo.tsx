@@ -107,15 +107,11 @@ const BusinessDemo = () => {
 
   // Exit intent detection: mouse leave top, rapid scroll up, idle timeout
   useEffect(() => {
-    if (exitTriggered) return;
-
     let idleTimer: ReturnType<typeof setTimeout>;
     let lastScrollY = window.scrollY;
     let lastScrollTime = Date.now();
 
     const triggerExit = () => {
-      if (exitTriggered) return;
-      setExitTriggered(true);
       setShowExitIntent(true);
     };
 
