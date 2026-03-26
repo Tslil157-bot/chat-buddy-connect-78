@@ -11,7 +11,9 @@ import { Plus, Pencil, Trash2, Eye, EyeOff, Upload, MessageSquare, Store, Globe,
 import { useNavigate } from "react-router-dom";
 import type { Database } from "@/integrations/supabase/types";
 
-type Business = Database["public"]["Tables"]["businesses"]["Row"];
+type Business = Database["public"]["Tables"]["businesses"]["Row"] & {
+  owner_email?: string;
+};
 
 // Categories are now loaded dynamically from the database
 
@@ -43,7 +45,17 @@ const Businesses = () => {
 
   const fetchBusinesses = async () => {
     const { data } = await supabase.from("businesses").select("*").order("created_at", { ascending: false });
-    setBusinesses(data || []);
+    if (!data) { setBusinesses([]); setLoading(false); return; }
+
+    if (isAdmin) {
+      // Fetch owner emails from profiles
+      const ownerIds = [...new Set(data.map(b => b.owner_id))];
+      const { data: profiles } = await supabase.from("profiles").select("user_id, email").in("user_id", ownerIds);
+      const emailMap = new Map(profiles?.map(p => [p.user_id, p.email]) || []);
+      setBusinesses(data.map(b => ({ ...b, owner_email: emailMap.get(b.owner_id) || undefined })));
+    } else {
+      setBusinesses(data);
+    }
     setLoading(false);
   };
 
@@ -335,7 +347,12 @@ const Businesses = () => {
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <div className="font-bold text-foreground truncate">{biz.name}</div>
+                <div className="font-bold text-foreground truncate flex items-center gap-2">
+                  {biz.name}
+                  {isAdmin && biz.owner_email && (
+                    <span className="text-xs font-normal text-muted-foreground">({biz.owner_email})</span>
+                  )}
+                </div>
                 <div className="text-sm text-muted-foreground flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${biz.is_active ? "bg-green-500" : "bg-muted-foreground"}`} />
                   {biz.is_active ? "פעיל" : "מושבת"}
