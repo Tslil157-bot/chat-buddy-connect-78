@@ -20,6 +20,7 @@ import Subscriptions from "./pages/dashboard/Subscriptions.tsx";
 import EmbedWidget from "./pages/EmbedWidget.tsx";
 import TrialSignup from "./pages/TrialSignup.tsx";
 import Upgrade from "./pages/Upgrade.tsx";
+import Unsubscribe from "./pages/Unsubscribe.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
