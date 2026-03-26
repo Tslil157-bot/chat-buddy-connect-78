@@ -178,7 +178,7 @@ interface CategoryAvatarProps {
   emphasis?: "default" | "hero";
 }
 
-const CategoryAvatar = ({ businessType, variant = "default", size = 44, className = "", emphasis = "default" }: CategoryAvatarProps) => {
+const CategoryAvatar = ({ businessType, variant = "default", size = 56, className = "", emphasis = "default" }: CategoryAvatarProps) => {
   const avatarSrc = getAvatarUrl(businessType, variant);
   const isHero = emphasis === "hero";
 
