@@ -629,7 +629,54 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         };
         addBotMessages(augmented);
       } else {
-        addBotMessages(nextStep);
+        // Check if this is a "dead-end" info step — all options lead to whatsapp/start only
+        const isDeadEnd = nextStep.options.length > 0 && nextStep.options.every(
+          o => o.nextStepId === "whatsapp" || o.nextStepId === "start"
+        );
+        if (isDeadEnd) {
+          // Instead of showing generic static text, use AI to answer based on the user's selection
+          setIsAiThinking(true);
+          setIsTyping(true);
+          setCurrentStep(null);
+
+          supabase.functions.invoke("chat-ai", {
+            body: {
+              question: option.label,
+              businessName: business.name,
+              businessType: business.business_type,
+              chatHistory: messages.map(m => ({ text: m.text, sender: m.sender })),
+              aiContext: (business as any).ai_context || "",
+              promotions: business.promotions || [],
+            },
+          }).then(({ data }) => {
+            const answer = data?.answer || "סליחה, לא הצלחתי לענות. נסו לשאול שוב 🙏";
+            setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: answer, sender: "bot" }]);
+            scrollToBottom();
+            setTimeout(() => {
+              setIsTyping(false);
+              setCurrentStep({
+                id: "ai-followup",
+                messages: [],
+                options: [
+                  { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
+                  { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
+                  { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+                ],
+                collectField: "ai_followup",
+              });
+              setIsAiThinking(false);
+              scrollToBottom();
+            }, 300);
+          }).catch((e) => {
+            console.error("AI dead-end answer error:", e);
+            // Fallback to original static step
+            setIsTyping(false);
+            setIsAiThinking(false);
+            addBotMessages(nextStep);
+          });
+        } else {
+          addBotMessages(nextStep);
+        }
       }
     }
   }, [currentStep, collected, business, steps, exitIntentSteps, isExitIntentMode, addBotMessages, scrollToBottom, triggerType, messages]);
