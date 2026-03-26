@@ -151,6 +151,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   const pageLoadTime = useRef(Date.now());
   const scrollTimeoutsRef = useRef<number[]>([]);
   const hasInitialized = useRef(false);
+  const startChatRef = useRef<(useReminder?: boolean, entryPoint?: string) => void>();
 
   const bgIsLight = useMemo(() => isLightColor(business.background_color), [business.background_color]);
   const primaryIsLight = useMemo(() => isLightColor(business.primary_color), [business.primary_color]);
