@@ -7,9 +7,24 @@ import { Check, Sparkles, Zap, Crown, CreditCard, ArrowRight, Loader2 } from "lu
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
+const STRIPE_TIERS = {
+  basic: {
+    price_id: "price_1TFIwJFzAtsPH5R3RhxdXu4x",
+    product_id: "prod_UDkRiQIF7jkLox",
+  },
+  pro: {
+    price_id: "price_1TFIweFzAtsPH5R3QnyjvwEr",
+    product_id: "prod_UDkRYKc5egAIwL",
+  },
+  premium: {
+    price_id: "price_1TFIxKFzAtsPH5R3F9laDHeF",
+    product_id: "prod_UDkSs9SHCpVohA",
+  },
+};
+
 const plans = [
   {
-    key: "basic",
+    key: "basic" as const,
     name: "בסיסי",
     price: "500",
     icon: Zap,
@@ -23,7 +38,7 @@ const plans = [
     ],
   },
   {
-    key: "pro",
+    key: "pro" as const,
     name: "מתקדם",
     price: "700",
     icon: Sparkles,
@@ -39,7 +54,7 @@ const plans = [
     ],
   },
   {
-    key: "premium",
+    key: "premium" as const,
     name: "פרימיום",
     price: "1,000",
     icon: Crown,
