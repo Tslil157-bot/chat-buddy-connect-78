@@ -149,6 +149,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
   const [showAlwaysInput, setShowAlwaysInput] = useState(true);
   const [logoLoadFailed, setLogoLoadFailed] = useState(false);
   const [isWidgetInitialized, setIsWidgetInitialized] = useState(previewMode || !isEmbeddedIframe);
+  const [isVisualReady, setIsVisualReady] = useState(previewMode || !isEmbeddedIframe);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pageLoadTime = useRef(Date.now());
   const scrollTimeoutsRef = useRef<number[]>([]);
@@ -347,6 +348,9 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     if (previewMode || !isEmbeddedIframe || !isWidgetInitialized || hasPostedReady.current) {
       return;
     }
+    if (!isVisualReady) {
+      return;
+    }
     hasPostedReady.current = true;
     const raf1 = window.requestAnimationFrame(() => {
       const raf2 = window.requestAnimationFrame(() => {
@@ -354,8 +358,54 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
           window.parent.postMessage({ type: "chatflow-ready" }, "*");
         }
       });
+
+      return () => window.cancelAnimationFrame(raf2);
     });
-  }, [isEmbeddedIframe, isWidgetInitialized, previewMode]);
+
+    return () => window.cancelAnimationFrame(raf1);
+  }, [isEmbeddedIframe, isVisualReady, isWidgetInitialized, previewMode]);
+
+  useEffect(() => {
+    if (previewMode || !isEmbeddedIframe) {
+      setIsVisualReady(true);
+      return;
+    }
+
+    if (!isWidgetInitialized) {
+      setIsVisualReady(false);
+      hasPostedReady.current = false;
+      return;
+    }
+
+    let cancelled = false;
+
+    const markReady = async () => {
+      try {
+        if ("fonts" in document) {
+          await (document as Document & { fonts?: FontFaceSet }).fonts?.ready;
+        }
+      } catch {
+        // Ignore font readiness failures and continue with paint sync.
+      }
+
+      await new Promise<void>((resolve) => {
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => resolve());
+        });
+      });
+
+      if (!cancelled) {
+        setIsVisualReady(true);
+      }
+    };
+
+    setIsVisualReady(false);
+    markReady();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [business.id, isEmbeddedIframe, isWidgetInitialized, previewMode]);
 
   // Auto-scroll when options appear so user never needs to scroll manually
   useEffect(() => {
@@ -689,8 +739,30 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     }
   }, [freeTextValue, currentStep, exitIntentSteps, steps, addBotMessages, scrollToBottom, messages, business]);
 
-  if (!isWidgetInitialized) {
-    return <div className="h-full w-full" style={{ background: business.background_color }} />;
+  if (!isWidgetInitialized || !isVisualReady) {
+    return (
+      <div
+        style={{
+          height: "100%",
+          width: "100%",
+          background: business.background_color,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <div
+          style={{
+            width: 28,
+            height: 28,
+            borderRadius: 9999,
+            border: `2px solid ${business.primary_color}33`,
+            borderTopColor: business.primary_color,
+            animation: "spin 0.8s linear infinite",
+          }}
+        />
+      </div>
+    );
   }
 
   return (
