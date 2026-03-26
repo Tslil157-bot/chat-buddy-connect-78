@@ -25,6 +25,7 @@ interface Message {
 
 interface EmbeddableChatWindowProps {
   business: Business;
+  previewMode?: boolean;
 }
 
 /** Compute a lighter/darker variant for contrast */
@@ -44,7 +45,7 @@ function isLightColor(hex: string): boolean {
   return (r * 299 + g * 587 + b * 114) / 1000 > 128;
 }
 
-const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
+const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatWindowProps) => {
   const fallbackFlow = chatFlows[business.business_type as BusinessType];
 
   // Built-in exit-intent conversion flow
@@ -146,7 +147,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   const [freeTextValue, setFreeTextValue] = useState("");
   const [isAiThinking, setIsAiThinking] = useState(false);
   const [showAlwaysInput, setShowAlwaysInput] = useState(true);
-  const [isWidgetInitialized, setIsWidgetInitialized] = useState(!isEmbeddedIframe);
+  const [isWidgetInitialized, setIsWidgetInitialized] = useState(previewMode || !isEmbeddedIframe);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pageLoadTime = useRef(Date.now());
   const scrollTimeoutsRef = useRef<number[]>([]);
@@ -330,7 +331,8 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     if (hasInitialized.current) return;
     hasInitialized.current = true;
 
-    if (!isEmbeddedIframe) {
+    if (previewMode || !isEmbeddedIframe) {
+      setIsWidgetInitialized(true);
       startChat(false);
       return;
     }
@@ -339,7 +341,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       window.parent.postMessage({ type: "chatflow-ready" }, "*");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [business.id, isEmbeddedIframe]);
+  }, [business.id, isEmbeddedIframe, previewMode]);
 
   // Auto-scroll when options appear so user never needs to scroll manually
   useEffect(() => {

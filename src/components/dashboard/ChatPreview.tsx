@@ -38,7 +38,7 @@ const ChatPreview = ({ business }: ChatPreviewProps) => {
             mode === "mobile" ? "w-[360px] h-[640px]" : "w-full max-w-[500px] h-[600px]"
           }`}
         >
-          <EmbeddableChatWindow business={business} key={JSON.stringify(business.chat_steps) + JSON.stringify(business.promotions)} />
+          <EmbeddableChatWindow business={business} previewMode key={JSON.stringify(business.chat_steps) + JSON.stringify(business.promotions)} />
         </div>
       </div>
     </div>
