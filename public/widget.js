@@ -308,9 +308,7 @@
   var minScrollBeforeExitIntent = 120;
 
   function canShowExitIntent() {
-    if (exitShown || chatOpen) return false;
-    if (Date.now() - pageLoadTimestamp < minExitIntentDelayMs) return false;
-    if (!hasUserInteracted) return false;
+    if (chatOpen) return false;
     return true;
   }
 

@@ -161,7 +161,7 @@ const BusinessDemo = () => {
       document.removeEventListener("click", resetIdle);
       document.removeEventListener("keydown", resetIdle);
     };
-  }, [exitTriggered]);
+  }, []);
 
   const isCustom = type === "custom";
   
