@@ -34,6 +34,12 @@ const Overview = () => {
   const [businesses, setBusinesses] = useState<BusinessInfo[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [subscription, setSubscription] = useState<{
+    plan: string;
+    status: string;
+    trial_end_date: string;
+  } | null>(null);
+  const [monthlyLeadCount, setMonthlyLeadCount] = useState(0);
 
   useEffect(() => {
     if (!user) return;
