@@ -117,55 +117,6 @@ const BusinessEditor = () => {
     );
   }
 
-  const loadDefaults = async () => {
-    if (!business) return;
-
-    // Get the website from subscription
-    const { data: sub } = await supabase
-      .from("subscriptions")
-      .select("customer_website")
-      .eq("business_id", business.id)
-      .single();
-
-    const website = sub?.customer_website;
-    if (!website) {
-      toast({ title: "לא נמצא אתר משויך לעסק", description: "הוסף כתובת אתר כדי לייצר תבנית ברירת מחדל", variant: "destructive" });
-      return;
-    }
-
-    setRegenerating(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("detect-business-category", {
-        body: { url: website, user_id: business.owner_id },
-      });
-
-      if (error) throw error;
-
-      // Refetch the business to get updated chat_steps
-      const { data: refreshed } = await supabase.from("businesses").select("*").eq("id", business.id).single();
-      if (refreshed) {
-        setBusiness(refreshed);
-        setChatSteps((refreshed.chat_steps as unknown as ChatStep[]) || []);
-        if (refreshed.business_type && refreshed.business_type !== "general") {
-          const { data: catData } = await supabase
-            .from("business_categories")
-            .select("label, emoji")
-            .eq("value", refreshed.business_type)
-            .single();
-          if (catData) {
-            setCategoryLabel(catData.label);
-            setCategoryEmoji(catData.emoji);
-          }
-        }
-      }
-
-      toast({ title: "תבנית ברירת מחדל נטענה מחדש! ✅", description: data?.chat_steps_generated ? "שלבי שיחה חדשים נוצרו" : undefined });
-    } catch (err: any) {
-      toast({ title: "שגיאה בטעינת ברירת מחדל", description: err.message, variant: "destructive" });
-    } finally {
-      setRegenerating(false);
-    }
-  };
 
   if (!business) return null;
 
