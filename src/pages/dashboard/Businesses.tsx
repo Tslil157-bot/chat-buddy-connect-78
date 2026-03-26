@@ -45,7 +45,17 @@ const Businesses = () => {
 
   const fetchBusinesses = async () => {
     const { data } = await supabase.from("businesses").select("*").order("created_at", { ascending: false });
-    setBusinesses(data || []);
+    if (!data) { setBusinesses([]); setLoading(false); return; }
+
+    if (isAdmin) {
+      // Fetch owner emails from profiles
+      const ownerIds = [...new Set(data.map(b => b.owner_id))];
+      const { data: profiles } = await supabase.from("profiles").select("user_id, email").in("user_id", ownerIds);
+      const emailMap = new Map(profiles?.map(p => [p.user_id, p.email]) || []);
+      setBusinesses(data.map(b => ({ ...b, owner_email: emailMap.get(b.owner_id) || undefined })));
+    } else {
+      setBusinesses(data);
+    }
     setLoading(false);
   };
 
