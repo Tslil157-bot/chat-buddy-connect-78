@@ -279,7 +279,7 @@
     return true;
   }
 
-  function openChat() {
+  function openChat(skipPostMessage) {
     chatOpen = true;
     btn.style.display = 'flex';
     container.style.display = 'block';
@@ -287,9 +287,11 @@
       container.style.opacity = '1';
       container.style.transform = 'translateY(0)';
     }, 10);
-    try {
-      iframe.contentWindow && iframe.contentWindow.postMessage({ type: 'chatflow-open' }, '*');
-    } catch (e) {}
+    if (!skipPostMessage) {
+      try {
+        iframe.contentWindow && iframe.contentWindow.postMessage({ type: 'chatflow-open' }, '*');
+      } catch (e) {}
+    }
     btn.innerHTML = closeSvg;
   }
 
