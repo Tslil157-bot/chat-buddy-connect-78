@@ -224,7 +224,7 @@ const Upgrade = () => {
 
               <Button
                 onClick={() => handleUpgrade(plan.key)}
-                disabled={isActive && subscription?.plan === plan.key}
+                disabled={(isActive && subscription?.plan === plan.key) || checkoutLoading === plan.key}
                 className={`w-full py-3 rounded-xl font-bold text-sm transition-all duration-300 ${
                   plan.popular
                     ? "gradient-cta text-primary-foreground shadow-float hover:shadow-glow hover:scale-[1.02]"
@@ -233,6 +233,8 @@ const Upgrade = () => {
               >
                 {isActive && subscription?.plan === plan.key ? (
                   "✅ החבילה הנוכחית"
+                ) : checkoutLoading === plan.key ? (
+                  <Loader2 className="w-4 h-4 animate-spin mx-auto" />
                 ) : (
                   <span className="flex items-center gap-2 justify-center">
                     <CreditCard className="w-4 h-4" />
