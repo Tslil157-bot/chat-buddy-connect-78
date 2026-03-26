@@ -95,10 +95,11 @@ Rules for chat_steps:
 2. Each step has: id (string), messages (array of strings), options (array of {label, value?, nextStepId}), optional collectField (MUST be a simple string like "name" or "interest", NOT an object)
 3. The flow should guide the visitor toward contacting via WhatsApp
 4. Use relevant emojis in messages and option labels
-5. Make it specific to the business type (e.g., for a restaurant: menu, delivery, reservation)
+5. CRITICAL: The chat steps MUST be specific to the DETECTED category and the actual services/products found on the website. Do NOT use generic hotel/vacation steps for non-hotel businesses. Match the flow to what the business actually does.
 6. The final step should have isFinal: true and include a WhatsApp option with nextStepId: "whatsapp"
 7. Include a "human" step for talking to a representative
 8. IMPORTANT: collectField must be a simple string (e.g. "service_type"), NEVER an object
+9. Double-check: if the business is NOT a hotel/vacation rental, do NOT include room booking, dates, or guest count steps
 
 Rules for ai_context (business knowledge):
 Extract ALL useful information from the website in Hebrew, organized with headers:
