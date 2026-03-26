@@ -276,6 +276,9 @@
       container.style.opacity = '1';
       container.style.transform = 'translateY(0)';
     }, 10);
+    try {
+      iframe.contentWindow && iframe.contentWindow.postMessage({ type: 'chatflow-open' }, '*');
+    } catch (e) {}
     btn.innerHTML = closeSvg;
   }
 

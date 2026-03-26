@@ -658,6 +658,10 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     }
   }, [freeTextValue, currentStep, exitIntentSteps, steps, addBotMessages, scrollToBottom, messages, business]);
 
+  if (!isWidgetInitialized) {
+    return <div className="h-full w-full" style={{ background: business.background_color }} />;
+  }
+
   return (
     <div
       className="flex flex-col h-full w-full overflow-hidden"
