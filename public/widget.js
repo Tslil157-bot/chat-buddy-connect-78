@@ -248,14 +248,7 @@
     var bizType = biz.business_type || 'general';
     var bizVariant = biz.avatar_variant || 'default';
     var avatarFileName = bizVariant === 'default' ? bizType + '.png' : bizType + '-' + bizVariant + '.png';
-    var realAvatarUrl = baseUrl + '/avatars/' + avatarFileName;
-    var logoContainer = popup.querySelector('.cf-exit-logo');
-    if (logoContainer && !logoUrl) {
-      logoContainer.innerHTML = '<div class="cf-avatar-wrap" style="width:100px;height:100px;border-radius:999px;position:relative;display:flex;align-items:center;justify-content:center;animation:cf-avatar-float 3.2s ease-in-out infinite;overflow:visible;">' +
-        '<div style="position:absolute;inset:-4px;border-radius:999px;background:' + makeGradient(colors.primary, colors.secondary) + ';opacity:0.2;filter:blur(14px);animation:cf-avatar-glow 1.9s ease-in-out infinite;"></div>' +
-        '<img src="' + realAvatarUrl + '" alt="נציג שירות" style="position:relative;z-index:1;width:100%;height:100%;object-fit:contain;drop-shadow:0 4px 12px rgba(0,0,0,0.2);" onerror="this.parentElement.innerHTML=\'<svg xmlns=http://www.w3.org/2000/svg width=60 height=60 viewBox=0_0_176_176><circle cx=88 cy=88 r=84 fill=%237c3aed /><circle cx=88 cy=70 r=26 fill=white /><path d=M40_144c8-27_30-42_48-42s40_15_48_42 fill=white /></svg>\'" />' +
-      '</div>';
-    }
+    realAvatarImgUrl = baseUrl + '/avatars/' + avatarFileName;
     // Update CTA button with first active promotion
     var promos = biz.promotions || [];
     var activePromo = null;
