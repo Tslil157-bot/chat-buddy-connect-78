@@ -11,7 +11,9 @@ import { Plus, Pencil, Trash2, Eye, EyeOff, Upload, MessageSquare, Store, Globe,
 import { useNavigate } from "react-router-dom";
 import type { Database } from "@/integrations/supabase/types";
 
-type Business = Database["public"]["Tables"]["businesses"]["Row"];
+type Business = Database["public"]["Tables"]["businesses"]["Row"] & {
+  owner_email?: string;
+};
 
 // Categories are now loaded dynamically from the database
 
