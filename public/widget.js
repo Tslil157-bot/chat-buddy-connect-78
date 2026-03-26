@@ -207,18 +207,52 @@
   var pendingIframeMessage = null;
   var widgetDataReady = false;
 
+  var loadingPane = document.createElement('div');
+  loadingPane.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#111827;opacity:1;visibility:visible;transition:opacity 0.2s ease;z-index:2;';
+
+  var loadingSpinner = document.createElement('div');
+  loadingSpinner.style.cssText = 'width:32px;height:32px;border-radius:999px;border:3px solid rgba(255,255,255,0.18);border-top-color:#ffffff;animation:cf-spin 0.8s linear infinite;';
+
+  var loadingText = document.createElement('div');
+  loadingText.textContent = 'טוען צ׳אט...';
+  loadingText.style.cssText = 'font-family:Arial,sans-serif;font-size:13px;font-weight:700;color:#ffffff;opacity:0.9;';
+
+  loadingPane.appendChild(loadingSpinner);
+  loadingPane.appendChild(loadingText);
+
+  function showChatContainer() {
+    container.style.display = 'block';
+    setTimeout(function() {
+      container.style.opacity = '1';
+      container.style.transform = 'translateY(0)';
+    }, 10);
+  }
+
+  function showLoadingPane() {
+    loadingPane.style.display = 'flex';
+    loadingPane.style.visibility = 'visible';
+    loadingPane.style.opacity = '1';
+  }
+
+  function hideLoadingPane() {
+    loadingPane.style.opacity = '0';
+    loadingPane.style.visibility = 'hidden';
+    setTimeout(function() {
+      if (iframeReady) {
+        loadingPane.style.display = 'none';
+      }
+    }, 220);
+  }
+
   function handleIframeReadyMessage(event) {
     if (!event.data || event.data.type !== 'chatflow-ready') return;
     iframeReady = true;
     iframe.style.visibility = 'visible';
     iframe.style.opacity = '1';
+    hideLoadingPane();
     flushPendingIframeMessage();
     if (chatOpen) {
-      container.style.display = 'block';
-      setTimeout(function() {
-        container.style.opacity = '1';
-        container.style.transform = 'translateY(0)';
-      }, 10);
+      showChatContainer();
     }
   }
 
@@ -256,6 +290,7 @@
   });
 
   container.appendChild(iframe);
+  container.appendChild(loadingPane);
 
   // ── Exit Intent Overlay ──
   var overlay = document.createElement('div');
