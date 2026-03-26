@@ -59,6 +59,20 @@ const TrialReminderEmail = ({ customerName, daysLeft, planName, planPrice, upgra
             </Section>
           )}
 
+          {typeof leadsUsed === 'number' && (
+            <Section style={usageBox}>
+              <Text style={usageTitle}>📊 צריכת הלידים שלך החודש</Text>
+              <Text style={usageNumbers}>
+                {leadsUsed} / {leadsLimit === -1 || !leadsLimit ? '∞' : leadsLimit} לידים
+              </Text>
+              {leadsLimit && leadsLimit !== -1 && leadsUsed >= leadsLimit * 0.8 && (
+                <Text style={usageWarning}>
+                  ⚠️ {leadsUsed >= leadsLimit ? 'הגעת למגבלת הלידים!' : 'אתה מתקרב למגבלה!'} שדרג כדי לקבל יותר לידים
+                </Text>
+              )}
+            </Section>
+          )}
+
           <Section style={ctaSection}>
             <Button style={ctaButton} href={upgradeUrl || 'https://chat-buddy-connect-78.lovable.app/upgrade'}>
               🚀 שדרג עכשיו
