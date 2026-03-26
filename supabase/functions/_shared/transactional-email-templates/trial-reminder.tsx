@@ -12,6 +12,8 @@ interface TrialReminderProps {
   planName?: string
   planPrice?: string
   upgradeUrl?: string
+  leadsUsed?: number
+  leadsLimit?: number
 }
 
 const TrialReminderEmail = ({ customerName, daysLeft, planName, planPrice, upgradeUrl }: TrialReminderProps) => {
