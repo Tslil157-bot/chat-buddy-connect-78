@@ -279,7 +279,7 @@
     return true;
   }
 
-  function openChat() {
+  function openChat(skipPostMessage) {
     chatOpen = true;
     btn.style.display = 'flex';
     container.style.display = 'block';
@@ -287,9 +287,11 @@
       container.style.opacity = '1';
       container.style.transform = 'translateY(0)';
     }, 10);
-    try {
-      iframe.contentWindow && iframe.contentWindow.postMessage({ type: 'chatflow-open' }, '*');
-    } catch (e) {}
+    if (!skipPostMessage) {
+      try {
+        iframe.contentWindow && iframe.contentWindow.postMessage({ type: 'chatflow-open' }, '*');
+      } catch (e) {}
+    }
     btn.innerHTML = closeSvg;
   }
 
@@ -343,7 +345,7 @@
     return function() {
       hideExitOverlay();
       setTimeout(function() {
-        openChat();
+        openChat(true);
         var timeOnPage = Math.round((Date.now() - pageLoadTimestamp) / 1000);
         iframe.contentWindow.postMessage({ type: 'chatflow-exit-intent', entryPoint: entryPoint, timeOnPage: timeOnPage }, '*');
       }, 200);
