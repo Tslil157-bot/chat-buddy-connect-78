@@ -437,6 +437,17 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     setLogoLoadFailed(false);
   }, [business.logo_url, business.id, (business as any).avatar_display_mode]);
 
+  // Check lead limit on mount
+  useEffect(() => {
+    supabase.rpc("check_business_lead_limit", { p_business_id: business.id })
+      .then(({ data }) => {
+        if (data && !data.allowed) {
+          setLeadLimitReached(true);
+        }
+      })
+      .catch(() => {}); // fail open
+  }, [business.id]);
+
   useEffect(() => {
     return () => {
       scrollTimeoutsRef.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
