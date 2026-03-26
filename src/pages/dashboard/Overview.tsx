@@ -165,7 +165,59 @@ const Overview = () => {
         ))}
       </div>
 
-      {/* Embed status */}
+      {/* Subscription plan card */}
+      {!loading && !isAdmin && subscription && (
+        <div className="bg-card rounded-xl border border-border p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg gradient-primary flex items-center justify-center">
+                <PlanIcon className="w-5 h-5 text-primary-foreground" />
+              </div>
+              <div>
+                <h3 className="font-bold text-foreground">חבילה: {planLabels[currentPlan] || currentPlan}</h3>
+                <p className="text-xs text-muted-foreground">
+                  {subscription.status === "trial"
+                    ? `תקופת ניסיון – נגמרת ב-${format(new Date(subscription.trial_end_date), "dd/MM/yyyy")}`
+                    : subscription.status === "active"
+                    ? "מנוי פעיל"
+                    : "המנוי פג תוקף"}
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/upgrade"
+              className="text-xs text-primary hover:underline font-medium"
+            >
+              {subscription.status === "active" ? "שנה חבילה" : "שדרג עכשיו"}
+            </Link>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">לידים החודש</span>
+              <span className="font-bold text-foreground">
+                {monthlyLeadCount} / {leadLimit === -1 ? "∞" : leadLimit}
+              </span>
+            </div>
+            {leadLimit !== -1 && (
+              <div className="w-full h-2.5 rounded-full bg-secondary overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${
+                    usagePercent >= 90 ? "bg-destructive" : usagePercent >= 70 ? "bg-amber-500" : "bg-primary"
+                  }`}
+                  style={{ width: `${usagePercent}%` }}
+                />
+              </div>
+            )}
+            {leadLimit !== -1 && usagePercent >= 90 && (
+              <p className="text-xs text-destructive font-medium">
+                ⚠️ עומד להגיע למגבלת הלידים – <Link to="/upgrade" className="underline">שדרג את החבילה</Link>
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
       {!loading && !isAdmin && businesses.length > 0 && (
         <div className={`rounded-xl border p-4 flex items-center gap-4 ${
           hasLeads
