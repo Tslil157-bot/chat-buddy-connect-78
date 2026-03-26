@@ -321,11 +321,13 @@
   function openChat(skipPostMessage) {
     chatOpen = true;
     btn.style.display = 'flex';
-    container.style.display = 'block';
-    setTimeout(function() {
-      container.style.opacity = '1';
-      container.style.transform = 'translateY(0)';
-    }, 10);
+    if (iframeReady) {
+      container.style.display = 'block';
+      setTimeout(function() {
+        container.style.opacity = '1';
+        container.style.transform = 'translateY(0)';
+      }, 10);
+    }
     if (!skipPostMessage) {
       postToIframe({ type: 'chatflow-open' });
     }
