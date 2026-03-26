@@ -690,7 +690,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
           background: `linear-gradient(135deg, ${business.primary_color}, ${business.secondary_color})`,
         }}
       >
-        {business.logo_url ? (
+        {business.logo_url && (business as any).avatar_display_mode !== "avatar" ? (
           <div
             className="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center shrink-0"
             style={{
