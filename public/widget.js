@@ -138,6 +138,7 @@
   iframe.style.cssText = 'width:100%;height:100%;border:none;opacity:0;transition:opacity 0.2s ease;';
   iframe.allow = 'clipboard-write';
   var iframeLoaded = false;
+  var iframeReady = false;
   var pendingIframeMessage = null;
 
   function postToIframe(message) {
@@ -320,11 +321,13 @@
   function openChat(skipPostMessage) {
     chatOpen = true;
     btn.style.display = 'flex';
-    container.style.display = 'block';
-    setTimeout(function() {
-      container.style.opacity = '1';
-      container.style.transform = 'translateY(0)';
-    }, 10);
+    if (iframeReady) {
+      container.style.display = 'block';
+      setTimeout(function() {
+        container.style.opacity = '1';
+        container.style.transform = 'translateY(0)';
+      }, 10);
+    }
     if (!skipPostMessage) {
       postToIframe({ type: 'chatflow-open' });
     }
@@ -358,9 +361,16 @@
 
   window.addEventListener('message', function(event) {
     if (event.data && event.data.type === 'chatflow-ready') {
-      iframeLoaded = true;
+      iframeReady = true;
       iframe.style.opacity = '1';
       flushPendingIframeMessage();
+      if (chatOpen) {
+        container.style.display = 'block';
+        setTimeout(function() {
+          container.style.opacity = '1';
+          container.style.transform = 'translateY(0)';
+        }, 10);
+      }
     }
   });
 
