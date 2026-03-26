@@ -24,11 +24,17 @@ interface ExitIntentOverlayProps {
   promotions?: Promotion[];
 }
 
-const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, customContent }: ExitIntentOverlayProps) => {
+const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, customContent, promotions }: ExitIntentOverlayProps) => {
   const flow = customFlow || chatFlows[businessType];
   const content = customContent || demoSiteContent[businessType] || defaultDemoContent;
   const accentHsl = content.accent;
   const glowHsl = content.accentGlow;
+
+  // Get first active promotion for the CTA button text
+  const activePromo = promotions?.find(p => p.active);
+  const offerButtonText = activePromo
+    ? `${activePromo.emoji} ${activePromo.title}${activePromo.discount ? ` — ${activePromo.discount}` : ''}`
+    : '✨ יש לי הצעה מיוחדת בשבילך! 🎁';
 
   const handleDismiss = () => {
     onDismiss?.();
