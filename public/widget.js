@@ -104,19 +104,39 @@
     updateOverlayLogo();
   }
 
+  function renderOverlayAvatarFallback(logoContainer) {
+    var imgSrc = realAvatarImgUrl || avatarSvg;
+    logoContainer.innerHTML = '<div class="cf-avatar-wrap" style="width:100px;height:100px;border-radius:999px;position:relative;display:flex;align-items:center;justify-content:center;animation:cf-avatar-float 3.2s ease-in-out infinite;overflow:visible;">' +
+      '<div style="position:absolute;inset:-4px;border-radius:999px;background:' + makeGradient(colors.primary, colors.secondary) + ';opacity:0.2;filter:blur(14px);animation:cf-avatar-glow 1.9s ease-in-out infinite;"></div>' +
+      '<img src="' + imgSrc + '" alt="נציג שירות" style="position:relative;z-index:1;width:100%;height:100%;object-fit:contain;" />' +
+    '</div>';
+
+    var avatarImg = logoContainer.querySelector('img');
+    if (avatarImg) {
+      avatarImg.onerror = function() {
+        this.onerror = null;
+        this.src = avatarSvg;
+      };
+    }
+  }
+
   function updateOverlayLogo() {
     var logoContainer = popup.querySelector('.cf-exit-logo');
     if (!logoContainer) return;
     avatarSvg = buildAvatarSvg();
     if (logoUrl) {
       logoContainer.innerHTML = '<div style="width:72px;height:72px;border-radius:18px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.12);border:3px solid ' + colors.primary + '25;background:' + colors.bg + ';display:flex;align-items:center;justify-content:center;">' +
-        '<img src="' + logoUrl + '" style="width:100%;height:100%;object-fit:contain;padding:6px;" /></div>';
+        '<img src="' + logoUrl + '" alt="' + bizName + '" style="width:100%;height:100%;object-fit:contain;padding:6px;" /></div>';
+
+      var logoImg = logoContainer.querySelector('img');
+      if (logoImg) {
+        logoImg.onerror = function() {
+          logoUrl = '';
+          renderOverlayAvatarFallback(logoContainer);
+        };
+      }
     } else {
-      var imgSrc = realAvatarImgUrl || avatarSvg;
-      logoContainer.innerHTML = '<div class="cf-avatar-wrap" style="width:100px;height:100px;border-radius:999px;position:relative;display:flex;align-items:center;justify-content:center;animation:cf-avatar-float 3.2s ease-in-out infinite;overflow:visible;">' +
-        '<div style="position:absolute;inset:-4px;border-radius:999px;background:' + makeGradient(colors.primary, colors.secondary) + ';opacity:0.2;filter:blur(14px);animation:cf-avatar-glow 1.9s ease-in-out infinite;"></div>' +
-        '<img src="' + imgSrc + '" alt="נציג שירות" style="position:relative;z-index:1;width:100%;height:100%;object-fit:contain;" />' +
-      '</div>';
+      renderOverlayAvatarFallback(logoContainer);
     }
   }
 

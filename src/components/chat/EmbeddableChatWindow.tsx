@@ -147,6 +147,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
   const [freeTextValue, setFreeTextValue] = useState("");
   const [isAiThinking, setIsAiThinking] = useState(false);
   const [showAlwaysInput, setShowAlwaysInput] = useState(true);
+  const [logoLoadFailed, setLogoLoadFailed] = useState(false);
   const [isWidgetInitialized, setIsWidgetInitialized] = useState(previewMode || !isEmbeddedIframe);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pageLoadTime = useRef(Date.now());
@@ -154,6 +155,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
   const hasInitialized = useRef(false);
   const startChatRef = useRef<(useReminder?: boolean, entryPoint?: string) => void>();
   const hasPostedReady = useRef(false);
+  const shouldUseLogo = Boolean(business.logo_url && (business as any).avatar_display_mode !== "avatar" && !logoLoadFailed);
 
   const bgIsLight = useMemo(() => isLightColor(business.background_color), [business.background_color]);
   const primaryIsLight = useMemo(() => isLightColor(business.primary_color), [business.primary_color]);
@@ -384,6 +386,10 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     window.addEventListener("message", handler);
     return () => window.removeEventListener("message", handler);
   }, []); // no deps — handler uses ref
+
+  useEffect(() => {
+    setLogoLoadFailed(false);
+  }, [business.logo_url, business.id, (business as any).avatar_display_mode]);
 
   useEffect(() => {
     return () => {
@@ -704,7 +710,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
           background: `linear-gradient(135deg, ${business.primary_color}, ${business.secondary_color})`,
         }}
       >
-        {business.logo_url && (business as any).avatar_display_mode !== "avatar" ? (
+        {shouldUseLogo ? (
           <div
             className="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center shrink-0"
             style={{
@@ -714,9 +720,10 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
             }}
           >
             <img
-              src={business.logo_url}
+              src={business.logo_url || undefined}
               alt={business.name}
               className="w-full h-full object-contain p-1"
+              onError={() => setLogoLoadFailed(true)}
             />
           </div>
         ) : (
@@ -757,9 +764,9 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
             >
               <div className={`flex items-end gap-2 ${msg.sender === "bot" ? "justify-end" : "justify-start flex-row-reverse"}`}>
                 {msg.sender === "bot" && (
-                  business.logo_url && (business as any).avatar_display_mode !== "avatar" ? (
+                  shouldUseLogo ? (
                     <div className="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center shrink-0" style={{ background: "rgba(255,255,255,0.9)", border: `1.5px solid ${business.primary_color}30` }}>
-                      <img src={business.logo_url} alt={business.name} className="w-full h-full object-contain p-0.5" />
+                      <img src={business.logo_url || undefined} alt={business.name} className="w-full h-full object-contain p-0.5" onError={() => setLogoLoadFailed(true)} />
                     </div>
                   ) : (
                     <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={40} />
