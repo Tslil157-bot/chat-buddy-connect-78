@@ -343,9 +343,9 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEmbeddedIframe, previewMode]);
 
-  // Post chatflow-ready to parent only after widget is initialized and painted
+  // Post chatflow-ready to parent only after the styled shell is painted
   useEffect(() => {
-    if (previewMode || !isEmbeddedIframe || !isWidgetInitialized || hasPostedReady.current) {
+    if (previewMode || !isEmbeddedIframe || hasPostedReady.current) {
       return;
     }
     if (!isVisualReady) {
@@ -363,17 +363,11 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     });
 
     return () => window.cancelAnimationFrame(raf1);
-  }, [isEmbeddedIframe, isVisualReady, isWidgetInitialized, previewMode]);
+  }, [isEmbeddedIframe, isVisualReady, previewMode]);
 
   useEffect(() => {
     if (previewMode || !isEmbeddedIframe) {
       setIsVisualReady(true);
-      return;
-    }
-
-    if (!isWidgetInitialized) {
-      setIsVisualReady(false);
-      hasPostedReady.current = false;
       return;
     }
 
@@ -400,12 +394,13 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     };
 
     setIsVisualReady(false);
+    hasPostedReady.current = false;
     markReady();
 
     return () => {
       cancelled = true;
     };
-  }, [business.id, isEmbeddedIframe, isWidgetInitialized, previewMode]);
+  }, [business.id, isEmbeddedIframe, previewMode]);
 
   // Auto-scroll when options appear so user never needs to scroll manually
   useEffect(() => {
@@ -739,7 +734,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     }
   }, [freeTextValue, currentStep, exitIntentSteps, steps, addBotMessages, scrollToBottom, messages, business]);
 
-  if (!isWidgetInitialized || !isVisualReady) {
+  if (!isVisualReady) {
     return (
       <div
         style={{
