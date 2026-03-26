@@ -272,7 +272,7 @@
     colors.secondary = biz.secondary_color || colors.secondary;
     colors.bg = biz.background_color || colors.bg;
     colors.text = biz.text_color || colors.text;
-    logoUrl = biz.logo_url || '';
+    logoUrl = (biz.avatar_display_mode !== 'avatar' && biz.logo_url) ? biz.logo_url : '';
     bizName = biz.name || '';
     if (biz.exit_intent_message) {
       exitMsg = biz.exit_intent_message;
