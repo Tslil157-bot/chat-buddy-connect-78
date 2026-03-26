@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowRight, Save, MessageSquare, Tag, Eye, Settings, RotateCcw, Loader2, Sparkles, Pencil } from "lucide-react";
+import { ArrowRight, Save, MessageSquare, Tag, Eye, Settings, Pencil } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCategories } from "@/hooks/useCategories";
 import ChatStepsEditor from "@/components/dashboard/ChatStepsEditor";
