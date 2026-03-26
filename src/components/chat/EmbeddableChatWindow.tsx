@@ -737,6 +737,61 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         scrollToBottom();
         return;
       }
+      // Handle sales collection steps inline
+      if (currentStep.freeTextNextStepId === "sales-collect-phone") {
+        setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: "תודה! 📱 עכשיו הזינו את מספר הטלפון שלכם:", sender: "bot" }]);
+        setCurrentStep({
+          id: "sales-collect-phone",
+          messages: [],
+          options: [],
+          freeTextNextStepId: "sales-collect-email",
+          freeTextPlaceholder: "מספר טלפון 📱",
+          collectField: "customer_phone",
+        });
+        scrollToBottom();
+        return;
+      }
+      if (currentStep.freeTextNextStepId === "sales-collect-email") {
+        setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: "מעולה! 📧 ולבסוף, מה כתובת המייל שלכם?", sender: "bot" }]);
+        setCurrentStep({
+          id: "sales-collect-email",
+          messages: [],
+          options: [],
+          freeTextNextStepId: "sales-done",
+          freeTextPlaceholder: "כתובת מייל 📧",
+          collectField: "customer_email",
+        });
+        scrollToBottom();
+        return;
+      }
+      if (currentStep.freeTextNextStepId === "sales-done") {
+        setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: `🎉 תודה רבה! הפרטים שלכם נשמרו בהצלחה.\nצוות ${business.name} ייצור איתכם קשר בהקדם!`, sender: "bot" }]);
+        // Save lead with all collected data
+        const timeOnPage = Math.round((Date.now() - pageLoadTime.current) / 1000);
+        const chatHistory = [...messages, { id: `user-${Date.now()}`, text, sender: "user" as const }]
+          .map(m => ({ text: m.text, sender: m.sender }));
+        supabase.from("leads").insert({
+          business_id: business.id,
+          collected_data: { ...collected, [currentStep.collectField!]: text },
+          chat_history: chatHistory,
+          trigger_type: "chat",
+          time_on_page_seconds: timeOnPage,
+          source_url: window.location.href,
+        }).then(() => {});
+        setTimeout(() => {
+          setCurrentStep({
+            id: "sales-followup",
+            messages: [],
+            options: [
+              { label: "שלחו לי גם בוואטסאפ 📲", nextStepId: "whatsapp", value: "send_whatsapp" },
+              { label: "יש לי שאלה ❓", nextStepId: "ai-ask-again", value: "has_question" },
+              { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+            ],
+            collectField: "sales_followup",
+          });
+          scrollToBottom();
+        }, 300);
+        return;
       if (currentStep.freeTextNextStepId === "offer-done") {
         setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: "מעולה! 🎉 הפרטים שלכם נשמרו. נחזור אליכם בהקדם עם ההטבה!", sender: "bot" }]);
         // Save lead
