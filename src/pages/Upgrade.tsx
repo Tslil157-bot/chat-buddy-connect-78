@@ -97,10 +97,23 @@ const Upgrade = () => {
     }
   }, [user, authLoading, navigate]);
 
-  const handleUpgrade = async (planKey: string) => {
-    // UI only for now - simulate upgrade
-    setSelectedPlan(planKey);
-    toast.info("💳 אפשרות תשלום תתווסף בקרוב. בינתיים, תקופת הניסיון שלך פעילה!");
+  const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
+
+  const handleUpgrade = async (planKey: keyof typeof STRIPE_TIERS) => {
+    setCheckoutLoading(planKey);
+    try {
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: { priceId: STRIPE_TIERS[planKey].price_id },
+      });
+      if (error) throw error;
+      if (data?.url) {
+        window.open(data.url, "_blank");
+      }
+    } catch (err: any) {
+      toast.error("שגיאה ביצירת דף תשלום: " + (err.message || "נסה שוב"));
+    } finally {
+      setCheckoutLoading(null);
+    }
   };
 
   if (authLoading || loadingSub) {
