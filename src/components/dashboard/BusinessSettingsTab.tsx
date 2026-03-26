@@ -254,7 +254,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
 
     const { error } = await supabase
       .from("businesses")
-      .update(updates)
+      .update(updates as any)
       .eq("id", business.id);
 
     setSaving(false);
