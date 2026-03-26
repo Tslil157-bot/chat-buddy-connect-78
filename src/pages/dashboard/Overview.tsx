@@ -117,6 +117,15 @@ const Overview = () => {
   const activeCount = businesses.filter(b => b.is_active).length;
   const hasLeads = leads.length > 0;
 
+  const planLabels: Record<string, string> = { basic: "בסיסי", pro: "מתקדם", premium: "פרימיום" };
+  const planLimits: Record<string, number> = { basic: 50, pro: 200, premium: -1 };
+  const planIcons: Record<string, any> = { basic: Zap, pro: Sparkles, premium: Crown };
+
+  const currentPlan = subscription?.plan || "basic";
+  const leadLimit = planLimits[currentPlan] ?? 50;
+  const PlanIcon = planIcons[currentPlan] || Zap;
+  const usagePercent = leadLimit === -1 ? 0 : Math.min(100, Math.round((monthlyLeadCount / leadLimit) * 100));
+
   const cards = [
     { label: "עסקים", value: businesses.length, icon: Building2, color: "from-primary to-primary/70" },
     { label: "עסקים פעילים", value: activeCount, icon: TrendingUp, color: "from-green-500 to-emerald-600" },
