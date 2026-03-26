@@ -151,7 +151,7 @@
   btnsContainer.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
 
   var ctaBtn = document.createElement('button');
-  ctaBtn.innerHTML = '✨ יש לי הצעה מיוחדת — חודש חינם! 🎁';
+  ctaBtn.innerHTML = '✨ יש לי הצעה מיוחדת בשבילך! 🎁';
   ctaBtn.className = 'cf-exit-cta';
   ctaBtn.style.cssText = 'background:linear-gradient(135deg,#7c3aed,#ec4899);color:white;border:none;padding:13px 20px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;width:100%;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 15px rgba(124,58,237,0.3);display:flex;align-items:center;justify-content:center;gap:6px;';
 
