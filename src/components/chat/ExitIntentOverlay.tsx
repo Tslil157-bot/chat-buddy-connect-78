@@ -125,7 +125,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
                 whileTap={{ scale: 0.97 }}
               >
                 <Sparkles className="w-4 h-4" />
-                יש לי הצעה מיוחדת — חודש חינם! 🎁
+                {offerButtonText}
               </motion.button>
               <motion.button
                 onClick={() => { handleDismiss(); onStartChat("question"); }}
