@@ -148,6 +148,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
   const [isAiThinking, setIsAiThinking] = useState(false);
   const [showAlwaysInput, setShowAlwaysInput] = useState(true);
   const [logoLoadFailed, setLogoLoadFailed] = useState(false);
+  const [leadLimitReached, setLeadLimitReached] = useState(false);
   const [isWidgetInitialized, setIsWidgetInitialized] = useState(previewMode || !isEmbeddedIframe);
   const [isVisualReady, setIsVisualReady] = useState(previewMode || !isEmbeddedIframe);
   const scrollRef = useRef<HTMLDivElement>(null);
