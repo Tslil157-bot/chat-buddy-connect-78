@@ -321,6 +321,11 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     if (startStep) addBotMessages(startStep);
   }, [business, steps, exitIntentSteps, addBotMessages, scrollToBottom]);
 
+  // Keep ref always pointing to latest startChat
+  useEffect(() => {
+    startChatRef.current = startChat;
+  }, [startChat]);
+
   useEffect(() => {
     if (hasInitialized.current) return;
     hasInitialized.current = true;
@@ -343,13 +348,13 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     }
   }, [currentStep, isTyping, scrollToBottom]);
 
-  // Listen for parent widget commands
+  // Listen for parent widget commands — use ref to always get latest startChat
   useEffect(() => {
     const handler = (e: MessageEvent) => {
       if (e.data?.type === "chatflow-open") {
         setTriggerType("chat");
         setIsWidgetInitialized(true);
-        startChat(false);
+        startChatRef.current?.(false);
         return;
       }
 
@@ -359,12 +364,12 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
         if (e.data.timeOnPage) {
           pageLoadTime.current = Date.now() - (e.data.timeOnPage * 1000);
         }
-        startChat(true, e.data.entryPoint);
+        startChatRef.current?.(true, e.data.entryPoint);
       }
     };
     window.addEventListener("message", handler);
     return () => window.removeEventListener("message", handler);
-  }, [startChat]);
+  }, []); // no deps — handler uses ref
 
   useEffect(() => {
     return () => {
