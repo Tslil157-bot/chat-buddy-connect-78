@@ -137,6 +137,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     })) || [];
   }, [business.chat_steps, business.business_type, fallbackFlow]);
 
+  const isEmbeddedIframe = useMemo(() => window.self !== window.top, []);
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentStep, setCurrentStep] = useState<ChatStep | null>(null);
   const [isTyping, setIsTyping] = useState(false);
@@ -145,6 +146,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   const [freeTextValue, setFreeTextValue] = useState("");
   const [isAiThinking, setIsAiThinking] = useState(false);
   const [showAlwaysInput, setShowAlwaysInput] = useState(true);
+  const [isWidgetInitialized, setIsWidgetInitialized] = useState(!isEmbeddedIframe);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pageLoadTime = useRef(Date.now());
   const scrollTimeoutsRef = useRef<number[]>([]);
