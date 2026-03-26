@@ -25,6 +25,7 @@ interface Message {
 
 interface EmbeddableChatWindowProps {
   business: Business;
+  previewMode?: boolean;
 }
 
 /** Compute a lighter/darker variant for contrast */
@@ -44,7 +45,7 @@ function isLightColor(hex: string): boolean {
   return (r * 299 + g * 587 + b * 114) / 1000 > 128;
 }
 
-const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
+const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatWindowProps) => {
   const fallbackFlow = chatFlows[business.business_type as BusinessType];
 
   // Built-in exit-intent conversion flow
