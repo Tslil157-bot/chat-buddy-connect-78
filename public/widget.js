@@ -137,6 +137,41 @@
   iframe.src = baseUrl + '/embed/' + businessId;
   iframe.style.cssText = 'width:100%;height:100%;border:none;opacity:0;transition:opacity 0.2s ease;';
   iframe.allow = 'clipboard-write';
+  var iframeLoaded = false;
+  var pendingIframeMessage = null;
+
+  function postToIframe(message) {
+    if (!iframe.contentWindow) {
+      pendingIframeMessage = message;
+      return;
+    }
+
+    if (!iframeLoaded) {
+      pendingIframeMessage = message;
+      return;
+    }
+
+    try {
+      iframe.contentWindow.postMessage(message, '*');
+    } catch (e) {
+      pendingIframeMessage = message;
+    }
+  }
+
+  function flushPendingIframeMessage() {
+    if (!pendingIframeMessage || !iframe.contentWindow) return;
+    try {
+      iframe.contentWindow.postMessage(pendingIframeMessage, '*');
+      pendingIframeMessage = null;
+    } catch (e) {}
+  }
+
+  iframe.addEventListener('load', function() {
+    iframeLoaded = true;
+    iframe.style.opacity = '1';
+    setTimeout(flushPendingIframeMessage, 120);
+  });
+
   container.appendChild(iframe);
 
   // ── Exit Intent Overlay ──
