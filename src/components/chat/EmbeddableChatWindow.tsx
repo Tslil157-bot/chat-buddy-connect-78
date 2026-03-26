@@ -710,7 +710,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
           background: `linear-gradient(135deg, ${business.primary_color}, ${business.secondary_color})`,
         }}
       >
-        {business.logo_url && (business as any).avatar_display_mode !== "avatar" ? (
+        {shouldUseLogo ? (
           <div
             className="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center shrink-0"
             style={{
@@ -720,9 +720,10 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
             }}
           >
             <img
-              src={business.logo_url}
+              src={business.logo_url || undefined}
               alt={business.name}
               className="w-full h-full object-contain p-1"
+              onError={() => setLogoLoadFailed(true)}
             />
           </div>
         ) : (
