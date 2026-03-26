@@ -118,3 +118,7 @@ const ctaButton = { backgroundColor: '#7c3aed', color: '#ffffff', padding: '14px
 const subText = { fontSize: '13px', color: '#888888', lineHeight: '1.5', margin: '0 0 20px', textAlign: 'center' as const }
 const hr = { borderColor: '#eeeeee', margin: '20px 0' }
 const footer = { fontSize: '12px', color: '#999999', margin: '0', textAlign: 'center' as const }
+const usageBox = { backgroundColor: '#fef9f0', borderRadius: '12px', padding: '16px 20px', margin: '20px 0', textAlign: 'center' as const, border: '1px solid #fde8c8' }
+const usageTitle = { fontSize: '14px', fontWeight: '700', color: '#92400e', margin: '0 0 8px' }
+const usageNumbers = { fontSize: '26px', fontWeight: '900', color: '#1a1a2e', margin: '0 0 6px' }
+const usageWarning = { fontSize: '13px', fontWeight: '600', color: '#dc2626', margin: '6px 0 0' }
