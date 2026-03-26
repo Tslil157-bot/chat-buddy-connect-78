@@ -12,9 +12,11 @@ interface TrialReminderProps {
   planName?: string
   planPrice?: string
   upgradeUrl?: string
+  leadsUsed?: number
+  leadsLimit?: number
 }
 
-const TrialReminderEmail = ({ customerName, daysLeft, planName, planPrice, upgradeUrl }: TrialReminderProps) => {
+const TrialReminderEmail = ({ customerName, daysLeft, planName, planPrice, upgradeUrl, leadsUsed, leadsLimit }: TrialReminderProps) => {
   const urgency = daysLeft === 1 ? 'אחרון' : daysLeft === 3 ? 'אחרונים' : '';
   const greeting = customerName ? `שלום ${customerName}` : 'שלום';
   
@@ -57,6 +59,20 @@ const TrialReminderEmail = ({ customerName, daysLeft, planName, planPrice, upgra
             </Section>
           )}
 
+          {typeof leadsUsed === 'number' && (
+            <Section style={usageBox}>
+              <Text style={usageTitle}>📊 צריכת הלידים שלך החודש</Text>
+              <Text style={usageNumbers}>
+                {leadsUsed} / {leadsLimit === -1 || !leadsLimit ? '∞' : leadsLimit} לידים
+              </Text>
+              {leadsLimit && leadsLimit !== -1 && leadsUsed >= leadsLimit * 0.8 && (
+                <Text style={usageWarning}>
+                  ⚠️ {leadsUsed >= leadsLimit ? 'הגעת למגבלת הלידים!' : 'אתה מתקרב למגבלה!'} שדרג כדי לקבל יותר לידים
+                </Text>
+              )}
+            </Section>
+          )}
+
           <Section style={ctaSection}>
             <Button style={ctaButton} href={upgradeUrl || 'https://chat-buddy-connect-78.lovable.app/upgrade'}>
               🚀 שדרג עכשיו
@@ -85,7 +101,7 @@ export const template = {
       ? `⏰ יום אחרון! תקופת הניסיון שלך ב-NXTCHAT מסתיימת היום`
       : `📅 נותרו ${data.daysLeft} ימים לתקופת הניסיון שלך ב-NXTCHAT`,
   displayName: 'תזכורת סיום ניסיון',
-  previewData: { customerName: 'ישראל', daysLeft: 7, planName: 'מתקדם', planPrice: '700' },
+  previewData: { customerName: 'ישראל', daysLeft: 7, planName: 'מתקדם', planPrice: '700', leadsUsed: 38, leadsLimit: 50 },
 } satisfies TemplateEntry
 
 const main = { backgroundColor: '#ffffff', fontFamily: "'Heebo', Arial, sans-serif" }
@@ -102,3 +118,7 @@ const ctaButton = { backgroundColor: '#7c3aed', color: '#ffffff', padding: '14px
 const subText = { fontSize: '13px', color: '#888888', lineHeight: '1.5', margin: '0 0 20px', textAlign: 'center' as const }
 const hr = { borderColor: '#eeeeee', margin: '20px 0' }
 const footer = { fontSize: '12px', color: '#999999', margin: '0', textAlign: 'center' as const }
+const usageBox = { backgroundColor: '#fef9f0', borderRadius: '12px', padding: '16px 20px', margin: '20px 0', textAlign: 'center' as const, border: '1px solid #fde8c8' }
+const usageTitle = { fontSize: '14px', fontWeight: '700', color: '#92400e', margin: '0 0 8px' }
+const usageNumbers = { fontSize: '26px', fontWeight: '900', color: '#1a1a2e', margin: '0 0 6px' }
+const usageWarning = { fontSize: '13px', fontWeight: '600', color: '#dc2626', margin: '6px 0 0' }
