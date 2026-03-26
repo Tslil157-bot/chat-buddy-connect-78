@@ -1,0 +1,1 @@
+ALTER TABLE public.businesses ADD COLUMN IF NOT EXISTS avatar_display_mode text NOT NULL DEFAULT 'avatar';
