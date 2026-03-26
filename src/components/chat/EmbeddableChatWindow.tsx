@@ -441,11 +441,11 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
   useEffect(() => {
     supabase.rpc("check_business_lead_limit", { p_business_id: business.id })
       .then(({ data }) => {
-        if (data && !data.allowed) {
+        const result = data as any;
+        if (result && !result.allowed) {
           setLeadLimitReached(true);
         }
-      })
-      .catch(() => {}); // fail open
+      });
   }, [business.id]);
 
   useEffect(() => {
