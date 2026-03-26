@@ -347,7 +347,12 @@ const Businesses = () => {
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <div className="font-bold text-foreground truncate">{biz.name}</div>
+                <div className="font-bold text-foreground truncate flex items-center gap-2">
+                  {biz.name}
+                  {isAdmin && biz.owner_email && (
+                    <span className="text-xs font-normal text-muted-foreground">({biz.owner_email})</span>
+                  )}
+                </div>
                 <div className="text-sm text-muted-foreground flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${biz.is_active ? "bg-green-500" : "bg-muted-foreground"}`} />
                   {biz.is_active ? "פעיל" : "מושבת"}
