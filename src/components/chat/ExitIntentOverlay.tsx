@@ -1,10 +1,11 @@
-import { X, Sparkles, MessageCircle } from "lucide-react";
+import { X, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { BusinessType, ChatFlow } from "@/data/chatFlows";
 import { chatFlows } from "@/data/chatFlows";
 import { demoSiteContent, defaultDemoContent } from "@/data/demoSiteContent";
 import type { DemoSiteData } from "@/data/demoSiteContent";
 import type { ExitIntentEntryPoint } from "./ChatWindow";
+import CategoryAvatar from "./CategoryAvatar";
 
 interface Promotion {
   id: string;
