@@ -136,12 +136,30 @@ const BusinessEditor = () => {
                     value={business.business_type}
                     onValueChange={async (value) => {
                       const cat = categories.find(c => c.value === value);
-                      await supabase.from("businesses").update({ business_type: value }).eq("id", business.id);
-                      setBusiness(prev => prev ? { ...prev, business_type: value } : prev);
+                      // Load default chat flow for this category
+                      const flow = chatFlows[value as BusinessType];
+                      const newSteps = flow ? flow.steps.map(s => ({
+                        id: s.id,
+                        messages: s.messages,
+                        options: s.options.map(o => ({ label: o.label, nextStepId: o.nextStepId, value: o.value })),
+                        collectField: s.collectField,
+                      })) : [];
+                      const updates: Partial<Business> = {
+                        business_type: value,
+                        ...(flow ? {
+                          chat_steps: newSteps as unknown as Business["chat_steps"],
+                          welcome_message: flow.greeting,
+                          exit_intent_message: flow.exitIntentMessage,
+                          idle_reminder_message: flow.idleReminderMessage,
+                        } : {}),
+                      };
+                      await supabase.from("businesses").update(updates).eq("id", business.id);
+                      setBusiness(prev => prev ? { ...prev, ...updates } : prev);
+                      if (flow) setChatSteps(newSteps as ChatStep[]);
                       setCategoryLabel(cat?.label || value);
                       setCategoryEmoji(cat?.emoji || "💼");
                       setEditingCategory(false);
-                      toast({ title: "הקטגוריה עודכנה! ✅" });
+                      toast({ title: "הקטגוריה עודכנה והצ'אט נטען מחדש! ✅" });
                     }}
                   >
                     <SelectTrigger className="h-8 w-[180px] text-xs">
