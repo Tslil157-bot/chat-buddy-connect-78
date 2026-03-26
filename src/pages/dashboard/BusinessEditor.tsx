@@ -32,6 +32,7 @@ const BusinessEditor = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [chatSteps, setChatSteps] = useState<ChatStep[]>([]);
+  const [activeTab, setActiveTab] = useState("settings");
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [liveColors, setLiveColors] = useState<{ primary_color: string; secondary_color: string; background_color: string; text_color: string } | null>(null);
   const [categoryLabel, setCategoryLabel] = useState<string>("");
@@ -193,12 +194,14 @@ const BusinessEditor = () => {
             <p className="text-sm text-muted-foreground">ניהול תוכן הצ'אט</p>
           </div>
         </div>
-        <Button onClick={handleSave} disabled={saving} className="gap-2">
-          {saving ? "שומר..." : "💾 שמור שינויים"}
-        </Button>
+        {activeTab !== "settings" && activeTab !== "preview" && (
+          <Button onClick={handleSave} disabled={saving} className="gap-2">
+            {saving ? "שומר..." : "💾 שמור שינויים"}
+          </Button>
+        )}
       </div>
 
-      <Tabs defaultValue="settings" className="w-full">
+      <Tabs defaultValue="settings" className="w-full" onValueChange={setActiveTab}>
         <TabsList className="w-full grid grid-cols-4">
           <TabsTrigger value="settings" className="gap-1.5">
             <Settings className="w-4 h-4" /> הגדרות
