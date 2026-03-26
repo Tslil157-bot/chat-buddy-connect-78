@@ -1,4 +1,4 @@
-import { LayoutDashboard, Building2, BarChart3, Code, Settings, LogOut, Users, Tags, CreditCard } from "lucide-react";
+import { LayoutDashboard, Building2, BarChart3, Code, Settings, LogOut, Users, Tags, CreditCard, Crown } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -29,6 +29,7 @@ const ownerItems = [
   { title: "העסק שלי", url: "/dashboard/businesses", icon: Building2 },
   { title: "לידים", url: "/dashboard/leads", icon: BarChart3 },
   { title: "קוד הטמעה", url: "/dashboard/embed", icon: Code },
+  { title: "שדרוג חבילה", url: "/upgrade", icon: Crown },
   { title: "הגדרות", url: "/dashboard/settings", icon: Settings },
 ];
 
