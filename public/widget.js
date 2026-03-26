@@ -355,7 +355,9 @@
 
   window.addEventListener('message', function(event) {
     if (event.data && event.data.type === 'chatflow-ready') {
+      iframeLoaded = true;
       iframe.style.opacity = '1';
+      flushPendingIframeMessage();
     }
   });
 
