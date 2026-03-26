@@ -78,6 +78,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
   const [siteUrl, setSiteUrl] = useState("");
   const [importing, setImporting] = useState(false);
   const [avatarVariant, setAvatarVariant] = useState((business as any).avatar_variant || "default");
+  const [avatarDisplayMode, setAvatarDisplayMode] = useState<"logo" | "avatar">((business as any).avatar_display_mode || "avatar");
   const [aiContext, setAiContext] = useState((business as any).ai_context || "");
   const [serverFoundFields, setServerFoundFields] = useState<string[] | null>(null);
 
