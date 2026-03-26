@@ -151,7 +151,7 @@
   btnsContainer.style.cssText = 'display:flex;flex-direction:column;gap:10px;';
 
   var ctaBtn = document.createElement('button');
-  ctaBtn.innerHTML = '✨ יש לי הצעה מיוחדת — חודש חינם! 🎁';
+  ctaBtn.innerHTML = '✨ יש לי הצעה מיוחדת בשבילך! 🎁';
   ctaBtn.className = 'cf-exit-cta';
   ctaBtn.style.cssText = 'background:linear-gradient(135deg,#7c3aed,#ec4899);color:white;border:none;padding:13px 20px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;width:100%;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 4px 15px rgba(124,58,237,0.3);display:flex;align-items:center;justify-content:center;gap:6px;';
 
@@ -186,13 +186,12 @@
   document.body.appendChild(overlay);
 
   // ── Fetch business data from API ──
-  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active', {
+  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active,promotions', {
     headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
   })
   .then(function(res) { return res.json(); })
   .then(function(data) {
     if (!data || data.length === 0 || !data[0].is_active) {
-      // Business not found or inactive — hide widget completely
       btn.style.display = 'none';
       container.style.display = 'none';
       overlay.style.display = 'none';
@@ -208,6 +207,17 @@
     if (biz.exit_intent_message) {
       exitMsg = biz.exit_intent_message;
       titleEl.textContent = exitMsg;
+    }
+    // Update CTA button with first active promotion
+    var promos = biz.promotions || [];
+    var activePromo = null;
+    for (var i = 0; i < promos.length; i++) {
+      if (promos[i].active) { activePromo = promos[i]; break; }
+    }
+    if (activePromo) {
+      var promoText = activePromo.emoji + ' ' + activePromo.title;
+      if (activePromo.discount) promoText += ' — ' + activePromo.discount;
+      ctaBtn.innerHTML = promoText;
     }
     applyColors();
   })

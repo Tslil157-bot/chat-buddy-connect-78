@@ -6,19 +6,35 @@ import { demoSiteContent, defaultDemoContent } from "@/data/demoSiteContent";
 import type { DemoSiteData } from "@/data/demoSiteContent";
 import type { ExitIntentEntryPoint } from "./ChatWindow";
 
+interface Promotion {
+  id: string;
+  title: string;
+  description: string;
+  emoji: string;
+  discount?: string;
+  active: boolean;
+}
+
 interface ExitIntentOverlayProps {
   businessType: BusinessType;
   onStartChat: (entryPoint: ExitIntentEntryPoint) => void;
   onDismiss?: () => void;
   customFlow?: ChatFlow;
   customContent?: DemoSiteData;
+  promotions?: Promotion[];
 }
 
-const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, customContent }: ExitIntentOverlayProps) => {
+const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, customContent, promotions }: ExitIntentOverlayProps) => {
   const flow = customFlow || chatFlows[businessType];
   const content = customContent || demoSiteContent[businessType] || defaultDemoContent;
   const accentHsl = content.accent;
   const glowHsl = content.accentGlow;
+
+  // Get first active promotion for the CTA button text
+  const activePromo = promotions?.find(p => p.active);
+  const offerButtonText = activePromo
+    ? `${activePromo.emoji} ${activePromo.title}${activePromo.discount ? ` — ${activePromo.discount}` : ''}`
+    : '✨ יש לי הצעה מיוחדת בשבילך! 🎁';
 
   const handleDismiss = () => {
     onDismiss?.();
@@ -109,7 +125,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
                 whileTap={{ scale: 0.97 }}
               >
                 <Sparkles className="w-4 h-4" />
-                יש לי הצעה מיוחדת — חודש חינם! 🎁
+                {offerButtonText}
               </motion.button>
               <motion.button
                 onClick={() => { handleDismiss(); onStartChat("question"); }}
