@@ -166,7 +166,7 @@ const Overview = () => {
       </div>
 
       {/* Subscription plan card */}
-      {!loading && !isAdmin && subscription && (
+      {!loading && subscription && (
         <div className="bg-card rounded-xl border border-border p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
