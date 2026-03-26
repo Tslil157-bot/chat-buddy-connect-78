@@ -543,6 +543,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
             id: "ai-followup",
             messages: [],
             options: [
+              { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
               { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
               { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
               { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
