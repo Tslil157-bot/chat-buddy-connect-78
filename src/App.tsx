@@ -50,6 +50,7 @@ const App = () => (
             <Route path="/embed/:businessId" element={<EmbedWidget />} />
             <Route path="/trial-signup" element={<TrialSignup />} />
             <Route path="/upgrade" element={<Upgrade />} />
+            <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
