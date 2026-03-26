@@ -106,6 +106,10 @@
     var shadow = shadowColor(colors.primary, 0.4);
     btn.style.background = grad;
     btn.style.boxShadow = '0 8px 25px ' + shadow;
+    loadingPane.style.background = colors.bg;
+    loadingText.style.color = isLight(colors.bg) ? '#111827' : '#ffffff';
+    loadingSpinner.style.borderColor = shadowColor(colors.primary, 0.18);
+    loadingSpinner.style.borderTopColor = colors.primary;
 
     // Update overlay to match business branding
     var bgLight = isLight(colors.bg);
@@ -435,12 +439,11 @@
   function openChat(skipPostMessage) {
     chatOpen = true;
     btn.style.display = 'flex';
+    showChatContainer();
     if (iframeReady) {
-      container.style.display = 'block';
-      setTimeout(function() {
-        container.style.opacity = '1';
-        container.style.transform = 'translateY(0)';
-      }, 10);
+      hideLoadingPane();
+    } else {
+      showLoadingPane();
     }
     if (!skipPostMessage) {
       postToIframe({ type: 'chatflow-open' });
