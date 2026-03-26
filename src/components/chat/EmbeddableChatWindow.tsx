@@ -513,7 +513,21 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       return;
     }
 
-    // "AI answer" — send the selected question to AI
+    // "Sales collect name" — start sales flow by collecting name
+    if (option.nextStepId === "sales-collect-name") {
+      setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: `מעולה! 🎉 נשמח לעזור לך להצטרף ל${business.name}.\nמה השם שלך?`, sender: "bot" }]);
+      setCurrentStep({
+        id: "sales-collect-name",
+        messages: [],
+        options: [],
+        freeTextNextStepId: "sales-collect-phone",
+        freeTextPlaceholder: "הקלידו את שמכם ✍️",
+        collectField: "customer_name",
+      });
+      scrollToBottom();
+      return;
+    }
+
     if (option.nextStepId === "ai-answer") {
       setIsAiThinking(true);
       setIsTyping(true);
@@ -543,6 +557,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
             id: "ai-followup",
             messages: [],
             options: [
+              { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
               { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
               { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
               { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
@@ -618,12 +633,13 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       // Augment the start step with AI Q&A options so users can ask questions
       if (option.nextStepId === "start") {
         const aiOptions = [
+          { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
           { label: "יש לי שאלה ❓", nextStepId: "ai-ask-again", value: "ask_question" },
         ];
         const augmented: ChatStep = {
           ...nextStep,
           options: [
-            ...nextStep.options.filter(o => o.nextStepId !== "ai-ask-again"),
+            ...nextStep.options.filter(o => o.nextStepId !== "ai-ask-again" && o.nextStepId !== "sales-collect-name"),
             ...aiOptions,
           ],
         };
@@ -666,6 +682,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
                 id: "ai-followup",
                 messages: [],
                 options: [
+                  { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
                   { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
                   { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
                   { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
@@ -719,6 +736,62 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
           collectField: "customer_phone",
         });
         scrollToBottom();
+        return;
+      }
+      // Handle sales collection steps inline
+      if (currentStep.freeTextNextStepId === "sales-collect-phone") {
+        setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: "תודה! 📱 עכשיו הזינו את מספר הטלפון שלכם:", sender: "bot" }]);
+        setCurrentStep({
+          id: "sales-collect-phone",
+          messages: [],
+          options: [],
+          freeTextNextStepId: "sales-collect-email",
+          freeTextPlaceholder: "מספר טלפון 📱",
+          collectField: "customer_phone",
+        });
+        scrollToBottom();
+        return;
+      }
+      if (currentStep.freeTextNextStepId === "sales-collect-email") {
+        setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: "מעולה! 📧 ולבסוף, מה כתובת המייל שלכם?", sender: "bot" }]);
+        setCurrentStep({
+          id: "sales-collect-email",
+          messages: [],
+          options: [],
+          freeTextNextStepId: "sales-done",
+          freeTextPlaceholder: "כתובת מייל 📧",
+          collectField: "customer_email",
+        });
+        scrollToBottom();
+        return;
+      }
+      if (currentStep.freeTextNextStepId === "sales-done") {
+        setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: `🎉 תודה רבה! הפרטים שלכם נשמרו בהצלחה.\nצוות ${business.name} ייצור איתכם קשר בהקדם!`, sender: "bot" }]);
+        // Save lead with all collected data
+        const timeOnPage = Math.round((Date.now() - pageLoadTime.current) / 1000);
+        const chatHistory = [...messages, { id: `user-${Date.now()}`, text, sender: "user" as const }]
+          .map(m => ({ text: m.text, sender: m.sender }));
+        supabase.from("leads").insert({
+          business_id: business.id,
+          collected_data: { ...collected, [currentStep.collectField!]: text },
+          chat_history: chatHistory,
+          trigger_type: "chat",
+          time_on_page_seconds: timeOnPage,
+          source_url: window.location.href,
+        }).then(() => {});
+        setTimeout(() => {
+          setCurrentStep({
+            id: "sales-followup",
+            messages: [],
+            options: [
+              { label: "שלחו לי גם בוואטסאפ 📲", nextStepId: "whatsapp", value: "send_whatsapp" },
+              { label: "יש לי שאלה ❓", nextStepId: "ai-ask-again", value: "has_question" },
+              { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+            ],
+            collectField: "sales_followup",
+          });
+          scrollToBottom();
+        }, 300);
         return;
       }
       if (currentStep.freeTextNextStepId === "offer-done") {
@@ -786,6 +859,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
           id: "ai-followup",
           messages: [],
           options: [
+            { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
             { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
             { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
             { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
