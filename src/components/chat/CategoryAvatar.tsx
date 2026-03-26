@@ -177,34 +177,52 @@ interface CategoryAvatarProps {
   className?: string;
 }
 
-const CategoryAvatar = ({ businessType, variant = "default", size = 36, className = "" }: CategoryAvatarProps) => {
+const CategoryAvatar = ({ businessType, variant = "default", size = 44, className = "" }: CategoryAvatarProps) => {
   const avatarSrc = getAvatarUrl(businessType, variant);
 
   return (
     <motion.div
-      className={`rounded-full overflow-hidden shrink-0 ${className}`}
+      className={`rounded-full overflow-hidden shrink-0 relative ${className}`}
       style={{
         width: size,
         height: size,
-        boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-        border: "2px solid rgba(255,255,255,0.8)",
+        boxShadow: "0 4px 14px rgba(124, 58, 237, 0.25), 0 2px 6px rgba(0,0,0,0.2)",
+        border: "2.5px solid rgba(255,255,255,0.9)",
       }}
       animate={{
-        y: [0, -2, 0],
+        y: [0, -3, 0, -1, 0],
+        scale: [1, 1.03, 1, 1.01, 1],
+        rotate: [0, -1.5, 0, 1, 0],
       }}
       transition={{
-        duration: 3,
+        duration: 4,
         repeat: Infinity,
         ease: "easeInOut",
+        times: [0, 0.25, 0.5, 0.75, 1],
       }}
     >
+      {/* Subtle breathing glow ring */}
+      <motion.div
+        className="absolute inset-0 rounded-full"
+        style={{
+          boxShadow: "0 0 12px 3px rgba(124, 58, 237, 0.2)",
+        }}
+        animate={{
+          opacity: [0.3, 0.7, 0.3],
+        }}
+        transition={{
+          duration: 2.5,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
       <img
         src={avatarSrc}
         alt="נציג שירות"
         width={size}
         height={size}
         loading="lazy"
-        className="w-full h-full object-cover"
+        className="w-full h-full object-cover relative z-10"
       />
     </motion.div>
   );
