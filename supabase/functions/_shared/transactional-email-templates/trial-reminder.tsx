@@ -101,7 +101,7 @@ export const template = {
       ? `⏰ יום אחרון! תקופת הניסיון שלך ב-NXTCHAT מסתיימת היום`
       : `📅 נותרו ${data.daysLeft} ימים לתקופת הניסיון שלך ב-NXTCHAT`,
   displayName: 'תזכורת סיום ניסיון',
-  previewData: { customerName: 'ישראל', daysLeft: 7, planName: 'מתקדם', planPrice: '700' },
+  previewData: { customerName: 'ישראל', daysLeft: 7, planName: 'מתקדם', planPrice: '700', leadsUsed: 38, leadsLimit: 50 },
 } satisfies TemplateEntry
 
 const main = { backgroundColor: '#ffffff', fontFamily: "'Heebo', Arial, sans-serif" }
