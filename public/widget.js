@@ -237,22 +237,6 @@
     setTimeout(flushPendingIframeMessage, 120);
   });
 
-  window.addEventListener('message', function(e) {
-    if (e.data && e.data.type === 'chatflow-ready') {
-      iframeReady = true;
-      iframe.style.visibility = 'visible';
-      iframe.style.opacity = '1';
-      flushPendingIframeMessage();
-      if (chatOpen) {
-        container.style.display = 'block';
-        setTimeout(function() {
-          container.style.opacity = '1';
-          container.style.transform = 'translateY(0)';
-        }, 10);
-      }
-    }
-  });
-
   container.appendChild(iframe);
 
   // ── Exit Intent Overlay ──
