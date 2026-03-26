@@ -201,7 +201,7 @@ const BusinessEditor = () => {
         )}
       </div>
 
-      <Tabs defaultValue="settings" className="w-full">
+      <Tabs defaultValue="settings" className="w-full" onValueChange={setActiveTab}>
         <TabsList className="w-full grid grid-cols-4">
           <TabsTrigger value="settings" className="gap-1.5">
             <Settings className="w-4 h-4" /> הגדרות
