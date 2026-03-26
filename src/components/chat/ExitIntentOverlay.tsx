@@ -88,7 +88,7 @@ const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, c
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 400, damping: 15, delay: 0.15 }}
             >
-              <CategoryAvatar businessType={businessType} size={72} />
+              <CategoryAvatar businessType={businessType} size={88} emphasis="hero" />
             </motion.div>
 
             <motion.p
