@@ -210,6 +210,9 @@
   var iframeReady = false;
   var pendingIframeMessage = null;
   var widgetDataReady = false;
+  var chatReopenMode = 'every_visit';
+  var chatReopenDelayMinutes = 0;
+  var STORAGE_KEY = 'chatflow_closed_' + businessId;
 
   var loadingPane = document.createElement('div');
   loadingPane.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#111827;opacity:1;visibility:visible;transition:opacity 0.2s ease;z-index:2;';
@@ -378,7 +381,7 @@
   document.body.appendChild(overlay);
 
   // ── Fetch business data from API ──
-  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active,promotions,business_type,avatar_variant,avatar_display_mode', {
+  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active,promotions,business_type,avatar_variant,avatar_display_mode,chat_reopen_mode,chat_reopen_delay_minutes', {
     headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
   })
   .then(function(res) { return res.json(); })
@@ -417,6 +420,8 @@
     }
     applyColors();
     widgetDataReady = true;
+    chatReopenMode = biz.chat_reopen_mode || 'every_visit';
+    chatReopenDelayMinutes = biz.chat_reopen_delay_minutes || 0;
   })
   .catch(function() {
     applyColors();
@@ -433,7 +438,40 @@
 
   function canShowExitIntent() {
     if (chatOpen) return false;
+    if (!canReopenChat()) return false;
     return true;
+  }
+
+  function canReopenChat() {
+    if (chatReopenMode === 'every_visit') return true;
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return true;
+      var stored = JSON.parse(raw);
+      var closedAt = stored.closedAt || 0;
+      var now = Date.now();
+      if (chatReopenMode === 'once_per_session') {
+        return !stored.sessionClosed;
+      }
+      if (chatReopenMode === 'once_per_day') {
+        var oneDayMs = 24 * 60 * 60 * 1000;
+        return (now - closedAt) > oneDayMs;
+      }
+      if (chatReopenMode === 'delay_minutes') {
+        var delayMs = (chatReopenDelayMinutes || 5) * 60 * 1000;
+        return (now - closedAt) > delayMs;
+      }
+      if (chatReopenMode === 'never_after_close') {
+        return !stored.closedAt;
+      }
+    } catch (e) {}
+    return true;
+  }
+
+  function markChatClosed() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ closedAt: Date.now(), sessionClosed: true }));
+    } catch (e) {}
   }
 
   function openChat(skipPostMessage) {
@@ -453,6 +491,7 @@
 
   function closeChat() {
     chatOpen = false;
+    markChatClosed();
     container.style.opacity = '0';
     container.style.transform = 'translateY(20px)';
     setTimeout(function() { container.style.display = 'none'; }, 300);
@@ -474,7 +513,9 @@
   function hideExitOverlay() {
     overlay.style.opacity = '0';
     popup.style.transform = 'translateY(30px)';
-    setTimeout(function() { overlay.style.display = 'none'; }, 300);
+    setTimeout(function() {
+      overlay.style.display = 'none';
+    }, 300);
   }
 
   function markInteraction() {
