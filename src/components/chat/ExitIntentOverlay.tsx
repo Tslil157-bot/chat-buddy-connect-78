@@ -6,12 +6,22 @@ import { demoSiteContent, defaultDemoContent } from "@/data/demoSiteContent";
 import type { DemoSiteData } from "@/data/demoSiteContent";
 import type { ExitIntentEntryPoint } from "./ChatWindow";
 
+interface Promotion {
+  id: string;
+  title: string;
+  description: string;
+  emoji: string;
+  discount?: string;
+  active: boolean;
+}
+
 interface ExitIntentOverlayProps {
   businessType: BusinessType;
   onStartChat: (entryPoint: ExitIntentEntryPoint) => void;
   onDismiss?: () => void;
   customFlow?: ChatFlow;
   customContent?: DemoSiteData;
+  promotions?: Promotion[];
 }
 
 const ExitIntentOverlay = ({ businessType, onStartChat, onDismiss, customFlow, customContent }: ExitIntentOverlayProps) => {
