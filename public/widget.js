@@ -17,6 +17,7 @@
   var colors = { primary: '#7c3aed', secondary: '#ec4899', bg: '#ffffff', text: '#1f2937' };
   var logoUrl = '';
   var avatarSvg = '';
+  var realAvatarImgUrl = '';
   var bizName = '';
   var exitMsg = 'רגע לפני שעוזבים!';
 
