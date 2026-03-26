@@ -299,7 +299,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
         if (startStep) addBotMessages(startStep);
         return;
       }
-      const firstStep = exitIntentSteps.find(s => s.id === targetStepId) || exitIntentSteps[0];
+      const firstStep = exitIntentSteps[0];
       if (firstStep) addBotMessages(firstStep);
       return;
     }
