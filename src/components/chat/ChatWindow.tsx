@@ -171,6 +171,46 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     } else if (exitIntentEntry === "value") {
       startStep = flow.steps.find((s) => s.id === "start");
       if (startStep) addBotMessages(startStep);
+    } else if (exitIntentEntry === "offer") {
+      // Generate AI offer directly
+      setMessages([{ id: `bot-${Date.now()}`, text: "🎁 רגע, מכין לך הצעה מיוחדת...", sender: "bot" }]);
+      setIsTyping(true);
+      setIsAiThinking(true);
+      setCurrentStep(null);
+
+      supabase.functions.invoke("chat-ai", {
+        body: {
+          question: "צור הצעה מפתה ללקוח",
+          businessName: flow.businessName,
+          businessType: businessType,
+          mode: "offer",
+        },
+      }).then(({ data }) => {
+        const offer = data?.answer || "יש לנו הצעה מיוחדת בשבילך! דברו איתנו לפרטים 🎁";
+        setMessages((prev) => [...prev, { id: `offer-${Date.now()}`, text: offer, sender: "bot" }]);
+        scrollToBottom();
+        setTimeout(() => {
+          setIsTyping(false);
+          setCurrentStep({
+            id: "offer-followup",
+            messages: [],
+            options: [
+              { label: "מעוניין! שלחו לי בוואטסאפ 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+              { label: "יש לי שאלה לפני ❓", nextStepId: "ai-ask-again", value: "has_question" },
+              { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+            ],
+            collectField: "offer_response",
+          });
+          setIsAiThinking(false);
+          scrollToBottom();
+        }, 300);
+      }).catch((e) => {
+        console.error("AI offer error:", e);
+        setMessages((prev) => [...prev, { id: `offer-err-${Date.now()}`, text: "יש לנו הצעה מיוחדת! דברו איתנו בוואטסאפ לפרטים 🎁", sender: "bot" }]);
+        setIsTyping(false);
+        setIsAiThinking(false);
+        scrollToBottom();
+      });
     } else if (exitIntentEntry) {
       startStep = exitIntentSteps.find((step) => step.id === initialExitStepId);
       if (startStep) addBotMessages(startStep);
