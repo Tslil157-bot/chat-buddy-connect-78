@@ -57,10 +57,15 @@ const PromotionsEditor = ({ promotions, onChange }: PromotionsEditorProps) => {
       </p>
 
       {promotions.length === 0 && (
-        <div className="text-center py-8 text-muted-foreground border border-dashed border-border rounded-xl">
-          <Tag className="w-8 h-8 mx-auto mb-2 opacity-40" />
-          <p>אין מבצעים עדיין</p>
-          <p className="text-xs mt-1">הוסף מבצעים שיוצגו ללקוחות בצ'אט</p>
+        <div className="text-center py-8 border-2 border-dashed border-destructive/40 bg-destructive/5 rounded-xl">
+          <Tag className="w-8 h-8 mx-auto mb-2 text-destructive/60" />
+          <p className="font-bold text-destructive">חובה להוסיף לפחות הטבה אחת! ⚠️</p>
+          <p className="text-xs mt-1 text-muted-foreground">
+            ההטבה תוצג לגולשים שעומדים לעזוב את האתר שלך — זה מה שמגדיל המרות!
+          </p>
+          <Button onClick={addPromotion} size="sm" className="mt-3 gradient-cta text-primary-foreground">
+            <Plus className="w-4 h-4 ml-1" /> הוסף הטבה עכשיו
+          </Button>
         </div>
       )}
 

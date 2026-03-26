@@ -203,8 +203,11 @@ const BusinessEditor = () => {
           <TabsTrigger value="steps" className="gap-1.5">
             <MessageSquare className="w-4 h-4" /> שלבי שיחה
           </TabsTrigger>
-          <TabsTrigger value="promotions" className="gap-1.5">
+          <TabsTrigger value="promotions" className="gap-1.5 relative">
             <Tag className="w-4 h-4" /> מבצעים
+            {promotions.length === 0 && (
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-destructive rounded-full animate-pulse" />
+            )}
           </TabsTrigger>
           <TabsTrigger value="preview" className="gap-1.5">
             <Eye className="w-4 h-4" /> תצוגה מקדימה
