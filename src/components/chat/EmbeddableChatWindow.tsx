@@ -330,7 +330,8 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     if (hasInitialized.current) return;
     hasInitialized.current = true;
 
-    if (!isEmbeddedIframe) {
+    if (previewMode || !isEmbeddedIframe) {
+      setIsWidgetInitialized(true);
       startChat(false);
       return;
     }
@@ -339,7 +340,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       window.parent.postMessage({ type: "chatflow-ready" }, "*");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [business.id, isEmbeddedIframe]);
+  }, [business.id, isEmbeddedIframe, previewMode]);
 
   // Auto-scroll when options appear so user never needs to scroll manually
   useEffect(() => {
