@@ -246,7 +246,7 @@
     var bizType = biz.business_type || 'general';
     var bizVariant = biz.avatar_variant || 'default';
     var avatarFileName = bizVariant === 'default' ? bizType + '.png' : bizType + '-' + bizVariant + '.png';
-    var realAvatarUrl = baseUrl + '/src/assets/avatars/' + avatarFileName;
+    var realAvatarUrl = baseUrl + '/avatars/' + avatarFileName;
     var logoContainer = popup.querySelector('.cf-exit-logo');
     if (logoContainer && !logoUrl) {
       logoContainer.innerHTML = '<div class="cf-avatar-wrap" style="width:100px;height:100px;border-radius:999px;position:relative;display:flex;align-items:center;justify-content:center;animation:cf-avatar-float 3.2s ease-in-out infinite;overflow:visible;">' +
