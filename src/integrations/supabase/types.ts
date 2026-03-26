@@ -50,6 +50,7 @@ export type Database = {
       businesses: {
         Row: {
           ai_context: string
+          avatar_display_mode: string
           avatar_variant: string
           background_color: string
           business_type: string
@@ -72,6 +73,7 @@ export type Database = {
         }
         Insert: {
           ai_context?: string
+          avatar_display_mode?: string
           avatar_variant?: string
           background_color?: string
           business_type?: string
@@ -94,6 +96,7 @@ export type Database = {
         }
         Update: {
           ai_context?: string
+          avatar_display_mode?: string
           avatar_variant?: string
           background_color?: string
           business_type?: string

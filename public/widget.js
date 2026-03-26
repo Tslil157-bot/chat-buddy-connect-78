@@ -256,7 +256,7 @@
   document.body.appendChild(overlay);
 
   // ── Fetch business data from API ──
-  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active,promotions,business_type,avatar_variant', {
+  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active,promotions,business_type,avatar_variant,avatar_display_mode', {
     headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
   })
   .then(function(res) { return res.json(); })
@@ -272,7 +272,7 @@
     colors.secondary = biz.secondary_color || colors.secondary;
     colors.bg = biz.background_color || colors.bg;
     colors.text = biz.text_color || colors.text;
-    logoUrl = biz.logo_url || '';
+    logoUrl = (biz.avatar_display_mode !== 'avatar' && biz.logo_url) ? biz.logo_url : '';
     bizName = biz.name || '';
     if (biz.exit_intent_message) {
       exitMsg = biz.exit_intent_message;

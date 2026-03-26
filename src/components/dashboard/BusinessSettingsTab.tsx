@@ -78,6 +78,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
   const [siteUrl, setSiteUrl] = useState("");
   const [importing, setImporting] = useState(false);
   const [avatarVariant, setAvatarVariant] = useState((business as any).avatar_variant || "default");
+  const [avatarDisplayMode, setAvatarDisplayMode] = useState<"logo" | "avatar">((business as any).avatar_display_mode || "avatar");
   const [aiContext, setAiContext] = useState((business as any).ai_context || "");
   const [serverFoundFields, setServerFoundFields] = useState<string[] | null>(null);
 
@@ -160,7 +161,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       setWelcomeMsg(newWelcome);
       setExitMsg(newExit);
       setIdleMsg(newIdle);
-      if (data.logo_url) setLogoPreview(data.logo_url);
+      if (data.logo_url) { setLogoPreview(data.logo_url); setAvatarDisplayMode("logo"); }
 
       // Apply knowledge
       let newContext = aiContext;
@@ -247,6 +248,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       idle_reminder_message: idleMsg,
       logo_url: logoUrl,
       avatar_variant: avatarVariant,
+      avatar_display_mode: avatarDisplayMode,
       ai_context: aiContext,
     };
 
@@ -323,9 +325,13 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
         </p>
 
         <div className="flex items-start gap-6">
-          <div className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${
-            logoPreview ? "border-primary bg-primary/5" : "border-dashed border-border"
-          }`}>
+          <button
+            type="button"
+            onClick={() => setAvatarDisplayMode("logo")}
+            className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all cursor-pointer ${
+              avatarDisplayMode === "logo" ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
+            }`}
+          >
             <span className="text-xs font-semibold text-muted-foreground mb-1">אפשרות 1 — לוגו</span>
             {logoPreview ? (
               <img src={logoPreview} alt="Logo" className="w-20 h-20 rounded-2xl object-cover border border-border shadow-sm" />
@@ -334,14 +340,14 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
                 <Upload className="w-6 h-6 text-muted-foreground" />
               </div>
             )}
-            <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-sm font-medium">
+            <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-sm font-medium" onClick={(e) => e.stopPropagation()}>
               <Upload className="w-4 h-4" /> העלה לוגו
-              <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
+              <input type="file" accept="image/*" onChange={(e) => { handleLogoChange(e); setAvatarDisplayMode("logo"); }} className="hidden" />
             </label>
-            {logoPreview && (
-              <span className="text-[10px] text-primary font-bold">✓ לוגו נבחר</span>
+            {avatarDisplayMode === "logo" && (
+              <span className="text-[10px] text-primary font-bold">✓ לוגו פעיל</span>
             )}
-          </div>
+          </button>
 
           <div className="flex flex-col items-center gap-1 pt-8">
             <div className="w-px h-8 bg-border" />
@@ -349,20 +355,23 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
             <div className="w-px h-8 bg-border" />
           </div>
 
-          <div className={`flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all ${
-            !logoPreview ? "border-primary bg-primary/5" : "border-border"
-          }`}>
+          <button
+            type="button"
+            onClick={() => setAvatarDisplayMode("avatar")}
+            className={`flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all cursor-pointer ${
+              avatarDisplayMode === "avatar" ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
+            }`}
+          >
             <span className="text-xs font-semibold text-muted-foreground mb-1">אפשרות 2 — בחר אווטאר</span>
             
             <div className="flex flex-wrap justify-center gap-3">
               {getVariantsForType(business.business_type).map(({ key, label, src }) => {
                 const isSelected = avatarVariant === key;
                 return (
-                  <button
+                  <div
                     key={key}
-                    type="button"
-                    onClick={() => setAvatarVariant(key)}
-                    className={`group relative flex flex-col items-center gap-1.5 p-2 rounded-xl transition-all ${
+                    onClick={(e) => { e.stopPropagation(); setAvatarVariant(key); setAvatarDisplayMode("avatar"); }}
+                    className={`group relative flex flex-col items-center gap-1.5 p-2 rounded-xl transition-all cursor-pointer ${
                       isSelected
                         ? "ring-2 ring-primary bg-primary/10 scale-105"
                         : "hover:bg-muted/80 hover:scale-105"
@@ -384,15 +393,15 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
                         <Check className="w-3 h-3 text-primary-foreground" />
                       </div>
                     )}
-                  </button>
+                  </div>
                 );
               })}
             </div>
 
-            {!logoPreview && (
+            {avatarDisplayMode === "avatar" && (
               <span className="text-[10px] text-primary font-bold">✓ אווטאר פעיל</span>
             )}
-          </div>
+          </button>
         </div>
       </div>
 
