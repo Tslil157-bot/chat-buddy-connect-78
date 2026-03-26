@@ -388,6 +388,10 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
   }, []); // no deps — handler uses ref
 
   useEffect(() => {
+    setLogoLoadFailed(false);
+  }, [business.logo_url, business.id, (business as any).avatar_display_mode]);
+
+  useEffect(() => {
     return () => {
       scrollTimeoutsRef.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
     };
