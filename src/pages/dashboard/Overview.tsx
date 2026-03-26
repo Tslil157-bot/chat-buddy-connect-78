@@ -64,7 +64,25 @@ const Overview = () => {
           .in("business_id", bizList.map(b => b.id))
           .order("created_at", { ascending: true });
         setLeads(leadsData || []);
+
+        // Count leads this calendar month
+        const monthStart = new Date();
+        monthStart.setDate(1);
+        monthStart.setHours(0, 0, 0, 0);
+        const thisMonthLeads = (leadsData || []).filter(
+          l => new Date(l.created_at) >= monthStart
+        ).length;
+        setMonthlyLeadCount(thisMonthLeads);
       }
+
+      // Fetch subscription
+      const { data: subData } = await supabase
+        .from("subscriptions")
+        .select("plan, status, trial_end_date")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      setSubscription(subData);
+
       setLoading(false);
     };
     fetchData();
