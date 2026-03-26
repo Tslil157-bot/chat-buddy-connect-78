@@ -633,6 +633,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       // Augment the start step with AI Q&A options so users can ask questions
       if (option.nextStepId === "start") {
         const aiOptions = [
+          { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
           { label: "יש לי שאלה ❓", nextStepId: "ai-ask-again", value: "ask_question" },
         ];
         const augmented: ChatStep = {
