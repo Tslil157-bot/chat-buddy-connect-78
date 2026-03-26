@@ -137,6 +137,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     })) || [];
   }, [business.chat_steps, business.business_type, fallbackFlow]);
 
+  const isEmbeddedIframe = useMemo(() => window.self !== window.top, []);
   const [messages, setMessages] = useState<Message[]>([]);
   const [currentStep, setCurrentStep] = useState<ChatStep | null>(null);
   const [isTyping, setIsTyping] = useState(false);
@@ -145,6 +146,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   const [freeTextValue, setFreeTextValue] = useState("");
   const [isAiThinking, setIsAiThinking] = useState(false);
   const [showAlwaysInput, setShowAlwaysInput] = useState(true);
+  const [isWidgetInitialized, setIsWidgetInitialized] = useState(!isEmbeddedIframe);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pageLoadTime = useRef(Date.now());
   const scrollTimeoutsRef = useRef<number[]>([]);
@@ -318,8 +320,15 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   }, [business, steps, exitIntentSteps, addBotMessages, scrollToBottom]);
 
   useEffect(() => {
-    startChat(false);
-  }, [business.id, startChat]);
+    if (!isEmbeddedIframe) {
+      startChat(false);
+      return;
+    }
+
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: "chatflow-ready" }, "*");
+    }
+  }, [business.id, startChat, isEmbeddedIframe]);
 
   // Auto-scroll when options appear so user never needs to scroll manually
   useEffect(() => {
@@ -328,11 +337,19 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     }
   }, [currentStep, isTyping, scrollToBottom]);
 
-  // Listen for exit-intent message from parent widget
+  // Listen for parent widget commands
   useEffect(() => {
     const handler = (e: MessageEvent) => {
+      if (e.data?.type === "chatflow-open") {
+        setTriggerType("chat");
+        setIsWidgetInitialized(true);
+        startChat(false);
+        return;
+      }
+
       if (e.data?.type === "chatflow-exit-intent") {
         setTriggerType("exit_intent");
+        setIsWidgetInitialized(true);
         if (e.data.timeOnPage) {
           pageLoadTime.current = Date.now() - (e.data.timeOnPage * 1000);
         }
@@ -640,6 +657,10 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       scrollToBottom();
     }
   }, [freeTextValue, currentStep, exitIntentSteps, steps, addBotMessages, scrollToBottom, messages, business]);
+
+  if (!isWidgetInitialized) {
+    return <div className="h-full w-full" style={{ background: business.background_color }} />;
+  }
 
   return (
     <div
