@@ -32,6 +32,7 @@ const BusinessEditor = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [chatSteps, setChatSteps] = useState<ChatStep[]>([]);
+  const [activeTab, setActiveTab] = useState("settings");
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [liveColors, setLiveColors] = useState<{ primary_color: string; secondary_color: string; background_color: string; text_color: string } | null>(null);
   const [categoryLabel, setCategoryLabel] = useState<string>("");
