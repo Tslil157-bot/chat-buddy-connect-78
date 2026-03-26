@@ -1,0 +1,104 @@
+import * as React from 'npm:react@18.3.1'
+import {
+  Body, Container, Head, Heading, Html, Preview, Text, Button, Hr, Section,
+} from 'npm:@react-email/components@0.0.22'
+import type { TemplateEntry } from './registry.ts'
+
+const SITE_NAME = "NXTCHAT"
+
+interface TrialReminderProps {
+  customerName?: string
+  daysLeft?: number
+  planName?: string
+  planPrice?: string
+  upgradeUrl?: string
+}
+
+const TrialReminderEmail = ({ customerName, daysLeft, planName, planPrice, upgradeUrl }: TrialReminderProps) => {
+  const urgency = daysLeft === 1 ? 'אחרון' : daysLeft === 3 ? 'אחרונים' : '';
+  const greeting = customerName ? `שלום ${customerName}` : 'שלום';
+  
+  return (
+    <Html lang="he" dir="rtl">
+      <Head />
+      <Preview>
+        {daysLeft === 1
+          ? `⏰ יום אחרון לתקופת הניסיון שלך ב-${SITE_NAME}!`
+          : `נותרו ${daysLeft} ימים לתקופת הניסיון שלך ב-${SITE_NAME}`}
+      </Preview>
+      <Body style={main}>
+        <Container style={container}>
+          <Section style={headerSection}>
+            <Heading style={logo}>{SITE_NAME}</Heading>
+          </Section>
+          
+          <Heading style={h1}>
+            {daysLeft === 1
+              ? '⏰ יום אחרון לתקופת הניסיון!'
+              : daysLeft === 3
+                ? '⚡ נותרו 3 ימים אחרונים!'
+                : `📅 נותרו ${daysLeft} ימים לתקופת הניסיון`}
+          </Heading>
+          
+          <Text style={text}>
+            {greeting},
+          </Text>
+          
+          <Text style={text}>
+            {daysLeft === 1
+              ? 'היום הוא היום האחרון של תקופת הניסיון שלך. כדי להמשיך ליהנות מהשירות ללא הפסקה, שדרג את החבילה שלך עכשיו.'
+              : `נותרו ${daysLeft} ימים לתקופת הניסיון החינמית שלך. כדי להמשיך ליהנות מכל היתרונות, מומלץ לשדרג בהקדם.`}
+          </Text>
+
+          {planName && (
+            <Section style={planBox}>
+              <Text style={planTitle}>החבילה שבחרת: {planName}</Text>
+              {planPrice && <Text style={planPriceStyle}>₪{planPrice}/חודש</Text>}
+            </Section>
+          )}
+
+          <Section style={ctaSection}>
+            <Button style={ctaButton} href={upgradeUrl || 'https://chat-buddy-connect-78.lovable.app/upgrade'}>
+              🚀 שדרג עכשיו
+            </Button>
+          </Section>
+
+          <Text style={subText}>
+            אם לא תשדרג, הצ'אט החכם באתר שלך יופסק בסיום תקופת הניסיון.
+          </Text>
+
+          <Hr style={hr} />
+          
+          <Text style={footer}>
+            בברכה, צוות {SITE_NAME}
+          </Text>
+        </Container>
+      </Body>
+    </Html>
+  )
+}
+
+export const template = {
+  component: TrialReminderEmail,
+  subject: (data: Record<string, any>) => 
+    data.daysLeft === 1
+      ? `⏰ יום אחרון! תקופת הניסיון שלך ב-NXTCHAT מסתיימת היום`
+      : `📅 נותרו ${data.daysLeft} ימים לתקופת הניסיון שלך ב-NXTCHAT`,
+  displayName: 'תזכורת סיום ניסיון',
+  previewData: { customerName: 'ישראל', daysLeft: 7, planName: 'מתקדם', planPrice: '700' },
+} satisfies TemplateEntry
+
+const main = { backgroundColor: '#ffffff', fontFamily: "'Heebo', Arial, sans-serif" }
+const container = { padding: '30px 25px', maxWidth: '520px', margin: '0 auto' }
+const headerSection = { textAlign: 'center' as const, marginBottom: '24px' }
+const logo = { fontSize: '28px', fontWeight: '900', color: '#7c3aed', margin: '0' }
+const h1 = { fontSize: '22px', fontWeight: '800', color: '#1a1a2e', margin: '0 0 20px', textAlign: 'center' as const }
+const text = { fontSize: '15px', color: '#444444', lineHeight: '1.7', margin: '0 0 16px' }
+const planBox = { backgroundColor: '#f5f3ff', borderRadius: '12px', padding: '16px 20px', margin: '20px 0', textAlign: 'center' as const }
+const planTitle = { fontSize: '16px', fontWeight: '700', color: '#7c3aed', margin: '0 0 4px' }
+const planPriceStyle = { fontSize: '28px', fontWeight: '900', color: '#1a1a2e', margin: '0' }
+const ctaSection = { textAlign: 'center' as const, margin: '28px 0' }
+const ctaButton = { backgroundColor: '#7c3aed', color: '#ffffff', padding: '14px 32px', borderRadius: '12px', fontSize: '16px', fontWeight: '700', textDecoration: 'none' }
+const subText = { fontSize: '13px', color: '#888888', lineHeight: '1.5', margin: '0 0 20px', textAlign: 'center' as const }
+const hr = { borderColor: '#eeeeee', margin: '20px 0' }
+const footer = { fontSize: '12px', color: '#999999', margin: '0', textAlign: 'center' as const }

@@ -6,6 +6,18 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+const planLabels: Record<string, string> = {
+  basic: "בסיסי",
+  pro: "מתקדם",
+  premium: "פרימיום",
+};
+
+const planPrices: Record<string, string> = {
+  basic: "500",
+  pro: "700",
+  premium: "1,000",
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -17,21 +29,46 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const now = new Date();
+    const results = { reminders_7: 0, reminders_3: 0, reminders_1: 0, expired: 0, deactivated: 0, reactivated: 0 };
 
-    // Find trials expiring in 5 days (day 25 reminder)
-    const reminderDate = new Date(now);
-    reminderDate.setDate(reminderDate.getDate() + 5);
-    const reminderDateStr = reminderDate.toISOString().split("T")[0];
+    // Send reminders at 7, 3, and 1 days before trial end
+    for (const daysLeft of [7, 3, 1]) {
+      const targetDate = new Date(now);
+      targetDate.setDate(targetDate.getDate() + daysLeft);
+      const dateStr = targetDate.toISOString().split("T")[0];
 
-    const { data: reminderSubs } = await supabase
-      .from("subscriptions")
-      .select("*")
-      .eq("status", "trial")
-      .gte("trial_end_date", `${reminderDateStr}T00:00:00`)
-      .lt("trial_end_date", `${reminderDateStr}T23:59:59`);
+      const { data: reminderSubs } = await supabase
+        .from("subscriptions")
+        .select("*")
+        .eq("status", "trial")
+        .gte("trial_end_date", `${dateStr}T00:00:00`)
+        .lt("trial_end_date", `${dateStr}T23:59:59`);
 
-    for (const sub of reminderSubs || []) {
-      console.log(`Day 25 reminder for: ${sub.customer_email}`);
+      for (const sub of reminderSubs || []) {
+        try {
+          await supabase.functions.invoke("send-transactional-email", {
+            body: {
+              templateName: "trial-reminder",
+              recipientEmail: sub.customer_email,
+              idempotencyKey: `trial-reminder-${sub.id}-${daysLeft}d`,
+              templateData: {
+                customerName: sub.customer_name,
+                daysLeft,
+                planName: planLabels[sub.plan] || sub.plan,
+                planPrice: planPrices[sub.plan] || "500",
+                upgradeUrl: "https://chat-buddy-connect-78.lovable.app/upgrade",
+              },
+            },
+          });
+          console.log(`Sent ${daysLeft}-day reminder to ${sub.customer_email}`);
+        } catch (e) {
+          console.error(`Failed to send reminder to ${sub.customer_email}:`, e);
+        }
+      }
+
+      if (daysLeft === 7) results.reminders_7 = reminderSubs?.length || 0;
+      if (daysLeft === 3) results.reminders_3 = reminderSubs?.length || 0;
+      if (daysLeft === 1) results.reminders_1 = reminderSubs?.length || 0;
     }
 
     // Find expired trials (past trial_end_date)
@@ -41,26 +78,23 @@ Deno.serve(async (req) => {
       .eq("status", "trial")
       .lt("trial_end_date", now.toISOString());
 
-    let deactivatedCount = 0;
-
     for (const sub of expiredSubs || []) {
-      // Mark subscription as expired
       await supabase
         .from("subscriptions")
         .update({ status: "expired" })
         .eq("id", sub.id);
 
-      // Deactivate the associated business so the chat widget stops working
       if (sub.business_id) {
         await supabase
           .from("businesses")
           .update({ is_active: false })
           .eq("id", sub.business_id);
-        deactivatedCount++;
+        results.deactivated++;
       }
 
       console.log(`Trial expired & business deactivated for: ${sub.customer_email}`);
     }
+    results.expired = expiredSubs?.length || 0;
 
     // Reactivate businesses whose subscription became 'active' (paid)
     const { data: activeSubs } = await supabase
@@ -69,10 +103,7 @@ Deno.serve(async (req) => {
       .eq("status", "active")
       .not("business_id", "is", null);
 
-    let reactivatedCount = 0;
-
     for (const sub of activeSubs || []) {
-      // Check if the business is currently inactive — reactivate it
       const { data: biz } = await supabase
         .from("businesses")
         .select("is_active")
@@ -84,20 +115,14 @@ Deno.serve(async (req) => {
           .from("businesses")
           .update({ is_active: true })
           .eq("id", sub.business_id);
-        reactivatedCount++;
+        results.reactivated++;
         console.log(`Business reactivated for paid subscription: ${sub.customer_email}`);
       }
     }
 
-    return new Response(
-      JSON.stringify({
-        reminders_sent: reminderSubs?.length || 0,
-        expired: expiredSubs?.length || 0,
-        deactivated: deactivatedCount,
-        reactivated: reactivatedCount,
-      }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify(results), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   } catch (error) {
     console.error("Error:", error);
     return new Response(JSON.stringify({ error: error.message }), {

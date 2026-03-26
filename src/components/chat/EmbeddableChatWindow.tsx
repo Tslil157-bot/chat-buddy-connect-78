@@ -148,6 +148,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
   const [isAiThinking, setIsAiThinking] = useState(false);
   const [showAlwaysInput, setShowAlwaysInput] = useState(true);
   const [logoLoadFailed, setLogoLoadFailed] = useState(false);
+  const [leadLimitReached, setLeadLimitReached] = useState(false);
   const [isWidgetInitialized, setIsWidgetInitialized] = useState(previewMode || !isEmbeddedIframe);
   const [isVisualReady, setIsVisualReady] = useState(previewMode || !isEmbeddedIframe);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -436,6 +437,17 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     setLogoLoadFailed(false);
   }, [business.logo_url, business.id, (business as any).avatar_display_mode]);
 
+  // Check lead limit on mount
+  useEffect(() => {
+    supabase.rpc("check_business_lead_limit", { p_business_id: business.id })
+      .then(({ data }) => {
+        const result = data as any;
+        if (result && !result.allowed) {
+          setLeadLimitReached(true);
+        }
+      });
+  }, [business.id]);
+
   useEffect(() => {
     return () => {
       scrollTimeoutsRef.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
@@ -466,17 +478,19 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       const waUrl = `https://wa.me/${business.whatsapp_number}?text=${encodeURIComponent(`שלום, אני מעוניין/ת בשירות מ${business.name}.${summary}`)}`;
 
       // Save lead FIRST, then open WhatsApp (fixes mobile where page navigates away)
-      try {
-        await supabase.from("leads").insert({
-          business_id: business.id,
-          collected_data: nextCollected,
-          source_url: window.location.href,
-          trigger_type: triggerType,
-          time_on_page_seconds: timeOnPage,
-          chat_history: chatHistory,
-        } as any);
-      } catch (e) {
-        console.error("Lead insert error:", e);
+      if (!leadLimitReached) {
+        try {
+          await supabase.from("leads").insert({
+            business_id: business.id,
+            collected_data: nextCollected,
+            source_url: window.location.href,
+            trigger_type: triggerType,
+            time_on_page_seconds: timeOnPage,
+            chat_history: chatHistory,
+          } as any);
+        } catch (e) {
+          console.error("Lead insert error:", e);
+        }
       }
       window.open(waUrl, "_blank");
       return;
