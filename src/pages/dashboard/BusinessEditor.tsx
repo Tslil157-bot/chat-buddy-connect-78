@@ -196,19 +196,6 @@ const BusinessEditor = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={loadDefaults} variant="outline" size="sm" disabled={regenerating}>
-            {regenerating ? (
-              <>
-                <Loader2 className="w-4 h-4 ml-1 animate-spin" />
-                מייצר מחדש...
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-4 h-4 ml-1" />
-                טען ברירת מחדל
-              </>
-            )}
-          </Button>
           <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground">
             <Save className="w-4 h-4 ml-2" />
             {saving ? "שומר..." : "שמור שינויים"}
