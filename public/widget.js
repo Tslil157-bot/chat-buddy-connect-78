@@ -16,6 +16,7 @@
 
   var colors = { primary: '#7c3aed', secondary: '#ec4899', bg: '#ffffff', text: '#1f2937' };
   var logoUrl = '';
+  var avatarSvg = '';
   var bizName = '';
   var exitMsg = 'רגע לפני שעוזבים!';
 
@@ -30,6 +31,28 @@
   function isLight(hex) {
     var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
     return (r*299+g*587+b*114)/1000 > 128;
+  }
+
+  function svgDataUri(svg) {
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  }
+
+  function buildAvatarSvg() {
+    var initials = (bizName || 'CF').trim().slice(0, 2).toUpperCase();
+    return svgDataUri(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176">' +
+        '<defs>' +
+          '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="' + colors.primary + '" />' +
+            '<stop offset="100%" stop-color="' + colors.secondary + '" />' +
+          '</linearGradient>' +
+        '</defs>' +
+        '<circle cx="88" cy="88" r="84" fill="url(#g)" />' +
+        '<circle cx="88" cy="70" r="26" fill="rgba(255,255,255,0.95)" />' +
+        '<path d="M40 144c8-27 30-42 48-42s40 15 48 42" fill="rgba(255,255,255,0.95)" />' +
+        '<text x="88" y="162" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="rgba(255,255,255,0.92)">' + initials + '</text>' +
+      '</svg>'
+    );
   }
 
   function applyColors() {
@@ -83,12 +106,15 @@
   function updateOverlayLogo() {
     var logoContainer = popup.querySelector('.cf-exit-logo');
     if (!logoContainer) return;
+    avatarSvg = buildAvatarSvg();
     if (logoUrl) {
       logoContainer.innerHTML = '<div style="width:72px;height:72px;border-radius:18px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.12);border:3px solid ' + colors.primary + '25;background:' + colors.bg + ';display:flex;align-items:center;justify-content:center;">' +
         '<img src="' + logoUrl + '" style="width:100%;height:100%;object-fit:contain;padding:6px;" /></div>';
     } else {
-      logoContainer.innerHTML = '<div style="width:72px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:' + makeGradient(colors.primary, colors.secondary) + ';box-shadow:0 8px 30px ' + shadowColor(colors.primary, 0.4) + ';">' +
-        '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>';
+      logoContainer.innerHTML = '<div class="cf-avatar-wrap" style="width:88px;height:88px;border-radius:999px;position:relative;display:flex;align-items:center;justify-content:center;animation:cf-avatar-float 3.2s ease-in-out infinite;box-shadow:0 14px 34px ' + shadowColor(colors.primary, 0.35) + ',0 8px 18px rgba(0,0,0,0.18);border:3px solid rgba(255,255,255,0.95);overflow:hidden;background:' + colors.bg + ';">' +
+        '<div style="position:absolute;inset:-2px;border-radius:999px;background:' + makeGradient(colors.primary, colors.secondary) + ';opacity:0.18;filter:blur(12px);animation:cf-avatar-glow 1.9s ease-in-out infinite;"></div>' +
+        '<img src="' + avatarSvg + '" alt="נציג שירות" style="position:relative;z-index:1;width:100%;height:100%;object-fit:cover;" />' +
+      '</div>';
     }
   }
 
@@ -116,6 +142,10 @@
   overlay.id = 'chatflow-exit-overlay';
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:100000;display:none;align-items:center;justify-content:center;opacity:0;transition:opacity 0.3s;';
 
+  var styleTag = document.createElement('style');
+  styleTag.textContent = '@keyframes cf-avatar-float{0%{transform:translateY(0) scale(1) rotate(0deg)}25%{transform:translateY(-6px) scale(1.07) rotate(-2.5deg)}50%{transform:translateY(0) scale(1) rotate(0deg)}75%{transform:translateY(-3px) scale(1.03) rotate(2deg)}100%{transform:translateY(0) scale(1) rotate(0deg)}}@keyframes cf-avatar-glow{0%{opacity:.35;transform:scale(.96)}50%{opacity:.95;transform:scale(1.08)}100%{opacity:.35;transform:scale(.96)}}';
+  document.head.appendChild(styleTag);
+
   var popup = document.createElement('div');
   popup.style.cssText = 'background:white;border-radius:24px;padding:36px 28px 28px;max-width:360px;width:90%;text-align:center;position:relative;box-shadow:0 25px 60px rgba(0,0,0,0.3);transform:translateY(30px);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);direction:rtl;overflow:hidden;';
 
@@ -134,7 +164,10 @@
   var logoDiv = document.createElement('div');
   logoDiv.className = 'cf-exit-logo';
   logoDiv.style.cssText = 'margin-bottom:16px;display:flex;justify-content:center;';
-  logoDiv.innerHTML = '<div style="width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7c3aed,#ec4899);"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>';
+  logoDiv.innerHTML = '<div class="cf-avatar-wrap" style="width:88px;height:88px;border-radius:999px;position:relative;display:flex;align-items:center;justify-content:center;animation:cf-avatar-float 3.2s ease-in-out infinite;box-shadow:0 14px 34px rgba(124,58,237,0.35),0 8px 18px rgba(0,0,0,0.18);border:3px solid rgba(255,255,255,0.95);overflow:hidden;background:#fff;">' +
+    '<div style="position:absolute;inset:-2px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#ec4899);opacity:0.18;filter:blur(12px);animation:cf-avatar-glow 1.9s ease-in-out infinite;"></div>' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 176 176" style="position:relative;z-index:1"><defs><linearGradient id="cf-default-avatar" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed" /><stop offset="100%" stop-color="#ec4899" /></linearGradient></defs><circle cx="88" cy="88" r="84" fill="url(#cf-default-avatar)" /><circle cx="88" cy="70" r="26" fill="rgba(255,255,255,0.95)" /><path d="M40 144c8-27 30-42 48-42s40 15 48 42" fill="rgba(255,255,255,0.95)" /></svg>' +
+  '</div>';
 
   var titleEl = document.createElement('h3');
   titleEl.className = 'cf-exit-title';
