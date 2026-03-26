@@ -16,7 +16,7 @@ interface TrialReminderProps {
   leadsLimit?: number
 }
 
-const TrialReminderEmail = ({ customerName, daysLeft, planName, planPrice, upgradeUrl }: TrialReminderProps) => {
+const TrialReminderEmail = ({ customerName, daysLeft, planName, planPrice, upgradeUrl, leadsUsed, leadsLimit }: TrialReminderProps) => {
   const urgency = daysLeft === 1 ? 'אחרון' : daysLeft === 3 ? 'אחרונים' : '';
   const greeting = customerName ? `שלום ${customerName}` : 'שלום';
   
