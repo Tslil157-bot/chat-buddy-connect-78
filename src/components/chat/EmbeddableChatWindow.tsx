@@ -245,19 +245,23 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
           },
         }).then(({ data }) => {
           const offer = data?.answer || "יש לנו הצעה מיוחדת בשבילך! דברו איתנו לפרטים 🎁";
-          setMessages((prev) => [...prev, { id: `offer-${Date.now()}`, text: offer, sender: "bot" }]);
+          // Find active promotion to show coupon/code
+          const promos = (business.promotions as any[]) || [];
+          const activePromo = promos.find((p: any) => p.active);
+          const couponMsg = activePromo?.discount
+            ? `\n\n🎟️ קוד ההטבה שלך: **${activePromo.discount}**\nהזינו אותו בעת ההזמנה כדי לממש!`
+            : "";
+          setMessages((prev) => [...prev, { id: `offer-${Date.now()}`, text: offer + couponMsg, sender: "bot" }]);
           scrollToBottom();
           setTimeout(() => {
             setIsTyping(false);
             setCurrentStep({
-              id: "offer-followup",
+              id: "offer-collect-name",
               messages: [],
-              options: [
-                { label: "מעוניין! שלחו לי בוואטסאפ 📲", nextStepId: "whatsapp", value: "accepted_offer" },
-                { label: "יש לי שאלה לפני ❓", nextStepId: "ai-ask-again", value: "has_question" },
-                { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
-              ],
-              collectField: "offer_response",
+              options: [],
+              freeTextNextStepId: "offer-collect-phone",
+              freeTextPlaceholder: "הזינו את שמכם כדי לממש את ההטבה ✍️",
+              collectField: "customer_name",
             });
             setIsAiThinking(false);
             scrollToBottom();
