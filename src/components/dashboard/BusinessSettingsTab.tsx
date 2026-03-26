@@ -248,6 +248,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       idle_reminder_message: idleMsg,
       logo_url: logoUrl,
       avatar_variant: avatarVariant,
+      avatar_display_mode: avatarDisplayMode,
       ai_context: aiContext,
     };
 
