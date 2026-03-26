@@ -299,12 +299,15 @@ const BusinessDemo = () => {
           customContent={isCustom ? content : undefined}
         />
       )}
-      <ChatWidget
-        businessType={businessType}
-        defaultOpen={exitShown}
-        customFlow={isCustom ? flow : undefined}
-        exitIntentEntry={exitShown ? exitEntryPoint : undefined}
-      />
+      {exitShown && (
+        <ChatWidget
+          businessType={businessType}
+          defaultOpen={true}
+          hideLauncher={true}
+          customFlow={isCustom ? flow : undefined}
+          exitIntentEntry={exitEntryPoint}
+        />
+      )}
 
       {/* Header */}
       <header className="relative pt-14 overflow-hidden">
