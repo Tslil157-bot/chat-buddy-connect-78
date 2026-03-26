@@ -718,7 +718,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
               style={{ background: headerBadgeBg, color: headerTextColor, boxShadow: "0 2px 8px rgba(0,0,0,0.15)" }}
             >
               <Sparkles className="w-3 h-3" />
-              יועץ AI
+              צ'אט חכם AI
             </span>
           </div>
           <div className="text-sm font-semibold flex items-center gap-1.5 mt-0.5" style={{ color: headerSubTextColor, textShadow: headerTextShadow }}>
