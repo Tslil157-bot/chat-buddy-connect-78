@@ -267,6 +267,17 @@
   // ── State ──
   var chatOpen = false;
   var exitShown = false;
+  var pageLoadTimestamp = Date.now();
+  var hasUserInteracted = false;
+  var minExitIntentDelayMs = 8000;
+  var minScrollBeforeExitIntent = 120;
+
+  function canShowExitIntent() {
+    if (exitShown || chatOpen) return false;
+    if (Date.now() - pageLoadTimestamp < minExitIntentDelayMs) return false;
+    if (!hasUserInteracted) return false;
+    return true;
+  }
 
   function openChat() {
     chatOpen = true;
@@ -292,7 +303,7 @@
   }
 
   function showExitOverlay() {
-    if (exitShown || chatOpen) return;
+    if (!canShowExitIntent()) return;
     exitShown = true;
     overlay.style.display = 'flex';
     setTimeout(function() {
@@ -307,12 +318,23 @@
     setTimeout(function() { overlay.style.display = 'none'; }, 300);
   }
 
-  var pageLoadTimestamp = Date.now();
   window.addEventListener('message', function(event) {
     if (event.data && event.data.type === 'chatflow-ready') {
       iframe.style.opacity = '1';
     }
   });
+
+  function markInteraction() {
+    hasUserInteracted = true;
+  }
+
+  document.addEventListener('pointerdown', markInteraction, { passive: true });
+  document.addEventListener('keydown', markInteraction, { passive: true });
+  document.addEventListener('scroll', function() {
+    if (window.scrollY > minScrollBeforeExitIntent) {
+      hasUserInteracted = true;
+    }
+  }, { passive: true });
 
   btn.addEventListener('click', function() {
     if (chatOpen) closeChat();
@@ -337,7 +359,7 @@
   // ── Exit Intent Detection ──
   // Mouse leave top of page
   document.addEventListener('mouseout', function(e) {
-    if (e.clientY <= 0) showExitOverlay();
+    if (!e.relatedTarget && e.clientY <= 0) showExitOverlay();
   });
 
   // Back button
@@ -354,6 +376,7 @@
   // Tab visibility
   document.addEventListener('visibilitychange', function() {
     if (document.hidden) return;
+    if (!hasUserInteracted) return;
     setTimeout(function() { showExitOverlay(); }, 500);
   });
 
@@ -365,11 +388,11 @@
     scrollTick = true;
     requestAnimationFrame(function() {
       var diff = lastScrollY - window.scrollY;
-      if (diff > 200 && window.scrollY < 100) showExitOverlay();
+      if (diff > 200 && window.scrollY < 100 && hasUserInteracted) showExitOverlay();
       lastScrollY = window.scrollY;
       scrollTick = false;
     });
-  });
+  }, { passive: true });
 
   // ── Responsive layout ──
   function applyResponsive() {
