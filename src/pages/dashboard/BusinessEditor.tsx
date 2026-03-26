@@ -194,9 +194,11 @@ const BusinessEditor = () => {
             <p className="text-sm text-muted-foreground">ניהול תוכן הצ'אט</p>
           </div>
         </div>
-        <Button onClick={handleSave} disabled={saving} className="gap-2">
-          {saving ? "שומר..." : "💾 שמור שינויים"}
-        </Button>
+        {activeTab !== "settings" && activeTab !== "preview" && (
+          <Button onClick={handleSave} disabled={saving} className="gap-2">
+            {saving ? "שומר..." : "💾 שמור שינויים"}
+          </Button>
+        )}
       </div>
 
       <Tabs defaultValue="settings" className="w-full">
