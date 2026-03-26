@@ -792,6 +792,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
           scrollToBottom();
         }, 300);
         return;
+      }
       if (currentStep.freeTextNextStepId === "offer-done") {
         setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: "מעולה! 🎉 הפרטים שלכם נשמרו. נחזור אליכם בהקדם עם ההטבה!", sender: "bot" }]);
         // Save lead
