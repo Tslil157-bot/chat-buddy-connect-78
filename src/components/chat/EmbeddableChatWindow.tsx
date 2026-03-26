@@ -320,8 +320,15 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   }, [business, steps, exitIntentSteps, addBotMessages, scrollToBottom]);
 
   useEffect(() => {
-    startChat(false);
-  }, [business.id, startChat]);
+    if (!isEmbeddedIframe) {
+      startChat(false);
+      return;
+    }
+
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: "chatflow-ready" }, "*");
+    }
+  }, [business.id, startChat, isEmbeddedIframe]);
 
   // Auto-scroll when options appear so user never needs to scroll manually
   useEffect(() => {
@@ -330,11 +337,19 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     }
   }, [currentStep, isTyping, scrollToBottom]);
 
-  // Listen for exit-intent message from parent widget
+  // Listen for parent widget commands
   useEffect(() => {
     const handler = (e: MessageEvent) => {
+      if (e.data?.type === "chatflow-open") {
+        setTriggerType("chat");
+        setIsWidgetInitialized(true);
+        startChat(false);
+        return;
+      }
+
       if (e.data?.type === "chatflow-exit-intent") {
         setTriggerType("exit_intent");
+        setIsWidgetInitialized(true);
         if (e.data.timeOnPage) {
           pageLoadTime.current = Date.now() - (e.data.timeOnPage * 1000);
         }
