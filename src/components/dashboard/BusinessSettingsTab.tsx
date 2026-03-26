@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Upload, Globe, Sparkles, Loader2, Check, Brain, AlertCircle } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Database } from "@/integrations/supabase/types";
 import { avatarMap, getVariantsForType, variantLabels } from "@/components/chat/CategoryAvatar";
 
@@ -81,6 +82,8 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
   const [avatarDisplayMode, setAvatarDisplayMode] = useState<"logo" | "avatar">((business as any).avatar_display_mode || "avatar");
   const [aiContext, setAiContext] = useState((business as any).ai_context || "");
   const [serverFoundFields, setServerFoundFields] = useState<string[] | null>(null);
+  const [chatReopenMode, setChatReopenMode] = useState((business as any).chat_reopen_mode || "every_visit");
+  const [chatReopenDelay, setChatReopenDelay] = useState<number>((business as any).chat_reopen_delay_minutes ?? 0);
 
   // Load website URL from subscription
   useEffect(() => {
@@ -250,6 +253,8 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       avatar_variant: avatarVariant,
       avatar_display_mode: avatarDisplayMode,
       ai_context: aiContext,
+      chat_reopen_mode: chatReopenMode,
+      chat_reopen_delay_minutes: chatReopenDelay,
     };
 
     const { error } = await supabase
@@ -447,6 +452,48 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       <div>
         <label className="text-sm font-medium mb-1 block">הודעת תזכורת (Idle)</label>
         <Textarea value={idleMsg} onChange={(e) => setIdleMsg(e.target.value)} rows={2} />
+      </div>
+
+      {/* Chat frequency / reopen settings */}
+      <div className="bg-muted/50 rounded-xl border border-border p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <MessageCircle className="w-4 h-4 text-primary" />
+          <label className="text-sm font-bold">תדירות הצ׳אט 🔄</label>
+        </div>
+        <p className="text-xs text-muted-foreground mb-3">
+          קבע מתי הפופאפ והצ׳אט יופיעו שוב ללקוח אחרי שסוגר אותם
+        </p>
+        <div className="space-y-3">
+          <div>
+            <label className="text-xs font-medium mb-1 block">מתי להציג שוב?</label>
+            <Select value={chatReopenMode} onValueChange={(v) => { setChatReopenMode(v); if (v === "every_visit") setChatReopenDelay(0); }}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="every_visit">בכל ביקור מחדש (ברירת מחדל)</SelectItem>
+                <SelectItem value="once_per_session">פעם אחת בלבד בכל סשן</SelectItem>
+                <SelectItem value="once_per_day">פעם אחת ביום</SelectItem>
+                <SelectItem value="delay_minutes">אחרי זמן המתנה מוגדר</SelectItem>
+                <SelectItem value="never_after_close">לעולם לא אחרי סגירה (רק בכניסה ראשונה)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {chatReopenMode === "delay_minutes" && (
+            <div>
+              <label className="text-xs font-medium mb-1 block">זמן המתנה (בדקות) לפני הצגה חוזרת</label>
+              <Input
+                type="number"
+                min={1}
+                max={1440}
+                value={chatReopenDelay}
+                onChange={(e) => setChatReopenDelay(Math.max(1, parseInt(e.target.value) || 1))}
+                dir="ltr"
+                className="w-32"
+              />
+            </div>
+          )}
+        </div>
       </div>
 
       {/* AI Knowledge Base with missing info indicators */}
