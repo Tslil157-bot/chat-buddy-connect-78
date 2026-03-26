@@ -630,9 +630,17 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         addBotMessages(augmented);
       } else {
         // Check if this is a "dead-end" info step — all options lead to whatsapp/start only
-        const isDeadEnd = nextStep.options.length > 0 && nextStep.options.every(
-          o => o.nextStepId === "whatsapp" || o.nextStepId === "start"
+        // Also check 2 levels deep (e.g. services→summary→whatsapp)
+        const terminalIds = new Set(["whatsapp", "start"]);
+        const isStepTerminal = (s: ChatStep) => s.options.length > 0 && s.options.every(
+          o => terminalIds.has(o.nextStepId)
         );
+        // A step is dead-end if all its options lead to terminal IDs or to other terminal steps
+        const isDeadEnd = nextStep.options.length > 0 && nextStep.options.every(o => {
+          if (terminalIds.has(o.nextStepId)) return true;
+          const target = allSteps.find(s => s.id === o.nextStepId);
+          return target ? isStepTerminal(target) : false;
+        });
         if (isDeadEnd) {
           // Instead of showing generic static text, use AI to answer based on the user's selection
           setIsAiThinking(true);
