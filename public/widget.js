@@ -186,13 +186,12 @@
   document.body.appendChild(overlay);
 
   // ── Fetch business data from API ──
-  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active', {
+  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active,promotions', {
     headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
   })
   .then(function(res) { return res.json(); })
   .then(function(data) {
     if (!data || data.length === 0 || !data[0].is_active) {
-      // Business not found or inactive — hide widget completely
       btn.style.display = 'none';
       container.style.display = 'none';
       overlay.style.display = 'none';
@@ -208,6 +207,17 @@
     if (biz.exit_intent_message) {
       exitMsg = biz.exit_intent_message;
       titleEl.textContent = exitMsg;
+    }
+    // Update CTA button with first active promotion
+    var promos = biz.promotions || [];
+    var activePromo = null;
+    for (var i = 0; i < promos.length; i++) {
+      if (promos[i].active) { activePromo = promos[i]; break; }
+    }
+    if (activePromo) {
+      var promoText = activePromo.emoji + ' ' + activePromo.title;
+      if (activePromo.discount) promoText += ' — ' + activePromo.discount;
+      ctaBtn.innerHTML = promoText;
     }
     applyColors();
   })
