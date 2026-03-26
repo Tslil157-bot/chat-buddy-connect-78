@@ -615,7 +615,22 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     const nextStep = allSteps.find((step) => step.id === option.nextStepId);
     if (nextStep) {
       if (option.nextStepId === "start") setCollected({});
-      addBotMessages(nextStep);
+      // Augment the start step with AI Q&A options so users can ask questions
+      if (option.nextStepId === "start") {
+        const aiOptions = [
+          { label: "יש לי שאלה ❓", nextStepId: "ai-ask-again", value: "ask_question" },
+        ];
+        const augmented: ChatStep = {
+          ...nextStep,
+          options: [
+            ...nextStep.options.filter(o => o.nextStepId !== "ai-ask-again"),
+            ...aiOptions,
+          ],
+        };
+        addBotMessages(augmented);
+      } else {
+        addBotMessages(nextStep);
+      }
     }
   }, [currentStep, collected, business, steps, exitIntentSteps, isExitIntentMode, addBotMessages, scrollToBottom, triggerType, messages]);
 
