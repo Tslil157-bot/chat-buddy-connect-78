@@ -137,6 +137,41 @@
   iframe.src = baseUrl + '/embed/' + businessId;
   iframe.style.cssText = 'width:100%;height:100%;border:none;opacity:0;transition:opacity 0.2s ease;';
   iframe.allow = 'clipboard-write';
+  var iframeLoaded = false;
+  var pendingIframeMessage = null;
+
+  function postToIframe(message) {
+    if (!iframe.contentWindow) {
+      pendingIframeMessage = message;
+      return;
+    }
+
+    if (!iframeLoaded) {
+      pendingIframeMessage = message;
+      return;
+    }
+
+    try {
+      iframe.contentWindow.postMessage(message, '*');
+    } catch (e) {
+      pendingIframeMessage = message;
+    }
+  }
+
+  function flushPendingIframeMessage() {
+    if (!pendingIframeMessage || !iframe.contentWindow) return;
+    try {
+      iframe.contentWindow.postMessage(pendingIframeMessage, '*');
+      pendingIframeMessage = null;
+    } catch (e) {}
+  }
+
+  iframe.addEventListener('load', function() {
+    iframeLoaded = true;
+    iframe.style.opacity = '1';
+    setTimeout(flushPendingIframeMessage, 120);
+  });
+
   container.appendChild(iframe);
 
   // ── Exit Intent Overlay ──
@@ -288,9 +323,7 @@
       container.style.transform = 'translateY(0)';
     }, 10);
     if (!skipPostMessage) {
-      try {
-        iframe.contentWindow && iframe.contentWindow.postMessage({ type: 'chatflow-open' }, '*');
-      } catch (e) {}
+      postToIframe({ type: 'chatflow-open' });
     }
     btn.innerHTML = closeSvg;
   }
@@ -322,7 +355,9 @@
 
   window.addEventListener('message', function(event) {
     if (event.data && event.data.type === 'chatflow-ready') {
+      iframeLoaded = true;
       iframe.style.opacity = '1';
+      flushPendingIframeMessage();
     }
   });
 
@@ -347,7 +382,7 @@
       setTimeout(function() {
         openChat(true);
         var timeOnPage = Math.round((Date.now() - pageLoadTimestamp) / 1000);
-        iframe.contentWindow.postMessage({ type: 'chatflow-exit-intent', entryPoint: entryPoint, timeOnPage: timeOnPage }, '*');
+        postToIframe({ type: 'chatflow-exit-intent', entryPoint: entryPoint, timeOnPage: timeOnPage });
       }, 200);
     };
   }
