@@ -718,7 +718,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
               style={{ background: headerBadgeBg, color: headerTextColor, boxShadow: "0 2px 8px rgba(0,0,0,0.15)" }}
             >
               <Sparkles className="w-3 h-3" />
-              יועץ AI
+              צ'אט חכם AI
             </span>
           </div>
           <div className="text-sm font-semibold flex items-center gap-1.5 mt-0.5" style={{ color: headerSubTextColor, textShadow: headerTextShadow }}>
@@ -745,7 +745,13 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
             >
               <div className={`flex items-end gap-2 ${msg.sender === "bot" ? "justify-end" : "justify-start flex-row-reverse"}`}>
                 {msg.sender === "bot" && (
-                  <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={40} />
+                  business.logo_url && (business as any).avatar_display_mode !== "avatar" ? (
+                    <div className="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center shrink-0" style={{ background: "rgba(255,255,255,0.9)", border: `1.5px solid ${business.primary_color}30` }}>
+                      <img src={business.logo_url} alt={business.name} className="w-full h-full object-contain p-0.5" />
+                    </div>
+                  ) : (
+                    <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={40} />
+                  )
                 )}
                 <div
                   className="max-w-[72%] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line"
