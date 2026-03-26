@@ -710,7 +710,7 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
             >
               <div className={`flex items-end gap-2 ${msg.sender === "bot" ? "justify-end" : "justify-start flex-row-reverse"}`}>
                 {msg.sender === "bot" && (
-                  <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={32} />
+                  <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={40} />
                 )}
                 <div
                   className="max-w-[72%] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line"
