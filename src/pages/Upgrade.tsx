@@ -188,7 +188,7 @@ const Upgrade = () => {
                 plan.popular
                   ? "glass-strong glow-ring scale-[1.03] sm:scale-105 shadow-float"
                   : "glass hover:glass-strong hover:glow-ring"
-              } ${selectedPlan === plan.key ? "ring-2 ring-primary" : ""}`}
+              } ${checkoutLoading === plan.key ? "ring-2 ring-primary" : ""}`}
             >
               {plan.popular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full gradient-cta text-primary-foreground text-xs font-bold shadow-float">
