@@ -200,7 +200,7 @@
 
   var iframe = document.createElement('iframe');
   iframe.src = baseUrl + '/embed/' + businessId;
-  iframe.style.cssText = 'width:100%;height:100%;border:none;opacity:0;transition:opacity 0.2s ease;';
+  iframe.style.cssText = 'width:100%;height:100%;border:none;opacity:0;visibility:hidden;transition:opacity 0.2s ease;';
   iframe.allow = 'clipboard-write';
   var iframeLoaded = false;
   var iframeReady = false;
@@ -235,12 +235,6 @@
   iframe.addEventListener('load', function() {
     iframeLoaded = true;
     setTimeout(flushPendingIframeMessage, 120);
-  });
-
-  window.addEventListener('message', function(e) {
-    if (e.data && e.data.type === 'chatflow-ready') {
-      iframe.style.opacity = '1';
-    }
   });
 
   container.appendChild(iframe);
@@ -425,6 +419,7 @@
   window.addEventListener('message', function(event) {
     if (event.data && event.data.type === 'chatflow-ready') {
       iframeReady = true;
+      iframe.style.visibility = 'visible';
       iframe.style.opacity = '1';
       flushPendingIframeMessage();
       if (chatOpen) {
