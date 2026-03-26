@@ -205,6 +205,24 @@
   var iframeLoaded = false;
   var iframeReady = false;
   var pendingIframeMessage = null;
+  var widgetDataReady = false;
+
+  function handleIframeReadyMessage(event) {
+    if (!event.data || event.data.type !== 'chatflow-ready') return;
+    iframeReady = true;
+    iframe.style.visibility = 'visible';
+    iframe.style.opacity = '1';
+    flushPendingIframeMessage();
+    if (chatOpen) {
+      container.style.display = 'block';
+      setTimeout(function() {
+        container.style.opacity = '1';
+        container.style.transform = 'translateY(0)';
+      }, 10);
+    }
+  }
+
+  window.addEventListener('message', handleIframeReadyMessage);
 
   function postToIframe(message) {
     if (!iframe.contentWindow) {
@@ -359,8 +377,12 @@
       ctaBtn.innerHTML = promoText;
     }
     applyColors();
+    widgetDataReady = true;
   })
-  .catch(function() { /* use defaults */ });
+  .catch(function() {
+    applyColors();
+    widgetDataReady = true;
+  });
 
   // ── State ──
   var chatOpen = false;
@@ -402,6 +424,7 @@
 
   function showExitOverlay() {
     if (!canShowExitIntent()) return;
+    if (!widgetDataReady) return;
     exitShown = true;
     overlay.style.display = 'flex';
     setTimeout(function() {
@@ -415,22 +438,6 @@
     popup.style.transform = 'translateY(30px)';
     setTimeout(function() { overlay.style.display = 'none'; }, 300);
   }
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'chatflow-ready') {
-      iframeReady = true;
-      iframe.style.visibility = 'visible';
-      iframe.style.opacity = '1';
-      flushPendingIframeMessage();
-      if (chatOpen) {
-        container.style.display = 'block';
-        setTimeout(function() {
-          container.style.opacity = '1';
-          container.style.transform = 'translateY(0)';
-        }, 10);
-      }
-    }
-  });
 
   function markInteraction() {
     hasUserInteracted = true;
