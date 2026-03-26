@@ -219,7 +219,7 @@
   document.body.appendChild(overlay);
 
   // ── Fetch business data from API ──
-  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active,promotions', {
+  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active,promotions,business_type,avatar_variant', {
     headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
   })
   .then(function(res) { return res.json(); })
