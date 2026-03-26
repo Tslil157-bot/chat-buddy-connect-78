@@ -168,8 +168,13 @@
 
   iframe.addEventListener('load', function() {
     iframeLoaded = true;
-    iframe.style.opacity = '1';
     setTimeout(flushPendingIframeMessage, 120);
+  });
+
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'chatflow-ready') {
+      iframe.style.opacity = '1';
+    }
   });
 
   container.appendChild(iframe);
