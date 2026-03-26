@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowRight, Save, MessageSquare, Tag, Eye, Settings, RotateCcw, Loader2, Sparkles, Pencil } from "lucide-react";
+import { ArrowRight, Save, MessageSquare, Tag, Eye, Settings, Pencil } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCategories } from "@/hooks/useCategories";
 import ChatStepsEditor from "@/components/dashboard/ChatStepsEditor";
@@ -13,6 +13,7 @@ import ChatPreview from "@/components/dashboard/ChatPreview";
 import BusinessSettingsTab from "@/components/dashboard/BusinessSettingsTab";
 import type { Database } from "@/integrations/supabase/types";
 import type { Promotion } from "@/components/dashboard/PromotionsEditor";
+import { chatFlows, type BusinessType } from "@/data/chatFlows";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
@@ -30,7 +31,6 @@ const BusinessEditor = () => {
   const [business, setBusiness] = useState<Business | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [regenerating, setRegenerating] = useState(false);
   const [chatSteps, setChatSteps] = useState<ChatStep[]>([]);
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [liveColors, setLiveColors] = useState<{ primary_color: string; secondary_color: string; background_color: string; text_color: string } | null>(null);
@@ -117,55 +117,6 @@ const BusinessEditor = () => {
     );
   }
 
-  const loadDefaults = async () => {
-    if (!business) return;
-
-    // Get the website from subscription
-    const { data: sub } = await supabase
-      .from("subscriptions")
-      .select("customer_website")
-      .eq("business_id", business.id)
-      .single();
-
-    const website = sub?.customer_website;
-    if (!website) {
-      toast({ title: "לא נמצא אתר משויך לעסק", description: "הוסף כתובת אתר כדי לייצר תבנית ברירת מחדל", variant: "destructive" });
-      return;
-    }
-
-    setRegenerating(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("detect-business-category", {
-        body: { url: website, user_id: business.owner_id },
-      });
-
-      if (error) throw error;
-
-      // Refetch the business to get updated chat_steps
-      const { data: refreshed } = await supabase.from("businesses").select("*").eq("id", business.id).single();
-      if (refreshed) {
-        setBusiness(refreshed);
-        setChatSteps((refreshed.chat_steps as unknown as ChatStep[]) || []);
-        if (refreshed.business_type && refreshed.business_type !== "general") {
-          const { data: catData } = await supabase
-            .from("business_categories")
-            .select("label, emoji")
-            .eq("value", refreshed.business_type)
-            .single();
-          if (catData) {
-            setCategoryLabel(catData.label);
-            setCategoryEmoji(catData.emoji);
-          }
-        }
-      }
-
-      toast({ title: "תבנית ברירת מחדל נטענה מחדש! ✅", description: data?.chat_steps_generated ? "שלבי שיחה חדשים נוצרו" : undefined });
-    } catch (err: any) {
-      toast({ title: "שגיאה בטעינת ברירת מחדל", description: err.message, variant: "destructive" });
-    } finally {
-      setRegenerating(false);
-    }
-  };
 
   if (!business) return null;
 
@@ -185,12 +136,30 @@ const BusinessEditor = () => {
                     value={business.business_type}
                     onValueChange={async (value) => {
                       const cat = categories.find(c => c.value === value);
-                      await supabase.from("businesses").update({ business_type: value }).eq("id", business.id);
-                      setBusiness(prev => prev ? { ...prev, business_type: value } : prev);
+                      // Load default chat flow for this category
+                      const flow = chatFlows[value as BusinessType];
+                      const newSteps = flow ? flow.steps.map(s => ({
+                        id: s.id,
+                        messages: s.messages,
+                        options: s.options.map(o => ({ label: o.label, nextStepId: o.nextStepId, value: o.value })),
+                        collectField: s.collectField,
+                      })) : [];
+                      const updates: Partial<Business> = {
+                        business_type: value,
+                        ...(flow ? {
+                          chat_steps: newSteps as unknown as Business["chat_steps"],
+                          welcome_message: flow.greeting,
+                          exit_intent_message: flow.exitIntentMessage,
+                          idle_reminder_message: flow.idleReminderMessage,
+                        } : {}),
+                      };
+                      await supabase.from("businesses").update(updates).eq("id", business.id);
+                      setBusiness(prev => prev ? { ...prev, ...updates } : prev);
+                      if (flow) setChatSteps(newSteps as ChatStep[]);
                       setCategoryLabel(cat?.label || value);
                       setCategoryEmoji(cat?.emoji || "💼");
                       setEditingCategory(false);
-                      toast({ title: "הקטגוריה עודכנה! ✅" });
+                      toast({ title: "הקטגוריה עודכנה והצ'אט נטען מחדש! ✅" });
                     }}
                   >
                     <SelectTrigger className="h-8 w-[180px] text-xs">
@@ -227,19 +196,6 @@ const BusinessEditor = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={loadDefaults} variant="outline" size="sm" disabled={regenerating}>
-            {regenerating ? (
-              <>
-                <Loader2 className="w-4 h-4 ml-1 animate-spin" />
-                מייצר מחדש...
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-4 h-4 ml-1" />
-                טען ברירת מחדל
-              </>
-            )}
-          </Button>
           <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground">
             <Save className="w-4 h-4 ml-2" />
             {saving ? "שומר..." : "שמור שינויים"}
