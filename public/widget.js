@@ -308,6 +308,12 @@
   }
 
   var pageLoadTimestamp = Date.now();
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'chatflow-ready') {
+      iframe.style.opacity = '1';
+    }
+  });
+
   btn.addEventListener('click', function() {
     if (chatOpen) closeChat();
   });
