@@ -7,9 +7,24 @@ import { Check, Sparkles, Zap, Crown, CreditCard, ArrowRight, Loader2 } from "lu
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
+const STRIPE_TIERS = {
+  basic: {
+    price_id: "price_1TFIwJFzAtsPH5R3RhxdXu4x",
+    product_id: "prod_UDkRiQIF7jkLox",
+  },
+  pro: {
+    price_id: "price_1TFIweFzAtsPH5R3QnyjvwEr",
+    product_id: "prod_UDkRYKc5egAIwL",
+  },
+  premium: {
+    price_id: "price_1TFIxKFzAtsPH5R3F9laDHeF",
+    product_id: "prod_UDkSs9SHCpVohA",
+  },
+};
+
 const plans = [
   {
-    key: "basic",
+    key: "basic" as const,
     name: "בסיסי",
     price: "500",
     icon: Zap,
@@ -23,7 +38,7 @@ const plans = [
     ],
   },
   {
-    key: "pro",
+    key: "pro" as const,
     name: "מתקדם",
     price: "700",
     icon: Sparkles,
@@ -39,7 +54,7 @@ const plans = [
     ],
   },
   {
-    key: "premium",
+    key: "premium" as const,
     name: "פרימיום",
     price: "1,000",
     icon: Crown,
@@ -60,7 +75,7 @@ const plans = [
 const Upgrade = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+  
   const [subscription, setSubscription] = useState<any>(null);
   const [loadingSub, setLoadingSub] = useState(true);
 
@@ -82,10 +97,23 @@ const Upgrade = () => {
     }
   }, [user, authLoading, navigate]);
 
-  const handleUpgrade = async (planKey: string) => {
-    // UI only for now - simulate upgrade
-    setSelectedPlan(planKey);
-    toast.info("💳 אפשרות תשלום תתווסף בקרוב. בינתיים, תקופת הניסיון שלך פעילה!");
+  const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
+
+  const handleUpgrade = async (planKey: keyof typeof STRIPE_TIERS) => {
+    setCheckoutLoading(planKey);
+    try {
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: { priceId: STRIPE_TIERS[planKey].price_id },
+      });
+      if (error) throw error;
+      if (data?.url) {
+        window.open(data.url, "_blank");
+      }
+    } catch (err: any) {
+      toast.error("שגיאה ביצירת דף תשלום: " + (err.message || "נסה שוב"));
+    } finally {
+      setCheckoutLoading(null);
+    }
   };
 
   if (authLoading || loadingSub) {
@@ -160,7 +188,7 @@ const Upgrade = () => {
                 plan.popular
                   ? "glass-strong glow-ring scale-[1.03] sm:scale-105 shadow-float"
                   : "glass hover:glass-strong hover:glow-ring"
-              } ${selectedPlan === plan.key ? "ring-2 ring-primary" : ""}`}
+              } ${checkoutLoading === plan.key ? "ring-2 ring-primary" : ""}`}
             >
               {plan.popular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full gradient-cta text-primary-foreground text-xs font-bold shadow-float">
@@ -196,7 +224,7 @@ const Upgrade = () => {
 
               <Button
                 onClick={() => handleUpgrade(plan.key)}
-                disabled={isActive && subscription?.plan === plan.key}
+                disabled={(isActive && subscription?.plan === plan.key) || checkoutLoading === plan.key}
                 className={`w-full py-3 rounded-xl font-bold text-sm transition-all duration-300 ${
                   plan.popular
                     ? "gradient-cta text-primary-foreground shadow-float hover:shadow-glow hover:scale-[1.02]"
@@ -205,6 +233,8 @@ const Upgrade = () => {
               >
                 {isActive && subscription?.plan === plan.key ? (
                   "✅ החבילה הנוכחית"
+                ) : checkoutLoading === plan.key ? (
+                  <Loader2 className="w-4 h-4 animate-spin mx-auto" />
                 ) : (
                   <span className="flex items-center gap-2 justify-center">
                     <CreditCard className="w-4 h-4" />
