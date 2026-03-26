@@ -137,21 +137,19 @@ const BusinessEditor = () => {
                     onValueChange={async (value) => {
                       const cat = categories.find(c => c.value === value);
                       // Load default chat flow for this category
-                      const flow = chatFlows[value as BusinessType];
-                      const newSteps = flow ? flow.steps.map(s => ({
+                      const flow = chatFlows[value as BusinessType] || chatFlows["general"];
+                      const newSteps = flow.steps.map(s => ({
                         id: s.id,
                         messages: s.messages,
                         options: s.options.map(o => ({ label: o.label, nextStepId: o.nextStepId, value: o.value })),
                         collectField: s.collectField,
-                      })) : [];
+                      }));
                       const updates: Partial<Business> = {
                         business_type: value,
-                        ...(flow ? {
-                          chat_steps: newSteps as unknown as Business["chat_steps"],
-                          welcome_message: flow.greeting,
-                          exit_intent_message: flow.exitIntentMessage,
-                          idle_reminder_message: flow.idleReminderMessage,
-                        } : {}),
+                        chat_steps: newSteps as unknown as Business["chat_steps"],
+                        welcome_message: flow.greeting,
+                        exit_intent_message: flow.exitIntentMessage,
+                        idle_reminder_message: flow.idleReminderMessage,
                       };
                       await supabase.from("businesses").update(updates).eq("id", business.id);
                       setBusiness(prev => prev ? { ...prev, ...updates } : prev);
