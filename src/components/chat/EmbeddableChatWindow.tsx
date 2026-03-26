@@ -152,9 +152,183 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
   const pageLoadTime = useRef(Date.now());
   const scrollTimeoutsRef = useRef<number[]>([]);
   const hasInitialized = useRef(false);
-  const hasPostedReady = useRef(false);
   const startChatRef = useRef<(useReminder?: boolean, entryPoint?: string) => void>();
-...
+  const hasPostedReady = useRef(false);
+
+  const bgIsLight = useMemo(() => isLightColor(business.background_color), [business.background_color]);
+  const primaryIsLight = useMemo(() => isLightColor(business.primary_color), [business.primary_color]);
+  const secondaryIsLight = useMemo(() => isLightColor(business.secondary_color), [business.secondary_color]);
+
+  // Header gradient uses primary→secondary, detect if text should be dark or light
+  const headerIsLight = useMemo(() => primaryIsLight || secondaryIsLight, [primaryIsLight, secondaryIsLight]);
+  const headerTextColor = useMemo(() => headerIsLight ? "#1a1a1a" : "#ffffff", [headerIsLight]);
+  const headerSubTextColor = useMemo(() => headerIsLight ? "rgba(0,0,0,0.7)" : "#ffffff", [headerIsLight]);
+  const headerTextShadow = useMemo(() => headerIsLight ? "none" : "0 1px 3px rgba(0,0,0,0.4)", [headerIsLight]);
+  const headerBadgeBg = useMemo(() => headerIsLight ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.25)", [headerIsLight]);
+  const headerIconFallbackBg = useMemo(() => headerIsLight ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.15)", [headerIsLight]);
+  const headerIconColor = useMemo(() => headerIsLight ? "#1a1a1a" : "#ffffff", [headerIsLight]);
+
+  // Compute derived colors
+  const botBubbleBg = useMemo(() => {
+    return bgIsLight
+      ? lightenHex(business.primary_color, 200)
+      : `${business.primary_color}20`;
+  }, [business.primary_color, bgIsLight]);
+
+  const optionTextColor = useMemo(() => {
+    return bgIsLight ? business.primary_color : lightenHex(business.primary_color, 80);
+  }, [business.primary_color, bgIsLight]);
+
+  const optionBorderColor = useMemo(() => {
+    return bgIsLight ? `${business.primary_color}60` : `${business.primary_color}80`;
+  }, [business.primary_color, bgIsLight]);
+
+  const scrollToBottom = useCallback(() => {
+    scrollTimeoutsRef.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
+
+    scrollTimeoutsRef.current = [0, 80, 180, 320, 520].map((delay, index) =>
+      window.setTimeout(() => {
+        const container = scrollRef.current;
+        if (!container) return;
+
+        container.scrollTo({
+          top: container.scrollHeight,
+          behavior: index === 0 ? "auto" : "smooth",
+        });
+      }, delay)
+    );
+  }, []);
+
+  const addBotMessages = useCallback((step: ChatStep) => {
+    setIsTyping(true);
+    setCurrentStep(null);
+
+    let delay = 0;
+    step.messages.forEach((msg, i) => {
+      delay += i === 0 ? 600 : 800;
+      setTimeout(() => {
+        setMessages((prev) => [...prev, { id: `bot-${Date.now()}-${i}`, text: msg, sender: "bot" }]);
+        scrollToBottom();
+        if (i === step.messages.length - 1) {
+          setTimeout(() => {
+            setIsTyping(false);
+            setCurrentStep(step);
+            scrollToBottom();
+          }, 200);
+        }
+      }, delay);
+    });
+  }, [scrollToBottom]);
+
+  const [isExitIntentMode, setIsExitIntentMode] = useState(false);
+
+  const startChat = useCallback((useReminder = false, entryPoint?: string) => {
+    setMessages([]);
+    setCurrentStep(null);
+    setCollected({});
+    setIsTyping(false);
+
+    if (useReminder) {
+      // Use the dedicated exit-intent conversion flow
+      setIsExitIntentMode(true);
+      // Pick the right entry step based on the entry point from the overlay
+      if (entryPoint === "offer") {
+        // Generate AI offer directly instead of static step
+        setIsExitIntentMode(false);
+        setMessages([{ id: `bot-${Date.now()}`, text: "🎁 רגע, מכין לך הצעה מיוחדת...", sender: "bot" }]);
+        setIsTyping(true);
+        setIsAiThinking(true);
+        setCurrentStep(null);
+
+        supabase.functions.invoke("chat-ai", {
+          body: {
+            question: "צור הצעה מפתה ללקוח",
+            businessName: business.name,
+            businessType: business.business_type,
+            mode: "offer",
+            aiContext: (business as any).ai_context || "",
+            promotions: business.promotions || [],
+          },
+        }).then(({ data }) => {
+          const offer = data?.answer || "יש לנו הצעה מיוחדת בשבילך! דברו איתנו לפרטים 🎁";
+          // Find active promotion to show coupon/code
+          const promos = (business.promotions as any[]) || [];
+          const activePromo = promos.find((p: any) => p.active);
+          const couponMsg = activePromo?.discount
+            ? `\n\n🎟️ קוד ההטבה שלך: **${activePromo.discount}**\nהזינו אותו בעת ההזמנה כדי לממש!`
+            : "";
+          setMessages((prev) => [...prev, { id: `offer-${Date.now()}`, text: offer + couponMsg, sender: "bot" }]);
+          scrollToBottom();
+          setTimeout(() => {
+            setIsTyping(false);
+            setCurrentStep({
+              id: "offer-collect-name",
+              messages: [],
+              options: [],
+              freeTextNextStepId: "offer-collect-phone",
+              freeTextPlaceholder: "הזינו את שמכם כדי לממש את ההטבה ✍️",
+              collectField: "customer_name",
+            });
+            setIsAiThinking(false);
+            scrollToBottom();
+          }, 300);
+        }).catch((e) => {
+          console.error("AI offer error:", e);
+          setMessages((prev) => [...prev, { id: `offer-err-${Date.now()}`, text: "יש לנו הצעה מיוחדת! דברו איתנו בוואטסאפ לפרטים 🎁", sender: "bot" }]);
+          setIsTyping(false);
+          setIsAiThinking(false);
+          scrollToBottom();
+        });
+        return;
+      }
+      if (entryPoint === "question") {
+        // Show AI question menu instead of old exit-feedback flow
+        setIsExitIntentMode(false);
+        setMessages([{ id: `bot-${Date.now()}`, text: "בטח! הנה כמה שאלות נפוצות, או כתבו שאלה משלכם 😊", sender: "bot" }]);
+        setCurrentStep({
+          id: "ai-questions-menu",
+          messages: [],
+          options: [
+            { label: "מה שעות הפעילות שלכם? 🕐", nextStepId: "ai-answer", value: "מה שעות הפעילות שלכם?" },
+            { label: "מה המחירים שלכם? 💰", nextStepId: "ai-answer", value: "מה המחירים שלכם?" },
+            { label: "איפה אתם נמצאים? 📍", nextStepId: "ai-answer", value: "איפה אתם נמצאים?" },
+            { label: "מה השירותים שאתם מציעים? 🛎️", nextStepId: "ai-answer", value: "מה השירותים שאתם מציעים?" },
+            { label: "איך אפשר לקבוע תור? 📅", nextStepId: "ai-answer", value: "איך אפשר לקבוע תור?" },
+            { label: "יש לכם מבצעים? 🎁", nextStepId: "ai-answer", value: "יש לכם מבצעים כרגע?" },
+            { label: "מה מומלץ אצלכם? ⭐", nextStepId: "ai-answer", value: "מה הכי מומלץ אצלכם?" },
+            { label: "שאלה אחרת... ✏️", nextStepId: "ai-ask-freetext", value: "freetext" },
+          ],
+          collectField: "question_choice",
+        });
+        return;
+      }
+      else if (entryPoint === "value") {
+        // "value" entry → go directly to main menu
+        setIsExitIntentMode(false);
+        const startStep = steps.find((step) => step.id === "start") || steps[0];
+        if (startStep) addBotMessages(startStep);
+        return;
+      }
+      const firstStep = exitIntentSteps[0];
+      if (firstStep) addBotMessages(firstStep);
+      return;
+    }
+
+    setIsExitIntentMode(false);
+    if (steps.length === 0) {
+      setMessages([{ id: "welcome", text: business.welcome_message, sender: "bot" }]);
+      return;
+    }
+    const startStep = steps.find((step) => step.id === "start") || steps[0];
+    if (startStep) addBotMessages(startStep);
+  }, [business, steps, exitIntentSteps, addBotMessages, scrollToBottom]);
+
+  // Keep ref always pointing to latest startChat
+  useEffect(() => {
+    startChatRef.current = startChat;
+  }, [startChat]);
+
+
   useEffect(() => {
     if (hasInitialized.current) return;
     hasInitialized.current = true;
@@ -163,30 +337,22 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       setIsWidgetInitialized(true);
       startChat(false);
     }
-  }, [isEmbeddedIframe, previewMode, startChat]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEmbeddedIframe, previewMode]);
 
+  // Post chatflow-ready to parent only after widget is initialized and painted
   useEffect(() => {
     if (previewMode || !isEmbeddedIframe || !isWidgetInitialized || hasPostedReady.current) {
       return;
     }
-
     hasPostedReady.current = true;
-
-    let firstFrame = 0;
-    let secondFrame = 0;
-
-    firstFrame = window.requestAnimationFrame(() => {
-      secondFrame = window.requestAnimationFrame(() => {
+    const raf1 = window.requestAnimationFrame(() => {
+      const raf2 = window.requestAnimationFrame(() => {
         if (window.parent !== window) {
           window.parent.postMessage({ type: "chatflow-ready" }, "*");
         }
       });
     });
-
-    return () => {
-      window.cancelAnimationFrame(firstFrame);
-      window.cancelAnimationFrame(secondFrame);
-    };
   }, [isEmbeddedIframe, isWidgetInitialized, previewMode]);
 
   // Auto-scroll when options appear so user never needs to scroll manually
