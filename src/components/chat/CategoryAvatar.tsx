@@ -184,19 +184,14 @@ const CategoryAvatar = ({ businessType, variant = "default", size = 44, classNam
 
   return (
     <motion.div
-      className={`rounded-full overflow-hidden shrink-0 relative ${className}`}
+      className={`overflow-visible shrink-0 relative ${className}`}
       style={{
         width: size,
         height: size,
-        boxShadow: isHero
-          ? "0 14px 34px rgba(124, 58, 237, 0.35), 0 8px 18px rgba(0,0,0,0.18)"
-          : "0 4px 14px rgba(124, 58, 237, 0.25), 0 2px 6px rgba(0,0,0,0.2)",
-        border: isHero ? "3px solid rgba(255,255,255,0.95)" : "2.5px solid rgba(255,255,255,0.9)",
       }}
       animate={{
         y: isHero ? [0, -6, 0, -3, 0] : [0, -3, 0, -1, 0],
         scale: isHero ? [1, 1.07, 1, 1.03, 1] : [1, 1.03, 1, 1.01, 1],
-        rotate: isHero ? [0, -2.5, 0, 2, 0] : [0, -1.5, 0, 1, 0],
       }}
       transition={{
         duration: isHero ? 3.2 : 4,
@@ -205,29 +200,37 @@ const CategoryAvatar = ({ businessType, variant = "default", size = 44, classNam
         times: [0, 0.25, 0.5, 0.75, 1],
       }}
     >
-      {/* Subtle breathing glow ring */}
-      <motion.div
-        className="absolute inset-0 rounded-full"
-        style={{
-          boxShadow: isHero ? "0 0 22px 7px rgba(124, 58, 237, 0.28)" : "0 0 12px 3px rgba(124, 58, 237, 0.2)",
-        }}
-        animate={{
-          opacity: isHero ? [0.35, 0.95, 0.35] : [0.3, 0.7, 0.3],
-          scale: isHero ? [0.96, 1.08, 0.96] : [1, 1.03, 1],
-        }}
-        transition={{
-          duration: isHero ? 1.9 : 2.5,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
+      {/* Subtle glow behind avatar */}
+      {isHero && (
+        <motion.div
+          className="absolute rounded-full"
+          style={{
+            width: size * 0.7,
+            height: size * 0.7,
+            left: '50%',
+            top: '60%',
+            transform: 'translate(-50%, -50%)',
+            background: 'radial-gradient(circle, rgba(124, 58, 237, 0.3) 0%, transparent 70%)',
+            filter: 'blur(12px)',
+          }}
+          animate={{
+            opacity: [0.4, 0.8, 0.4],
+            scale: [0.9, 1.1, 0.9],
+          }}
+          transition={{
+            duration: 2,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+        />
+      )}
       <img
         src={avatarSrc}
         alt="נציג שירות"
         width={size}
         height={size}
         loading="lazy"
-        className="w-full h-full object-cover relative z-10"
+        className="w-full h-full object-contain relative z-10 drop-shadow-lg"
       />
     </motion.div>
   );
