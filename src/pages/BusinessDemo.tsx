@@ -99,7 +99,6 @@ const SCROLL_UP_THRESHOLD = 300; // px scrolled up quickly = intent to leave
 const BusinessDemo = () => {
   const { type } = useParams<{ type: string }>();
   const navigate = useNavigate();
-  const [widgetOpen, setWidgetOpen] = useState(false);
   const [exitShown, setExitShown] = useState(false);
   const [showExitIntent, setShowExitIntent] = useState(false);
   const [showTip, setShowTip] = useState(false); // disabled tip popup
@@ -294,13 +293,18 @@ const BusinessDemo = () => {
       {showExitIntent && (
         <ExitIntentOverlay
           businessType={businessType}
-          onStartChat={(entryPoint) => { setExitEntryPoint(entryPoint); setWidgetOpen(true); setExitShown(true); setShowExitIntent(false); }}
+          onStartChat={(entryPoint) => { setExitEntryPoint(entryPoint); setExitShown(true); setShowExitIntent(false); }}
           onDismiss={() => setShowExitIntent(false)}
           customFlow={isCustom ? flow : undefined}
           customContent={isCustom ? content : undefined}
         />
       )}
-      {exitShown && <ChatWidget businessType={businessType} defaultOpen={true} hideLauncher={true} customFlow={isCustom ? flow : undefined} exitIntentEntry={exitEntryPoint} />}
+      <ChatWidget
+        businessType={businessType}
+        defaultOpen={exitShown}
+        customFlow={isCustom ? flow : undefined}
+        exitIntentEntry={exitShown ? exitEntryPoint : undefined}
+      />
 
       {/* Header */}
       <header className="relative pt-14 overflow-hidden">
