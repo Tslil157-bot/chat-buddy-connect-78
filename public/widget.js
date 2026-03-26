@@ -56,6 +56,51 @@
     );
   }
 
+  function resolveAvatarAssetConfig(businessType, avatarVariant) {
+    var typeAliases = {
+      'cosmetics': 'beauty',
+      'shoes': 'fashion',
+      'headcovers': 'fashion',
+      'cellular': 'electronics',
+      'digital-signature-system': 'electronics'
+    };
+
+    var supportedVariants = {
+      restaurant: { 'default': true, male: true, female: true, young: true, classic: true },
+      beauty: { 'default': true, male: true, female: true, young: true, classic: true },
+      gym: { 'default': true, male: true, female: true, young: true, classic: true },
+      lawyer: { 'default': true, male: true, female: true, young: true, classic: true },
+      dental: { 'default': true, male: true, female: true, young: true, classic: true },
+      cleaning: { 'default': true, male: true, female: true },
+      garage: { 'default': true, male: true, female: true, young: true, classic: true },
+      realestate: { 'default': true, male: true, female: true, young: true, classic: true },
+      photographer: { 'default': true, male: true, female: true },
+      pets: { 'default': true, male: true, female: true },
+      flowers: { 'default': true, male: true, female: true },
+      travel: { 'default': true, male: true, female: true },
+      fashion: { 'default': true, male: true, female: true },
+      electronics: { 'default': true, male: true, female: true },
+      furniture: { 'default': true, male: true, female: true },
+      baby: { 'default': true, male: true, female: true },
+      insurance: { 'default': true, male: true, female: true },
+      hotel: { 'default': true, male: true, female: true },
+      fruits: { 'default': true, male: true, female: true },
+      jewelry: { 'default': true, male: true, female: true },
+      ambulance: { 'default': true, male: true, female: true },
+      general: { 'default': true, male: true, female: true }
+    };
+
+    var normalizedType = typeAliases[businessType] || businessType || 'general';
+    var variants = supportedVariants[normalizedType] || supportedVariants.general;
+    var normalizedVariant = variants[avatarVariant] ? avatarVariant : 'default';
+
+    return {
+      type: normalizedType,
+      variant: normalizedVariant,
+      fileName: normalizedVariant === 'default' ? normalizedType + '.png' : normalizedType + '-' + normalizedVariant + '.png'
+    };
+  }
+
   function applyColors() {
     var grad = makeGradient(colors.primary, colors.secondary);
     var shadow = shadowColor(colors.primary, 0.4);
@@ -306,10 +351,8 @@
       subEl.style.cssText = 'font-size:13px;color:#6b7280;margin:0 0 20px;line-height:1.5;';
     }
     // Build real avatar URL from business_type and avatar_variant
-    var bizType = biz.business_type || 'general';
-    var bizVariant = biz.avatar_variant || 'default';
-    var avatarFileName = bizVariant === 'default' ? bizType + '.png' : bizType + '-' + bizVariant + '.png';
-    realAvatarImgUrl = baseUrl + '/avatars/' + avatarFileName;
+    var avatarConfig = resolveAvatarAssetConfig(biz.business_type, biz.avatar_variant || 'default');
+    realAvatarImgUrl = baseUrl + '/avatars/' + avatarConfig.fileName;
     // Update CTA button with first active promotion
     var promos = biz.promotions || [];
     var activePromo = null;
