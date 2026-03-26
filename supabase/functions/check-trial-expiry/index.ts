@@ -52,6 +52,22 @@ Deno.serve(async (req) => {
 
       for (const sub of reminderSubs || []) {
         try {
+          // Fetch monthly lead count for this business
+          let leadsUsed = 0;
+          if (sub.business_id) {
+            const monthStart = new Date();
+            monthStart.setDate(1);
+            monthStart.setHours(0, 0, 0, 0);
+            const { count } = await supabase
+              .from("leads")
+              .select("id", { count: "exact", head: true })
+              .eq("business_id", sub.business_id)
+              .gte("created_at", monthStart.toISOString());
+            leadsUsed = count || 0;
+          }
+
+          const leadsLimit = planLimits[sub.plan] ?? 50;
+
           await supabase.functions.invoke("send-transactional-email", {
             body: {
               templateName: "trial-reminder",
@@ -63,10 +79,12 @@ Deno.serve(async (req) => {
                 planName: planLabels[sub.plan] || sub.plan,
                 planPrice: planPrices[sub.plan] || "500",
                 upgradeUrl: "https://chat-buddy-connect-78.lovable.app/upgrade",
+                leadsUsed,
+                leadsLimit,
               },
             },
           });
-          console.log(`Sent ${daysLeft}-day reminder to ${sub.customer_email}`);
+          console.log(`Sent ${daysLeft}-day reminder to ${sub.customer_email} (leads: ${leadsUsed}/${leadsLimit})`);
         } catch (e) {
           console.error(`Failed to send reminder to ${sub.customer_email}:`, e);
         }
