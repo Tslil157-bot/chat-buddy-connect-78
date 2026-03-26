@@ -166,6 +166,28 @@ const Overview = () => {
       </div>
 
       {/* Subscription plan card */}
+      {!loading && !subscription && (
+        <div className="bg-card rounded-xl border border-border p-5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
+                <Zap className="w-5 h-5 text-muted-foreground" />
+              </div>
+              <div>
+                <h3 className="font-bold text-foreground">אין חבילה פעילה</h3>
+                <p className="text-xs text-muted-foreground">שדרג כדי לנהל לידים ולהשתמש בכל הפיצ׳רים</p>
+              </div>
+            </div>
+            <Link
+              to="/upgrade"
+              className="inline-flex items-center gap-2 gradient-cta text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
+            >
+              <Crown className="w-4 h-4" />
+              שדרג עכשיו
+            </Link>
+          </div>
+        </div>
+      )}
       {!loading && subscription && (
         <div className="bg-card rounded-xl border border-border p-5">
           <div className="flex items-center justify-between mb-4">
