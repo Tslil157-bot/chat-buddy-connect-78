@@ -18,6 +18,12 @@ const planPrices: Record<string, string> = {
   premium: "1,000",
 };
 
+const planLimits: Record<string, number> = {
+  basic: 50,
+  pro: 200,
+  premium: -1,
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
