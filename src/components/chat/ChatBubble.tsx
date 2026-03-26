@@ -18,10 +18,10 @@ const ChatBubble = ({ text, sender, businessEmoji, businessType, avatarVariant =
     >
       {isBot && (
         businessType ? (
-          <CategoryAvatar businessType={businessType} variant={avatarVariant} size={28} />
+          <CategoryAvatar businessType={businessType} variant={avatarVariant} size={40} />
         ) : (
-          <div className="flex-shrink-0 w-7 h-7 rounded-full gradient-primary flex items-center justify-center text-sm mb-0.5 shadow-chip">
-            <span className="text-xs">{businessEmoji || "🤖"}</span>
+          <div className="flex-shrink-0 w-10 h-10 rounded-full gradient-primary flex items-center justify-center text-base mb-0.5 shadow-chip">
+            <span className="text-sm">{businessEmoji || "🤖"}</span>
           </div>
         )
       )}
