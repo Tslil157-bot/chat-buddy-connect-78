@@ -6,23 +6,65 @@ import EmbeddableChatWindow from "@/components/chat/EmbeddableChatWindow";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
+const READY_MESSAGE = { type: "chatflow-ready" } as const;
+
 const EmbedWidget = () => {
   const { businessId } = useParams<{ businessId: string }>();
   const [business, setBusiness] = useState<Business | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!businessId) return;
-    supabase
-      .from("businesses")
-      .select("*")
-      .eq("id", businessId)
-      .eq("is_active", true)
-      .single()
-      .then(({ data }) => {
-        setBusiness(data);
-        setLoading(false);
-      });
+    let cancelled = false;
+
+    if (!businessId) {
+      setLoading(false);
+      return;
+    }
+
+    const notifyParentReady = () => {
+      if (window.parent !== window) {
+        window.parent.postMessage(READY_MESSAGE, "*");
+      }
+    };
+
+    const loadBusiness = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("businesses")
+          .select("*")
+          .eq("id", businessId)
+          .eq("is_active", true)
+          .maybeSingle();
+
+        if (cancelled) return;
+
+        if (error) {
+          console.error("Embed widget failed to load business", error);
+          setBusiness(null);
+          notifyParentReady();
+          return;
+        }
+
+        setBusiness(data ?? null);
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    const timeoutId = window.setTimeout(() => {
+      if (!cancelled) {
+        notifyParentReady();
+      }
+    }, 1200);
+
+    loadBusiness();
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+    };
   }, [businessId]);
 
   if (loading) return <div className="flex items-center justify-center h-screen"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>;
