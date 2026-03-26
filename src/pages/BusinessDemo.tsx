@@ -99,7 +99,6 @@ const SCROLL_UP_THRESHOLD = 300; // px scrolled up quickly = intent to leave
 const BusinessDemo = () => {
   const { type } = useParams<{ type: string }>();
   const navigate = useNavigate();
-  const [widgetOpen, setWidgetOpen] = useState(false);
   const [exitShown, setExitShown] = useState(false);
   const [showExitIntent, setShowExitIntent] = useState(false);
   const [showTip, setShowTip] = useState(false); // disabled tip popup
