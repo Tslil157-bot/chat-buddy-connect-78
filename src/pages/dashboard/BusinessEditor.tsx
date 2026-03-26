@@ -153,7 +153,7 @@ const BusinessEditor = () => {
                       };
                       await supabase.from("businesses").update(updates).eq("id", business.id);
                       setBusiness(prev => prev ? { ...prev, ...updates } : prev);
-                      if (flow) setChatSteps(newSteps as ChatStep[]);
+                      setChatSteps(newSteps as ChatStep[]);
                       setCategoryLabel(cat?.label || value);
                       setCategoryEmoji(cat?.emoji || "💼");
                       setEditingCategory(false);
