@@ -321,6 +321,9 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
   }, [business, steps, exitIntentSteps, addBotMessages, scrollToBottom]);
 
   useEffect(() => {
+    if (hasInitialized.current) return;
+    hasInitialized.current = true;
+
     if (!isEmbeddedIframe) {
       startChat(false);
       return;
@@ -329,7 +332,8 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
     if (window.parent !== window) {
       window.parent.postMessage({ type: "chatflow-ready" }, "*");
     }
-  }, [business.id, startChat, isEmbeddedIframe]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [business.id, isEmbeddedIframe]);
 
   // Auto-scroll when options appear so user never needs to scroll manually
   useEffect(() => {
