@@ -513,7 +513,21 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       return;
     }
 
-    // "AI answer" — send the selected question to AI
+    // "Sales collect name" — start sales flow by collecting name
+    if (option.nextStepId === "sales-collect-name") {
+      setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: `מעולה! 🎉 נשמח לעזור לך להצטרף ל${business.name}.\nמה השם שלך?`, sender: "bot" }]);
+      setCurrentStep({
+        id: "sales-collect-name",
+        messages: [],
+        options: [],
+        freeTextNextStepId: "sales-collect-phone",
+        freeTextPlaceholder: "הקלידו את שמכם ✍️",
+        collectField: "customer_name",
+      });
+      scrollToBottom();
+      return;
+    }
+
     if (option.nextStepId === "ai-answer") {
       setIsAiThinking(true);
       setIsTyping(true);
