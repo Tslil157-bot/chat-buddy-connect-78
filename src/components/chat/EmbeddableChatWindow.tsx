@@ -155,6 +155,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
   const hasInitialized = useRef(false);
   const startChatRef = useRef<(useReminder?: boolean, entryPoint?: string) => void>();
   const hasPostedReady = useRef(false);
+  const shouldUseLogo = Boolean(business.logo_url && (business as any).avatar_display_mode !== "avatar" && !logoLoadFailed);
 
   const bgIsLight = useMemo(() => isLightColor(business.background_color), [business.background_color]);
   const primaryIsLight = useMemo(() => isLightColor(business.primary_color), [business.primary_color]);
