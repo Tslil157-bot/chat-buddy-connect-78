@@ -639,7 +639,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         const augmented: ChatStep = {
           ...nextStep,
           options: [
-            ...nextStep.options.filter(o => o.nextStepId !== "ai-ask-again"),
+            ...nextStep.options.filter(o => o.nextStepId !== "ai-ask-again" && o.nextStepId !== "sales-collect-name"),
             ...aiOptions,
           ],
         };
