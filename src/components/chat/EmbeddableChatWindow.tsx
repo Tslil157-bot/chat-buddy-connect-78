@@ -226,7 +226,51 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
       // Use the dedicated exit-intent conversion flow
       setIsExitIntentMode(true);
       // Pick the right entry step based on the entry point from the overlay
-      let targetStepId = "exit-offer"; // default
+      if (entryPoint === "offer") {
+        // Generate AI offer directly instead of static step
+        setIsExitIntentMode(false);
+        setMessages([{ id: `bot-${Date.now()}`, text: "🎁 רגע, מכין לך הצעה מיוחדת...", sender: "bot" }]);
+        setIsTyping(true);
+        setIsAiThinking(true);
+        setCurrentStep(null);
+
+        supabase.functions.invoke("chat-ai", {
+          body: {
+            question: "צור הצעה מפתה ללקוח",
+            businessName: business.name,
+            businessType: business.business_type,
+            mode: "offer",
+            aiContext: (business as any).ai_context || "",
+            promotions: business.promotions || [],
+          },
+        }).then(({ data }) => {
+          const offer = data?.answer || "יש לנו הצעה מיוחדת בשבילך! דברו איתנו לפרטים 🎁";
+          setMessages((prev) => [...prev, { id: `offer-${Date.now()}`, text: offer, sender: "bot" }]);
+          scrollToBottom();
+          setTimeout(() => {
+            setIsTyping(false);
+            setCurrentStep({
+              id: "offer-followup",
+              messages: [],
+              options: [
+                { label: "מעוניין! שלחו לי בוואטסאפ 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+                { label: "יש לי שאלה לפני ❓", nextStepId: "ai-ask-again", value: "has_question" },
+                { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+              ],
+              collectField: "offer_response",
+            });
+            setIsAiThinking(false);
+            scrollToBottom();
+          }, 300);
+        }).catch((e) => {
+          console.error("AI offer error:", e);
+          setMessages((prev) => [...prev, { id: `offer-err-${Date.now()}`, text: "יש לנו הצעה מיוחדת! דברו איתנו בוואטסאפ לפרטים 🎁", sender: "bot" }]);
+          setIsTyping(false);
+          setIsAiThinking(false);
+          scrollToBottom();
+        });
+        return;
+      }
       if (entryPoint === "question") {
         // Show AI question menu instead of old exit-feedback flow
         setIsExitIntentMode(false);
