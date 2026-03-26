@@ -361,9 +361,16 @@
 
   window.addEventListener('message', function(event) {
     if (event.data && event.data.type === 'chatflow-ready') {
-      iframeLoaded = true;
+      iframeReady = true;
       iframe.style.opacity = '1';
       flushPendingIframeMessage();
+      if (chatOpen) {
+        container.style.display = 'block';
+        setTimeout(function() {
+          container.style.opacity = '1';
+          container.style.transform = 'translateY(0)';
+        }, 10);
+      }
     }
   });
 
