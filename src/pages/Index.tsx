@@ -65,7 +65,7 @@ const VideoWithSound = () => {
 
   return (
     <motion.div
-      className="rounded-2xl overflow-hidden border border-border shadow-float relative group"
+      className="rounded-xl sm:rounded-2xl overflow-hidden border border-border shadow-float relative group mx-2 sm:mx-0"
       initial={{ opacity: 0, scale: 0.95 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true }}
@@ -78,7 +78,7 @@ const VideoWithSound = () => {
         muted
         loop
         playsInline
-        className="w-full aspect-video object-cover"
+        className="w-full aspect-video object-contain bg-black"
       />
     </motion.div>
   );
@@ -246,7 +246,7 @@ const Index = () => {
       </motion.p>
 
       {/* ═══════ 3-STEP VALUE PROCESS ═══════ */}
-      <section className="relative z-10 max-w-4xl mx-auto px-4 py-16">
+      <section className="relative z-10 max-w-4xl mx-auto px-4 py-8 sm:py-16">
         <motion.div
           className="text-center mb-10"
           initial={{ opacity: 0, y: 20 }}
@@ -321,10 +321,10 @@ const Index = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <h2 className="text-3xl sm:text-4xl font-black text-foreground mb-3">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-foreground mb-3">
             🎬 ראה איך זה עובד
           </h2>
-          <p className="text-muted-foreground text-lg"><p className="text-muted-foreground text-lg">צפה בסרטון קצר שמראה למה עסקים בוחרים ב-NXTCHAT</p></p>
+          <p className="text-muted-foreground text-sm sm:text-lg">צפה בסרטון קצר שמראה למה עסקים בוחרים ב-NXTCHAT</p>
         </motion.div>
         <VideoWithSound />
       </section>
