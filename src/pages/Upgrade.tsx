@@ -75,7 +75,7 @@ const plans = [
 const Upgrade = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+  
   const [subscription, setSubscription] = useState<any>(null);
   const [loadingSub, setLoadingSub] = useState(true);
 
