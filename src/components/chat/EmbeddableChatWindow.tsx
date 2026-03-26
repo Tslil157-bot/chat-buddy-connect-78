@@ -478,17 +478,19 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       const waUrl = `https://wa.me/${business.whatsapp_number}?text=${encodeURIComponent(`שלום, אני מעוניין/ת בשירות מ${business.name}.${summary}`)}`;
 
       // Save lead FIRST, then open WhatsApp (fixes mobile where page navigates away)
-      try {
-        await supabase.from("leads").insert({
-          business_id: business.id,
-          collected_data: nextCollected,
-          source_url: window.location.href,
-          trigger_type: triggerType,
-          time_on_page_seconds: timeOnPage,
-          chat_history: chatHistory,
-        } as any);
-      } catch (e) {
-        console.error("Lead insert error:", e);
+      if (!leadLimitReached) {
+        try {
+          await supabase.from("leads").insert({
+            business_id: business.id,
+            collected_data: nextCollected,
+            source_url: window.location.href,
+            trigger_type: triggerType,
+            time_on_page_seconds: timeOnPage,
+            chat_history: chatHistory,
+          } as any);
+        } catch (e) {
+          console.error("Lead insert error:", e);
+        }
       }
       window.open(waUrl, "_blank");
       return;
