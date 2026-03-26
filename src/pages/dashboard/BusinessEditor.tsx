@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowRight, Save, MessageSquare, Tag, Eye, Settings, Pencil } from "lucide-react";
+import { ArrowRight, MessageSquare, Tag, Eye, Settings, Pencil } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCategories } from "@/hooks/useCategories";
 import ChatStepsEditor from "@/components/dashboard/ChatStepsEditor";
@@ -192,12 +192,6 @@ const BusinessEditor = () => {
             </div>
             <p className="text-sm text-muted-foreground">ניהול תוכן הצ'אט</p>
           </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground">
-            <Save className="w-4 h-4 ml-2" />
-            {saving ? "שומר..." : "שמור שינויים"}
-          </Button>
         </div>
       </div>
 
