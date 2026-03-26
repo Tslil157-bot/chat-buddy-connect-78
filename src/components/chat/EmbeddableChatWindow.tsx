@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { MessageCircle, Send } from "lucide-react";
+import { MessageCircle, Send, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Database } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
@@ -701,10 +701,11 @@ const EmbeddableChatWindow = ({ business }: EmbeddableChatWindowProps) => {
           <div className="font-extrabold text-lg truncate flex items-center gap-2" style={{ color: headerTextColor }}>
             {business.name}
             <span
-              className="text-xs font-bold px-2.5 py-1 rounded-full tracking-wide"
+              className="text-xs font-bold px-2.5 py-1 rounded-full tracking-wide flex items-center gap-1"
               style={{ background: headerBadgeBg, color: headerTextColor, boxShadow: "0 2px 8px rgba(0,0,0,0.15)" }}
             >
-              ✨ צ׳אט חכם
+              <Sparkles className="w-3 h-3" />
+              יועץ AI
             </span>
           </div>
           <div className="text-sm font-semibold flex items-center gap-1.5 mt-0.5" style={{ color: headerSubTextColor, textShadow: headerTextShadow }}>
