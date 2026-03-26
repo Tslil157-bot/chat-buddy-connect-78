@@ -13,6 +13,7 @@ import ChatPreview from "@/components/dashboard/ChatPreview";
 import BusinessSettingsTab from "@/components/dashboard/BusinessSettingsTab";
 import type { Database } from "@/integrations/supabase/types";
 import type { Promotion } from "@/components/dashboard/PromotionsEditor";
+import { chatFlows, type BusinessType } from "@/data/chatFlows";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
