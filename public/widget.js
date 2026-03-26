@@ -382,7 +382,7 @@
       setTimeout(function() {
         openChat(true);
         var timeOnPage = Math.round((Date.now() - pageLoadTimestamp) / 1000);
-        iframe.contentWindow.postMessage({ type: 'chatflow-exit-intent', entryPoint: entryPoint, timeOnPage: timeOnPage }, '*');
+        postToIframe({ type: 'chatflow-exit-intent', entryPoint: entryPoint, timeOnPage: timeOnPage });
       }, 200);
     };
   }
