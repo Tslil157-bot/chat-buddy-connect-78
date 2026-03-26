@@ -323,9 +323,7 @@
       container.style.transform = 'translateY(0)';
     }, 10);
     if (!skipPostMessage) {
-      try {
-        iframe.contentWindow && iframe.contentWindow.postMessage({ type: 'chatflow-open' }, '*');
-      } catch (e) {}
+      postToIframe({ type: 'chatflow-open' });
     }
     btn.innerHTML = closeSvg;
   }
