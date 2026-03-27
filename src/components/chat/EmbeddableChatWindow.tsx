@@ -926,9 +926,18 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       });
 
       const answer = data?.answer || "סליחה, לא הצלחתי לענות. נסו לשאול שוב 🙏";
+      const { cleanText, bulletOptions } = parseAiBulletOptions(answer);
       
-      setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: answer, sender: "bot" }]);
+      setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: cleanText || answer, sender: "bot" }]);
       scrollToBottom();
+
+      const followupOptions = [
+        ...bulletOptions,
+        { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
+        { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
+        { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
+        { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+      ];
 
       // After AI answers, show options to continue or go to WhatsApp
       setTimeout(() => {
@@ -936,12 +945,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         setCurrentStep({
           id: "ai-followup",
           messages: [],
-          options: [
-            { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
-            { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
-            { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
-            { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
-          ],
+          options: followupOptions,
           collectField: "ai_followup",
         });
         setIsAiThinking(false);
