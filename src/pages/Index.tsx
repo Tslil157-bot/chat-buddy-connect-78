@@ -65,31 +65,21 @@ const VideoWithSound = () => {
 
   return (
     <motion.div
-      className="relative"
+      className="rounded-xl sm:rounded-2xl overflow-hidden border border-border shadow-float relative group mx-0"
       initial={{ opacity: 0, scale: 0.95 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true }}
       transition={{ duration: 0.6, delay: 0.1 }}
     >
-      {/* Logo overlay on video */}
-      <div className="absolute top-3 sm:top-5 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
-        <img
-          src={nxchatLogo}
-          alt="NXTCHAT"
-          className="h-16 sm:h-20 md:h-24 drop-shadow-[0_0_30px_hsl(262,83%,58%,0.6)]"
-        />
-      </div>
-      <div className="rounded-xl sm:rounded-2xl overflow-hidden border border-border shadow-float relative group mx-0">
-        <video
-          ref={videoRef}
-          src="/chatflow-sales.mp4?v=3"
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="w-full aspect-video object-contain bg-black"
-        />
-      </div>
+      <video
+        ref={videoRef}
+        src="/chatflow-sales.mp4?v=4"
+        autoPlay
+        muted
+        loop
+        playsInline
+        className="w-full aspect-video object-contain bg-black"
+      />
     </motion.div>
   );
 };
