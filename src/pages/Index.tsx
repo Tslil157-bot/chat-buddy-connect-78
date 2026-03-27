@@ -82,7 +82,7 @@ const VideoWithSound = () => {
       <div className="rounded-xl sm:rounded-2xl overflow-hidden border border-border shadow-float relative group mx-0">
         <video
           ref={videoRef}
-          src="/chatflow-sales.mp4?v=3"
+          src="/chatflow-sales.mp4?v=4"
           autoPlay
           muted
           loop
