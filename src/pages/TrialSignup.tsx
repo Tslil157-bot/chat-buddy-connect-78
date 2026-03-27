@@ -21,6 +21,10 @@ const TrialSignup = () => {
       toast.error("נא למלא את כל השדות הנדרשים");
       return;
     }
+    if (!agreedToTerms) {
+      toast.error("יש לאשר את תנאי השימוש כדי להמשיך");
+      return;
+    }
     if (form.password.length < 6) {
       toast.error("סיסמה חייבת להכיל לפחות 6 תווים");
       return;
