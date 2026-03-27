@@ -965,7 +965,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
             />
           </div>
         ) : (
-          <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={44} className="border-2 border-white/30" />
+          <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={64} className="border-2 border-white/30" />
         )}
         <div className="flex-1 min-w-0">
           <div className="font-extrabold text-lg truncate flex items-center gap-2" style={{ color: headerTextColor }}>
@@ -1007,7 +1007,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
                       <img src={business.logo_url || undefined} alt={business.name} className="w-full h-full object-contain p-0.5" onError={() => setLogoLoadFailed(true)} />
                     </div>
                   ) : (
-                    <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={40} />
+                    <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={56} />
                   )
                 )}
                 <div

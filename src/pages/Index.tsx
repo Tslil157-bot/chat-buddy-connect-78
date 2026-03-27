@@ -363,7 +363,7 @@ const Index = () => {
               onMouseLeave={() => setHoveredAvatar(null)}
             >
               <motion.div
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden border-2 border-border transition-all duration-300 group-hover:border-primary group-hover:shadow-float"
+                className="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl overflow-hidden border-2 border-border transition-all duration-300 group-hover:border-primary group-hover:shadow-float"
                 animate={hoveredAvatar === key ? { scale: 1.15, y: -8 } : { scale: 1, y: 0 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
