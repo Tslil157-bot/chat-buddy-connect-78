@@ -45,7 +45,7 @@ function isLightColor(hex: string): boolean {
   return (r * 299 + g * 587 + b * 114) / 1000 > 128;
 }
 
-/** Parse AI response bullet points into clickable options */
+/** Parse AI response bullet points OR inline comma-separated options into clickable buttons */
 function parseAiBulletOptions(text: string): {
   cleanText: string;
   bulletOptions: { label: string; nextStepId: string; value: string }[];
@@ -65,24 +65,53 @@ function parseAiBulletOptions(text: string): {
     }
   }
 
-  // Only extract if we have 2+ bullet items (otherwise it's just regular text)
-  if (bulletLines.length < 2) {
-    return { cleanText: text, bulletOptions: [] };
+  // If we found bullet items, use those
+  if (bulletLines.length >= 2) {
+    const bulletOptions = bulletLines.map((label) => ({
+      label,
+      nextStepId: "ai-answer",
+      value: label.replace(/[?？🔹🔸▪️▫️]/g, "").trim(),
+    }));
+
+    const cleanText = textLines
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+
+    return { cleanText, bulletOptions };
   }
 
-  const bulletOptions = bulletLines.map((label) => ({
-    label,
-    nextStepId: "ai-answer",
-    value: label.replace(/[?？🔹🔸▪️▫️]/g, "").trim(),
-  }));
+  // Otherwise, look for inline comma-separated options inside parentheses
+  // e.g. "(בשר, דגים, צמחוני, חריף וכו')"
+  const parenMatch = text.match(/\(([^)]{6,})\)/);
+  if (parenMatch) {
+    const inner = parenMatch[1]
+      .replace(/\s*וכו['׳]?\s*/, "") // remove "וכו'"
+      .replace(/\s*ועוד\s*/, ""); // remove "ועוד"
+    
+    // Split by comma or " או "
+    const items = inner.split(/[,،]\s*|\s+או\s+/)
+      .map(s => s.trim())
+      .filter(s => s.length >= 2 && s.length <= 30);
 
-  // Remove trailing empty lines from text
-  const cleanText = textLines
-    .join("\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    if (items.length >= 2) {
+      const bulletOptions = items.map((label) => ({
+        label,
+        nextStepId: "ai-answer",
+        value: label,
+      }));
 
-  return { cleanText, bulletOptions };
+      // Remove the parenthetical from the displayed text
+      const cleanText = text
+        .replace(/\s*\([^)]{6,}\)\s*/g, " ")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+
+      return { cleanText, bulletOptions };
+    }
+  }
+
+  return { cleanText: text, bulletOptions: [] };
 }
 
 const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatWindowProps) => {
