@@ -44,7 +44,7 @@ export const Scene2Problem = () => {
         style={{
           transform: `scale(${statScale})`,
           opacity: statOpacity,
-          fontSize: 180,
+          fontSize: 220,
           fontWeight: 900,
           fontFamily: "sans-serif",
           background: "linear-gradient(135deg, #ef4444, #f97316)",
