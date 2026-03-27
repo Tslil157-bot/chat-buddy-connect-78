@@ -1160,6 +1160,18 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
           </div>
         </div>
       )}
+      {/* NXTCHAT branding */}
+      <div className="px-3 py-1.5 text-center border-t" style={{ borderColor: `${business.primary_color}22` }}>
+        <a
+          href="https://chat-buddy-connect-78.lovable.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[10px] font-medium opacity-50 hover:opacity-80 transition-opacity"
+          style={{ color: business.text_color }}
+        >
+          ⚡ Powered by <span className="font-bold">NXTCHAT</span>
+        </a>
+      </div>
     </div>
   );
 };
