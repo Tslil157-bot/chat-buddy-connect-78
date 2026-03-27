@@ -42,7 +42,7 @@ const StatCard = ({ value, label, color }: { value: string; label: string; color
       </div>
       <div
         style={{
-          fontSize: 30,
+          fontSize: 38,
           fontWeight: 600,
           color: "rgba(255,255,255,0.7)",
           fontFamily: "sans-serif",
