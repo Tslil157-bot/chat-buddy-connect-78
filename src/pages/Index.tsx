@@ -622,11 +622,11 @@ const Index = () => {
             >
               {/* Show avatar if available, else emoji */}
               {avatarMap[biz.value] ? (
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden transition-all duration-300 group-hover:scale-110 group-hover:shadow-float border border-border group-hover:border-primary/50">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden transition-all duration-300 group-hover:scale-110 group-hover:shadow-float border border-border group-hover:border-primary/50">
                   <img src={avatarMap[biz.value]} alt={biz.label} className="w-full h-full object-cover" />
                 </div>
               ) : (
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl transition-all duration-300 bg-secondary group-hover:gradient-primary group-hover:shadow-float group-hover:scale-110">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl transition-all duration-300 bg-secondary group-hover:gradient-primary group-hover:shadow-float group-hover:scale-110">
                   {biz.emoji}
                 </div>
               )}
