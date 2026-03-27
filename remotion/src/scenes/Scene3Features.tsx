@@ -1,4 +1,4 @@
-import { AbsoluteFill, useCurrentFrame, interpolate, spring, useVideoConfig, Sequence } from "remotion";
+import { AbsoluteFill, useCurrentFrame, interpolate, spring, useVideoConfig } from "remotion";
 
 const features = [
   { emoji: "👆", text: "הלקוח רק לוחץ — בלי הקלדה" },
@@ -7,16 +7,17 @@ const features = [
   { emoji: "🤖", text: "אווטאר אנושי לכל תחום" },
 ];
 
-const FeatureRow = ({ emoji, text }: { emoji: string; text: string }) => {
+const FeatureRow = ({ emoji, text, delay }: { emoji: string; text: string; delay: number }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   
+  const adjustedFrame = Math.max(0, frame - delay);
   const slideX = interpolate(
-    spring({ frame, fps, config: { damping: 18, stiffness: 120 } }),
+    spring({ frame: adjustedFrame, fps, config: { damping: 18, stiffness: 120 } }),
     [0, 1],
     [200, 0]
   );
-  const opacity = interpolate(frame, [0, 15], [0, 1], { extrapolateRight: "clamp" });
+  const opacity = interpolate(adjustedFrame, [0, 15], [0, 1], { extrapolateRight: "clamp" });
 
   return (
     <div
@@ -27,17 +28,17 @@ const FeatureRow = ({ emoji, text }: { emoji: string; text: string }) => {
         opacity,
         transform: `translateX(${slideX}px)`,
         direction: "rtl",
-        padding: "24px 40px",
+        padding: "20px 36px",
         borderRadius: 20,
         background: "rgba(255,255,255,0.04)",
         border: "1px solid rgba(124, 58, 237, 0.15)",
-        marginBottom: 16,
+        marginBottom: 14,
       }}
     >
-      <div style={{ fontSize: 52 }}>{emoji}</div>
+      <div style={{ fontSize: 48 }}>{emoji}</div>
       <div
         style={{
-          fontSize: 38,
+          fontSize: 34,
           fontWeight: 700,
           color: "white",
           fontFamily: "sans-serif",
@@ -61,7 +62,6 @@ export const Scene3Features = () => {
 
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 80, opacity: exitOpacity }}>
-      {/* Title */}
       <div
         style={{
           opacity: titleOpacity,
@@ -78,12 +78,9 @@ export const Scene3Features = () => {
         מה <span style={{ background: "linear-gradient(135deg, #7c3aed, #c026d3)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>NXTCHAT</span> עושה?
       </div>
 
-      {/* Feature rows staggered */}
       <div style={{ width: "100%", maxWidth: 900 }}>
         {features.map((f, i) => (
-          <Sequence key={i} from={15 + i * 18} durationInFrames={DURATION - 15 - i * 18}>
-            <FeatureRow emoji={f.emoji} text={f.text} />
-          </Sequence>
+          <FeatureRow key={i} emoji={f.emoji} text={f.text} delay={15 + i * 18} />
         ))}
       </div>
     </AbsoluteFill>
