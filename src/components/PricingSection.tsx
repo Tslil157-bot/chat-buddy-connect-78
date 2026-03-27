@@ -133,7 +133,7 @@ const PricingSection = () => {
 
       <div className="text-center mt-8">
         <p className="text-sm text-muted-foreground">
-          לשאלות ותמיכה: <a href="mailto:support@yourdomain.com" className="text-primary hover:underline">support@yourdomain.com</a>
+          לשאלות ותמיכה: <a href="mailto:support@chat.nxtpro-ai.com" className="text-primary hover:underline">support@chat.nxtpro-ai.com</a>
         </p>
       </div>
     </section>
