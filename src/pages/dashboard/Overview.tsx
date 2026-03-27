@@ -168,13 +168,13 @@ const Overview = () => {
       {/* Subscription plan card */}
       {!loading && !subscription && (
         <div className="bg-card rounded-xl border border-border p-5">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
                 <Zap className="w-5 h-5 text-muted-foreground" />
               </div>
               <div>
-                <h3 className="font-bold text-foreground">אין חבילה פעילה</h3>
+                <h3 className="font-bold text-foreground">חבילה חינמית</h3>
                 <p className="text-xs text-muted-foreground">שדרג כדי לנהל לידים ולהשתמש בכל הפיצ׳רים</p>
               </div>
             </div>
@@ -185,6 +185,14 @@ const Overview = () => {
               <Crown className="w-4 h-4" />
               שדרג עכשיו
             </Link>
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">לידים החודש</span>
+              <span className="font-bold text-foreground">
+                {monthlyLeadCount} / ∞
+              </span>
+            </div>
           </div>
         </div>
       )}
