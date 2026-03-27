@@ -250,7 +250,7 @@ const TrialSignup = () => {
           </Button>
 
           <p className="text-xs text-muted-foreground text-center pt-2">
-            לשאלות ותמיכה: <a href="mailto:support@yourdomain.com" className="text-primary hover:underline">support@yourdomain.com</a>
+            לשאלות ותמיכה: <a href="mailto:support@chat.nxtpro-ai.com" className="text-primary hover:underline">support@chat.nxtpro-ai.com</a>
           </p>
         </form>
 
