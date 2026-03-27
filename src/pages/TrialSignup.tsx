@@ -12,6 +12,7 @@ const TrialSignup = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", website: "", password: "", businessName: "" });
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [step, setStep] = useState<"form" | "success">("form");
 
   const handleSubmit = async (e: React.FormEvent) => {
