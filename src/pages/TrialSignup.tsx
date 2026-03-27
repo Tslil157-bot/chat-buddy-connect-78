@@ -240,6 +240,22 @@ const TrialSignup = () => {
             />
           </div>
 
+          <div className="flex items-start gap-2.5 pt-1">
+            <Checkbox
+              id="terms"
+              checked={agreedToTerms}
+              onCheckedChange={(checked) => setAgreedToTerms(checked === true)}
+              className="mt-0.5"
+            />
+            <label htmlFor="terms" className="text-xs text-muted-foreground cursor-pointer leading-relaxed">
+              קראתי ואני מסכים/ה ל
+              <a href="/terms" target="_blank" className="text-primary hover:underline font-medium mx-1">
+                תנאי השימוש והתקנון
+              </a>
+              של ChatFlow
+            </label>
+          </div>
+
           <Button
             type="submit"
             disabled={loading}
