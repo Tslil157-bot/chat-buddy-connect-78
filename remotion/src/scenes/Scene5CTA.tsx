@@ -52,7 +52,7 @@ export const Scene5CTA = () => {
         style={{
           opacity: ctaOpacity,
           transform: `translateY(${ctaY}px)`,
-          fontSize: 58,
+          fontSize: 76,
           fontWeight: 900,
           color: "white",
           fontFamily: "sans-serif",
