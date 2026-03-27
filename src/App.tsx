@@ -35,6 +35,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <AccessibilityButton />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/demo/:type" element={<BusinessDemo />} />
