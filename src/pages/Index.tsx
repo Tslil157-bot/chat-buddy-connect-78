@@ -323,9 +323,9 @@ const Index = () => {
       </motion.p>
 
       {/* ═══════ VIDEO SECTION ═══════ */}
-      <section className="relative z-10 max-w-4xl mx-auto px-4 py-16">
+      <section className="relative z-10 max-w-5xl mx-auto px-2 sm:px-4 py-10 sm:py-16">
         <motion.div
-          className="text-center mb-8"
+          className="text-center mb-6 sm:mb-8"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
