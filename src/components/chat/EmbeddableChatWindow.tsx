@@ -307,10 +307,23 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         return;
       }
       else if (entryPoint === "value") {
-        // "value" entry → go directly to main menu
+        // "value" entry → go directly to main menu with order/question options
         setIsExitIntentMode(false);
         const startStep = steps.find((step) => step.id === "start") || steps[0];
-        if (startStep) addBotMessages(startStep);
+        if (startStep) {
+          const aiOptions = [
+            { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
+            { label: "יש לי שאלה ❓", nextStepId: "ai-ask-again", value: "ask_question" },
+          ];
+          const augmented: ChatStep = {
+            ...startStep,
+            options: [
+              ...startStep.options.filter(o => o.nextStepId !== "ai-ask-again" && o.nextStepId !== "sales-collect-name"),
+              ...aiOptions,
+            ],
+          };
+          addBotMessages(augmented);
+        }
         return;
       }
       const firstStep = exitIntentSteps[0];
