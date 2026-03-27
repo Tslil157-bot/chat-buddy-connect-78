@@ -68,7 +68,7 @@ export const Scene4Stats = () => {
       <div
         style={{
           opacity: titleOpacity,
-          fontSize: 48,
+          fontSize: 64,
           fontWeight: 900,
           color: "white",
           fontFamily: "sans-serif",

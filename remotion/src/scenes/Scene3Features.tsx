@@ -66,7 +66,7 @@ export const Scene3Features = () => {
         style={{
           opacity: titleOpacity,
           transform: `scale(${titleScale})`,
-          fontSize: 52,
+          fontSize: 68,
           fontWeight: 900,
           color: "white",
           textAlign: "center",

@@ -88,7 +88,7 @@ export const Scene5CTA = () => {
           padding: "16px 48px",
           borderRadius: 100,
           background: "linear-gradient(135deg, #7c3aed, #a855f7)",
-          fontSize: 28,
+          fontSize: 38,
           fontWeight: 800,
           color: "white",
           fontFamily: "sans-serif",

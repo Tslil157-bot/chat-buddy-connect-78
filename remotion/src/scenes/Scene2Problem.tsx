@@ -77,7 +77,7 @@ export const Scene2Problem = () => {
         style={{
           opacity: line2Opacity,
           transform: `translateY(${line2Y}px)`,
-          fontSize: 36,
+          fontSize: 46,
           fontWeight: 600,
           color: "rgba(255,255,255,0.5)",
           textAlign: "center",
