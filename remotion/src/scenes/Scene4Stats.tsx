@@ -31,7 +31,7 @@ const StatCard = ({ value, label, color }: { value: string; label: string; color
     >
       <div
         style={{
-          fontSize: 90,
+          fontSize: 110,
           fontWeight: 900,
           fontFamily: "sans-serif",
           color,
@@ -42,7 +42,7 @@ const StatCard = ({ value, label, color }: { value: string; label: string; color
       </div>
       <div
         style={{
-          fontSize: 30,
+          fontSize: 38,
           fontWeight: 600,
           color: "rgba(255,255,255,0.7)",
           fontFamily: "sans-serif",
@@ -68,7 +68,7 @@ export const Scene4Stats = () => {
       <div
         style={{
           opacity: titleOpacity,
-          fontSize: 48,
+          fontSize: 64,
           fontWeight: 900,
           color: "white",
           fontFamily: "sans-serif",

@@ -35,10 +35,10 @@ const FeatureRow = ({ emoji, text, delay }: { emoji: string; text: string; delay
         marginBottom: 14,
       }}
     >
-      <div style={{ fontSize: 48 }}>{emoji}</div>
+      <div style={{ fontSize: 62 }}>{emoji}</div>
       <div
         style={{
-          fontSize: 34,
+          fontSize: 46,
           fontWeight: 700,
           color: "white",
           fontFamily: "sans-serif",
@@ -66,7 +66,7 @@ export const Scene3Features = () => {
         style={{
           opacity: titleOpacity,
           transform: `scale(${titleScale})`,
-          fontSize: 52,
+          fontSize: 68,
           fontWeight: 900,
           color: "white",
           textAlign: "center",

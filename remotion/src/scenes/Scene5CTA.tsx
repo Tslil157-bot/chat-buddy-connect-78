@@ -52,7 +52,7 @@ export const Scene5CTA = () => {
         style={{
           opacity: ctaOpacity,
           transform: `translateY(${ctaY}px)`,
-          fontSize: 58,
+          fontSize: 76,
           fontWeight: 900,
           color: "white",
           fontFamily: "sans-serif",
@@ -68,7 +68,7 @@ export const Scene5CTA = () => {
         style={{
           opacity: subOpacity,
           transform: `translateY(${subY}px)`,
-          fontSize: 32,
+          fontSize: 42,
           color: "rgba(255,255,255,0.5)",
           fontFamily: "sans-serif",
           direction: "rtl",
@@ -88,7 +88,7 @@ export const Scene5CTA = () => {
           padding: "16px 48px",
           borderRadius: 100,
           background: "linear-gradient(135deg, #7c3aed, #a855f7)",
-          fontSize: 28,
+          fontSize: 38,
           fontWeight: 800,
           color: "white",
           fontFamily: "sans-serif",

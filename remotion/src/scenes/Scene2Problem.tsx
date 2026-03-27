@@ -44,7 +44,7 @@ export const Scene2Problem = () => {
         style={{
           transform: `scale(${statScale})`,
           opacity: statOpacity,
-          fontSize: 180,
+          fontSize: 220,
           fontWeight: 900,
           fontFamily: "sans-serif",
           background: "linear-gradient(135deg, #ef4444, #f97316)",
@@ -61,7 +61,7 @@ export const Scene2Problem = () => {
         style={{
           opacity: line1Opacity,
           transform: `translateY(${line1Y}px)`,
-          fontSize: 48,
+          fontSize: 62,
           fontWeight: 800,
           color: "white",
           textAlign: "center",
@@ -77,7 +77,7 @@ export const Scene2Problem = () => {
         style={{
           opacity: line2Opacity,
           transform: `translateY(${line2Y}px)`,
-          fontSize: 36,
+          fontSize: 46,
           fontWeight: 600,
           color: "rgba(255,255,255,0.5)",
           textAlign: "center",
