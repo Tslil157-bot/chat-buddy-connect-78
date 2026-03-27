@@ -108,6 +108,28 @@ function parseAiBulletOptions(text: string): {
     return { cleanText, bulletOptions };
   }
 
+  // PRIORITY 3: Look for inline comma/"או"-separated options in free text
+  // e.g. "האם זה לאירוח, לחטיף בריא, לסלט פירות, או למשהו ספציפי אחר?"
+  // Find sequences of 3+ short items separated by commas or "או"
+  const inlineMatch = text.match(/((?:ל|של |את |על )?[\u0590-\u05FF\w]{2,20}(?:\s+[\u0590-\u05FF\w]{1,10})?(?:\s*[,،]\s*(?:או\s+)?(?:ל|של |את |על )?[\u0590-\u05FF\w]{2,20}(?:\s+[\u0590-\u05FF\w]{1,10})?){2,}(?:\s+או\s+(?:ל|של |את |על )?[\u0590-\u05FF\w]{2,20}(?:\s+[\u0590-\u05FF\w]{1,10})?)?)/);
+  if (inlineMatch) {
+    const raw = inlineMatch[1];
+    const items = raw
+      .split(/\s*[,،]\s*|\s+או\s+/)
+      .map(s => s.trim())
+      .filter(s => s.length >= 2 && s.length <= 30);
+
+    if (items.length >= 3) {
+      const bulletOptions = items.map((label) => ({
+        label,
+        nextStepId: "ai-answer",
+        value: label,
+      }));
+
+      return { cleanText: text, bulletOptions };
+    }
+  }
+
   return { cleanText: text, bulletOptions: [] };
 }
 
