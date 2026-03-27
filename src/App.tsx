@@ -52,6 +52,7 @@ const App = () => (
             <Route path="/trial-signup" element={<TrialSignup />} />
             <Route path="/upgrade" element={<Upgrade />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
+            <Route path="/terms" element={<Terms />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
