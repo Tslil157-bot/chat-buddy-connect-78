@@ -45,6 +45,46 @@ function isLightColor(hex: string): boolean {
   return (r * 299 + g * 587 + b * 114) / 1000 > 128;
 }
 
+/** Parse AI response bullet points into clickable options */
+function parseAiBulletOptions(text: string): {
+  cleanText: string;
+  bulletOptions: { label: string; nextStepId: string; value: string }[];
+} {
+  const lines = text.split("\n");
+  const bulletLines: string[] = [];
+  const textLines: string[] = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    // Match lines starting with *, •, -, or numbered (1. 2. etc.)
+    const bulletMatch = trimmed.match(/^(?:[*•\-]|\d+[.)]\s*)\s*(.+)/);
+    if (bulletMatch && bulletMatch[1].trim().length > 2) {
+      bulletLines.push(bulletMatch[1].trim());
+    } else {
+      textLines.push(line);
+    }
+  }
+
+  // Only extract if we have 2+ bullet items (otherwise it's just regular text)
+  if (bulletLines.length < 2) {
+    return { cleanText: text, bulletOptions: [] };
+  }
+
+  const bulletOptions = bulletLines.map((label) => ({
+    label,
+    nextStepId: "ai-answer",
+    value: label.replace(/[?？🔹🔸▪️▫️]/g, "").trim(),
+  }));
+
+  // Remove trailing empty lines from text
+  const cleanText = textLines
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  return { cleanText, bulletOptions };
+}
+
 const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatWindowProps) => {
   const fallbackFlow = chatFlows[business.business_type as BusinessType];
 
@@ -575,20 +615,25 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         });
 
         const answer = data?.answer || "סליחה, לא הצלחתי לענות. נסו לשאול שוב 🙏";
-        setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: answer, sender: "bot" }]);
+        const { cleanText, bulletOptions } = parseAiBulletOptions(answer);
+        
+        setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: cleanText || answer, sender: "bot" }]);
         scrollToBottom();
+
+        const followupOptions = [
+          ...bulletOptions,
+          { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
+          { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
+          { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
+          { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+        ];
 
         setTimeout(() => {
           setIsTyping(false);
           setCurrentStep({
             id: "ai-followup",
             messages: [],
-            options: [
-              { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
-              { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
-              { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
-              { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
-            ],
+            options: followupOptions,
             collectField: "ai_followup",
           });
           setIsAiThinking(false);
@@ -701,19 +746,25 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
             },
           }).then(({ data }) => {
             const answer = data?.answer || "סליחה, לא הצלחתי לענות. נסו לשאול שוב 🙏";
-            setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: answer, sender: "bot" }]);
+            const { cleanText, bulletOptions } = parseAiBulletOptions(answer);
+            
+            setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: cleanText || answer, sender: "bot" }]);
             scrollToBottom();
+
+            const followupOptions = [
+              ...bulletOptions,
+              { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
+              { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
+              { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
+              { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+            ];
+
             setTimeout(() => {
               setIsTyping(false);
               setCurrentStep({
                 id: "ai-followup",
                 messages: [],
-                options: [
-                  { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
-                  { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
-                  { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
-                  { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
-                ],
+                options: followupOptions,
                 collectField: "ai_followup",
               });
               setIsAiThinking(false);
@@ -875,9 +926,18 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       });
 
       const answer = data?.answer || "סליחה, לא הצלחתי לענות. נסו לשאול שוב 🙏";
+      const { cleanText, bulletOptions } = parseAiBulletOptions(answer);
       
-      setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: answer, sender: "bot" }]);
+      setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: cleanText || answer, sender: "bot" }]);
       scrollToBottom();
+
+      const followupOptions = [
+        ...bulletOptions,
+        { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
+        { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
+        { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
+        { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+      ];
 
       // After AI answers, show options to continue or go to WhatsApp
       setTimeout(() => {
@@ -885,12 +945,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         setCurrentStep({
           id: "ai-followup",
           messages: [],
-          options: [
-            { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
-            { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
-            { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
-            { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
-          ],
+          options: followupOptions,
           collectField: "ai_followup",
         });
         setIsAiThinking(false);
