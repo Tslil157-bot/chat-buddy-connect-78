@@ -3,13 +3,17 @@ import { AbsoluteFill, useCurrentFrame, interpolate, spring, useVideoConfig } fr
 export const Scene2Problem = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const DURATION = 110;
+
+  // Exit fade
+  const exitOpacity = interpolate(frame, [DURATION - 25, DURATION], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  // Counter animation for 90%
+  const counter = Math.min(90, Math.round(interpolate(frame, [5, 45], [0, 90], { extrapolateRight: "clamp" })));
 
   // Big stat
   const statScale = spring({ frame, fps, config: { damping: 12, stiffness: 100 } });
   const statOpacity = interpolate(frame, [0, 15], [0, 1], { extrapolateRight: "clamp" });
-
-  // Counter animation for 90%
-  const counter = Math.min(90, Math.round(interpolate(frame, [5, 45], [0, 90], { extrapolateRight: "clamp" })));
 
   // Text lines
   const line1Opacity = interpolate(frame, [35, 50], [0, 1], { extrapolateRight: "clamp" });
@@ -22,7 +26,7 @@ export const Scene2Problem = () => {
   const redGlow = interpolate(frame, [0, 30, 60], [0, 0.3, 0.15]);
 
   return (
-    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: exitOpacity }}>
       {/* Red warning glow */}
       <div
         style={{

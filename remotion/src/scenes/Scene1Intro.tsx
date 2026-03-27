@@ -3,6 +3,10 @@ import { AbsoluteFill, useCurrentFrame, interpolate, spring, useVideoConfig, sta
 export const Scene1Intro = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const DURATION = 130;
+
+  // Exit fade
+  const exitOpacity = interpolate(frame, [DURATION - 25, DURATION], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   // Logo animation
   const logoScale = spring({ frame, fps, config: { damping: 15, stiffness: 80, mass: 1.5 } });
@@ -16,15 +20,11 @@ export const Scene1Intro = () => {
   const subY = interpolate(spring({ frame: frame - 55, fps, config: { damping: 20 } }), [0, 1], [40, 0]);
   const subOpacity = interpolate(frame, [55, 75], [0, 1], { extrapolateRight: "clamp" });
 
-  // Pulse ring
-  const pulseScale = interpolate(frame, [70, 130], [0.8, 1.6], { extrapolateRight: "clamp" });
-  const pulseOpacity = interpolate(frame, [70, 100, 130], [0, 0.4, 0], { extrapolateRight: "clamp" });
-
   // Floating glow behind logo
   const glowPulse = interpolate(frame, [0, 60, 120], [0.3, 0.7, 0.3]);
 
   return (
-    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: exitOpacity }}>
       {/* Glow behind logo */}
       <div
         style={{
@@ -34,19 +34,6 @@ export const Scene1Intro = () => {
           borderRadius: "50%",
           background: `radial-gradient(circle, rgba(124, 58, 237, ${glowPulse}) 0%, transparent 70%)`,
           filter: "blur(50px)",
-        }}
-      />
-
-      {/* Pulse ring */}
-      <div
-        style={{
-          position: "absolute",
-          width: 400,
-          height: 400,
-          borderRadius: "50%",
-          border: "2px solid rgba(124, 58, 237, 0.3)",
-          transform: `scale(${pulseScale})`,
-          opacity: pulseOpacity,
         }}
       />
 

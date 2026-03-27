@@ -12,7 +12,6 @@ const StatCard = ({ value, label, color }: { value: string; label: string; color
 
   const scale = spring({ frame, fps, config: { damping: 12, stiffness: 100 } });
   const opacity = interpolate(frame, [0, 15], [0, 1], { extrapolateRight: "clamp" });
-  const floatY = interpolate(frame, [20, 55, 90], [0, -6, 0]);
 
   return (
     <div
@@ -26,7 +25,7 @@ const StatCard = ({ value, label, color }: { value: string; label: string; color
         borderRadius: 28,
         background: "rgba(255,255,255,0.04)",
         border: `2px solid ${color}33`,
-        transform: `scale(${scale}) translateY(${floatY}px)`,
+        transform: `scale(${scale})`,
         opacity,
       }}
     >
@@ -59,11 +58,13 @@ const StatCard = ({ value, label, color }: { value: string; label: string; color
 
 export const Scene4Stats = () => {
   const frame = useCurrentFrame();
+  const DURATION = 110;
 
+  const exitOpacity = interpolate(frame, [DURATION - 25, DURATION], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const titleOpacity = interpolate(frame, [0, 20], [0, 1], { extrapolateRight: "clamp" });
 
   return (
-    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: exitOpacity }}>
       <div
         style={{
           opacity: titleOpacity,
@@ -81,7 +82,7 @@ export const Scene4Stats = () => {
 
       <div style={{ display: "flex", gap: 40 }}>
         {stats.map((s, i) => (
-          <Sequence key={i} from={10 + i * 15} durationInFrames={110 - 10 - i * 15}>
+          <Sequence key={i} from={10 + i * 15} durationInFrames={DURATION - 10 - i * 15}>
             <StatCard {...s} />
           </Sequence>
         ))}
