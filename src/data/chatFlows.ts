@@ -1,4 +1,4 @@
-export type BusinessType = "fruits" | "realestate" | "ambulance" | "cellular" | "restaurant" | "beauty" | "gym" | "lawyer" | "dental" | "cleaning" | "garage" | "insurance" | "photographer" | "pets" | "flowers" | "travel" | "fashion" | "headcovers" | "jewelry" | "shoes" | "electronics" | "furniture" | "cosmetics" | "baby" | "hotel" | "general";
+export type BusinessType = "fruits" | "realestate" | "ambulance" | "cellular" | "restaurant" | "beauty" | "gym" | "lawyer" | "dental" | "cleaning" | "garage" | "insurance" | "photographer" | "pets" | "flowers" | "travel" | "fashion" | "headcovers" | "jewelry" | "shoes" | "electronics" | "furniture" | "cosmetics" | "baby" | "hotel" | "general" | "digital-signature-system";
 
 export interface ChatOption {
   label: string;
@@ -1617,6 +1617,125 @@ export const chatFlows: Record<BusinessType, ChatFlow> = {
         id: "summary",
         messages: ["מעולה! 🎉 נשמח לעזור.\nשלח הודעה ב-WhatsApp ונחזור אליך בהקדם!"],
         isFinal: true,
+        options: [
+          { label: "📱 שלח ב-WhatsApp", nextStepId: "whatsapp" },
+          { label: "🔄 התחל מחדש", nextStepId: "start" },
+        ],
+      },
+    ],
+  },
+  "digital-signature-system": {
+    businessType: "digital-signature-system",
+    businessName: "מערכת חתימה דיגיטלית",
+    businessEmoji: "✍️",
+    greeting: "שלום! ✍️ ברוכים הבאים למערכת החתימה הדיגיטלית שלנו. איך נוכל לעזור?",
+    exitIntentMessage: "רגע! ✍️ רוצה לשמוע איך חתימה דיגיטלית חוסכת לך זמן וכסף?",
+    idleReminderMessage: "עדיין כאן? ✍️ אשמח לספר לך על הפתרון שלנו לחתימה דיגיטלית מאובטחת!",
+    whatsappNumber: "972501234567",
+    steps: [
+      {
+        id: "start",
+        messages: ["שלום! ✍️ ברוכים הבאים למערכת החתימה הדיגיטלית.", "איך נוכל לעזור לך היום?"],
+        options: [
+          { label: "📝 מה זה חתימה דיגיטלית?", nextStepId: "what_is" },
+          { label: "💰 מחירים וחבילות", nextStepId: "pricing" },
+          { label: "🔒 אבטחה ותקנות", nextStepId: "security" },
+          { label: "💬 דבר עם נציג", nextStepId: "human" },
+        ],
+      },
+      {
+        id: "what_is",
+        messages: [
+          "חתימה דיגיטלית מאפשרת לחתום על מסמכים מכל מקום ובכל זמן ✍️",
+          "ללא צורך בהדפסה, סריקה או שליחה בדואר — הכל דיגיטלי ומאובטח!",
+          "מה מעניין אותך?",
+        ],
+        options: [
+          { label: "🏢 לעסקים", nextStepId: "business_use" },
+          { label: "👤 לפרטיים", nextStepId: "personal_use" },
+          { label: "🔙 חזרה לתפריט", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "business_use",
+        messages: [
+          "לעסקים אנחנו מציעים:",
+          "• חתימה על חוזים והסכמים\n• ניהול מסמכים מרכזי\n• תבניות מוכנות\n• API לשילוב במערכות קיימות",
+          "רוצה לשמוע עוד?",
+        ],
+        options: [
+          { label: "💰 מחירים", nextStepId: "pricing" },
+          { label: "📞 השאר פרטים", nextStepId: "collect_name" },
+          { label: "🔙 חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "personal_use",
+        messages: [
+          "לשימוש פרטי אנחנו מציעים:",
+          "• חתימה על חוזי שכירות\n• מסמכים משפטיים\n• אישורים רשמיים\n• שמירה בענן מאובטח",
+          "מעוניין/ת להתחיל?",
+        ],
+        options: [
+          { label: "💰 מחירים", nextStepId: "pricing" },
+          { label: "📞 השאר פרטים", nextStepId: "collect_name" },
+          { label: "🔙 חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "pricing",
+        messages: [
+          "החבילות שלנו:",
+          "🟢 בסיסי — ₪49/חודש — עד 20 מסמכים\n🔵 עסקי — ₪149/חודש — ללא הגבלה + API\n🟣 ארגוני — מותאם אישית — צוותים וניהול מתקדם",
+          "איזו חבילה מתאימה לך?",
+        ],
+        options: [
+          { label: "🟢 בסיסי", nextStepId: "collect_name", value: "בסיסי" },
+          { label: "🔵 עסקי", nextStepId: "collect_name", value: "עסקי" },
+          { label: "🟣 ארגוני", nextStepId: "collect_name", value: "ארגוני" },
+          { label: "🔙 חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "security",
+        messages: [
+          "המערכת שלנו עומדת בכל התקנים:",
+          "🔒 הצפנת SSL 256-bit\n📜 תקן eIDAS אירופי\n🏛️ תוקף משפטי מלא בישראל\n🛡️ אימות דו-שלבי",
+          "רוצה להתחיל?",
+        ],
+        options: [
+          { label: "📞 השאר פרטים", nextStepId: "collect_name" },
+          { label: "💰 מחירים", nextStepId: "pricing" },
+          { label: "🔙 חזרה", nextStepId: "start" },
+        ],
+      },
+      {
+        id: "human",
+        messages: ["בשמחה! נציג ישמח לעזור לך 😊", "מה השם שלך?"],
+        options: [],
+        collectField: "name",
+      },
+      {
+        id: "collect_name",
+        messages: ["מעולה! ✍️ מה השם שלך?"],
+        options: [],
+        collectField: "name",
+      },
+      {
+        id: "collect_phone",
+        messages: ["תודה! מה מספר הטלפון שלך? 📱"],
+        options: [],
+        collectField: "phone",
+      },
+      {
+        id: "collect_email",
+        messages: ["ומה כתובת המייל? 📧"],
+        options: [],
+        collectField: "email",
+      },
+      {
+        id: "summary",
+        messages: ["תודה רבה! ✍️ ניצור איתך קשר בהקדם עם כל הפרטים על המערכת."],
         options: [
           { label: "📱 שלח ב-WhatsApp", nextStepId: "whatsapp" },
           { label: "🔄 התחל מחדש", nextStepId: "start" },

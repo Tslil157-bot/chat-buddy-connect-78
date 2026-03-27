@@ -184,6 +184,19 @@ export const demoSiteContent: Record<string, DemoSiteData> = {
     accent: "32 75% 45%",
     accentGlow: "32 75% 58%",
   },
+  "digital-signature-system": {
+    heroTitle: "חתימה דיגיטלית מאובטחת",
+    heroSub: "חתמו על מסמכים מכל מקום — מהיר, חוקי ומאובטח",
+    products: [
+      { name: "חבילת בסיסי", price: "₪49/חודש", badge: "פופולרי", img: "📝" },
+      { name: "חבילת עסקי", price: "₪149/חודש", badge: "מומלץ", img: "🏢" },
+      { name: "חבילת ארגוני", price: "מותאם אישית", img: "🏛️" },
+      { name: "ניסיון חינם", price: "14 יום", badge: "חדש", img: "🎁" },
+    ],
+    bannerText: "✍️ נסו חינם 14 יום — ללא כרטיס אשראי!",
+    accent: "210 80% 50%",
+    accentGlow: "210 80% 65%",
+  },
 };
 
 export const defaultDemoContent: DemoSiteData = {
