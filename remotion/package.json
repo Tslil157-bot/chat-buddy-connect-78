@@ -10,13 +10,13 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "@remotion/bundler": "4.0.296",
+    "@remotion/bundler": "^4.0.441",
     "@remotion/cli": "4.0.296",
     "@remotion/compositor-linux-x64-musl": "4.0.296",
     "@remotion/fonts": "4.0.296",
     "@remotion/google-fonts": "4.0.296",
     "@remotion/player": "4.0.296",
-    "@remotion/renderer": "4.0.296",
+    "@remotion/renderer": "^4.0.441",
     "@remotion/transitions": "4.0.296",
     "@types/react": "^19.2.14",
     "autoprefixer": "^10.4.27",
