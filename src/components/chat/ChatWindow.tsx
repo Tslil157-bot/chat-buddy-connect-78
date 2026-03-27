@@ -608,7 +608,7 @@ export const ChatWidget = ({
   }, [defaultOpen]);
 
   return (
-    <div className="fixed bottom-6 left-6 z-50" dir="ltr">
+    <div className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto z-50" dir="ltr">
       <AnimatePresence>
         {open && (
           <motion.div
