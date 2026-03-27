@@ -18,7 +18,7 @@ const ChatBubble = ({ text, sender, businessEmoji, businessType, avatarVariant =
     >
       {isBot && (
         businessType ? (
-          <CategoryAvatar businessType={businessType} variant={avatarVariant} size={40} />
+          <CategoryAvatar businessType={businessType} variant={avatarVariant} size={56} />
         ) : (
           <div className="flex-shrink-0 w-10 h-10 rounded-full gradient-primary flex items-center justify-center text-base mb-0.5 shadow-chip">
             <span className="text-sm">{businessEmoji || "🤖"}</span>

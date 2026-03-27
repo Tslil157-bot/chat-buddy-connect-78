@@ -1007,7 +1007,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
                       <img src={business.logo_url || undefined} alt={business.name} className="w-full h-full object-contain p-0.5" onError={() => setLogoLoadFailed(true)} />
                     </div>
                   ) : (
-                    <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={40} />
+                    <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={56} />
                   )
                 )}
                 <div
