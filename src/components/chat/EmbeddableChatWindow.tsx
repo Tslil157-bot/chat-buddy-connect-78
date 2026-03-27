@@ -70,6 +70,21 @@ function parseAiBulletOptions(text: string): {
     }));
   };
 
+  const stripMarkdown = (value: string) => value
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/__(.*?)__/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .trim();
+
+  const shouldKeepBulletAsOption = (value: string) => {
+    const cleaned = stripMarkdown(sanitizeInlineOption(value));
+    if (cleaned.length < 2 || cleaned.length > 34) return false;
+    if (/[:：]/.test(cleaned)) return false;
+    if (/[.!?…]$/.test(cleaned)) return false;
+    const wordCount = cleaned.split(/\s+/).filter(Boolean).length;
+    return wordCount <= 5;
+  };
+
   // PRIORITY 1: Look for inline comma-separated options inside parentheses anywhere in text
   // e.g. "(בשר, דגים, צמחוני, פסטה וכו')"
   const parenMatch = text.match(/\(([^)]{6,})\)/);
@@ -95,22 +110,19 @@ function parseAiBulletOptions(text: string): {
   for (const line of lines) {
     const trimmed = line.trim();
     const bulletMatch = trimmed.match(/^(?:[*•\-]|\d+[.)]\s*)\s*(.+)/);
-    if (bulletMatch && bulletMatch[1].trim().length > 2 && bulletMatch[1].trim().length <= 40) {
-      bulletLines.push(bulletMatch[1].trim());
+    if (bulletMatch && shouldKeepBulletAsOption(bulletMatch[1])) {
+      bulletLines.push(stripMarkdown(bulletMatch[1].trim()));
     } else {
       textLines.push(line);
     }
   }
 
   if (bulletLines.length >= 2) {
-    const bulletOptions = bulletLines.map((label) => ({
-      label,
-      nextStepId: "ai-answer",
-      value: label.replace(/[?？🔹🔸▪️▫️]/g, "").trim(),
-    }));
+    const bulletOptions = toBulletOptions(bulletLines.map((label) => label.replace(/[?？🔹🔸▪️▫️]/g, "").trim()));
 
     const cleanText = textLines
       .join("\n")
+      .replace(/^למשל:?\s*$/gmu, "")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
 
@@ -673,24 +685,23 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
 
         const answer = data?.answer || "סליחה, לא הצלחתי לענות. נסו לשאול שוב 🙏";
         const { cleanText, bulletOptions } = parseAiBulletOptions(answer);
-        
-        setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: cleanText || answer, sender: "bot" }]);
-        scrollToBottom();
-
-        const followupOptions = [
+        const uniqueFollowupOptions = Array.from(new Map([
           ...bulletOptions,
           { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
           { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
           { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
           { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
-        ];
+        ].map((item) => [item.label, item])).values());
+        
+        setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: cleanText || answer, sender: "bot" }]);
+        scrollToBottom();
 
         setTimeout(() => {
           setIsTyping(false);
           setCurrentStep({
             id: "ai-followup",
             messages: [],
-            options: followupOptions,
+            options: uniqueFollowupOptions,
             collectField: "ai_followup",
           });
           setIsAiThinking(false);
@@ -804,24 +815,23 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
           }).then(({ data }) => {
             const answer = data?.answer || "סליחה, לא הצלחתי לענות. נסו לשאול שוב 🙏";
             const { cleanText, bulletOptions } = parseAiBulletOptions(answer);
-            
-            setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: cleanText || answer, sender: "bot" }]);
-            scrollToBottom();
-
-            const followupOptions = [
+            const uniqueFollowupOptions = Array.from(new Map([
               ...bulletOptions,
               { label: "רוצה להזמין / להצטרף 🛒", nextStepId: "sales-collect-name", value: "want_to_order" },
               { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
               { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
               { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
-            ];
+            ].map((item) => [item.label, item])).values());
+            
+            setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: cleanText || answer, sender: "bot" }]);
+            scrollToBottom();
 
             setTimeout(() => {
               setIsTyping(false);
               setCurrentStep({
                 id: "ai-followup",
                 messages: [],
-                options: followupOptions,
+                options: uniqueFollowupOptions,
                 collectField: "ai_followup",
               });
               setIsAiThinking(false);
