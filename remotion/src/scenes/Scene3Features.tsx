@@ -38,7 +38,7 @@ const FeatureRow = ({ emoji, text, delay }: { emoji: string; text: string; delay
       <div style={{ fontSize: 62 }}>{emoji}</div>
       <div
         style={{
-          fontSize: 34,
+          fontSize: 46,
           fontWeight: 700,
           color: "white",
           fontFamily: "sans-serif",
