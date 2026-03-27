@@ -720,6 +720,18 @@ const Index = () => {
           </p>
         </motion.div>
       </section>
+
+      {/* ═══════ FOOTER ═══════ */}
+      <footer className="relative z-10 border-t border-border py-8 mt-4">
+        <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+          <p>© {new Date().getFullYear()} NxtPro AI — כל הזכויות שמורות</p>
+          <div className="flex items-center gap-6">
+            <Link to="/terms" className="hover:text-foreground transition-colors">תנאי שימוש</Link>
+            <Link to="/accessibility" className="hover:text-foreground transition-colors">הצהרת נגישות</Link>
+            <a href="mailto:support@chat.nxtpro-ai.com" className="hover:text-foreground transition-colors">צור קשר</a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };
