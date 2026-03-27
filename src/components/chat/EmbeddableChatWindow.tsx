@@ -50,22 +50,49 @@ function parseAiBulletOptions(text: string): {
   cleanText: string;
   bulletOptions: { label: string; nextStepId: string; value: string }[];
 } {
+  // PRIORITY 1: Look for inline comma-separated options inside parentheses anywhere in text
+  // e.g. "(בשר, דגים, צמחוני, פסטה וכו')"
+  const parenMatch = text.match(/\(([^)]{6,})\)/);
+  if (parenMatch) {
+    const inner = parenMatch[1]
+      .replace(/\s*וכו['׳]?\s*/, "")
+      .replace(/\s*ועוד\s*/, "");
+    
+    const items = inner.split(/[,،]\s*|\s+או\s+/)
+      .map(s => s.trim())
+      .filter(s => s.length >= 2 && s.length <= 30);
+
+    if (items.length >= 2) {
+      const bulletOptions = items.map((label) => ({
+        label,
+        nextStepId: "ai-answer",
+        value: label,
+      }));
+
+      const cleanText = text
+        .replace(/\s*\([^)]{6,}\)\s*/g, " ")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+
+      return { cleanText, bulletOptions };
+    }
+  }
+
+  // PRIORITY 2: Look for bullet/numbered list lines
   const lines = text.split("\n");
   const bulletLines: string[] = [];
   const textLines: string[] = [];
 
   for (const line of lines) {
     const trimmed = line.trim();
-    // Match lines starting with *, •, -, or numbered (1. 2. etc.)
     const bulletMatch = trimmed.match(/^(?:[*•\-]|\d+[.)]\s*)\s*(.+)/);
-    if (bulletMatch && bulletMatch[1].trim().length > 2) {
+    if (bulletMatch && bulletMatch[1].trim().length > 2 && bulletMatch[1].trim().length <= 40) {
       bulletLines.push(bulletMatch[1].trim());
     } else {
       textLines.push(line);
     }
   }
 
-  // If we found bullet items, use those
   if (bulletLines.length >= 2) {
     const bulletOptions = bulletLines.map((label) => ({
       label,
@@ -79,36 +106,6 @@ function parseAiBulletOptions(text: string): {
       .trim();
 
     return { cleanText, bulletOptions };
-  }
-
-  // Otherwise, look for inline comma-separated options inside parentheses
-  // e.g. "(בשר, דגים, צמחוני, חריף וכו')"
-  const parenMatch = text.match(/\(([^)]{6,})\)/);
-  if (parenMatch) {
-    const inner = parenMatch[1]
-      .replace(/\s*וכו['׳]?\s*/, "") // remove "וכו'"
-      .replace(/\s*ועוד\s*/, ""); // remove "ועוד"
-    
-    // Split by comma or " או "
-    const items = inner.split(/[,،]\s*|\s+או\s+/)
-      .map(s => s.trim())
-      .filter(s => s.length >= 2 && s.length <= 30);
-
-    if (items.length >= 2) {
-      const bulletOptions = items.map((label) => ({
-        label,
-        nextStepId: "ai-answer",
-        value: label,
-      }));
-
-      // Remove the parenthetical from the displayed text
-      const cleanText = text
-        .replace(/\s*\([^)]{6,}\)\s*/g, " ")
-        .replace(/\s{2,}/g, " ")
-        .trim();
-
-      return { cleanText, bulletOptions };
-    }
   }
 
   return { cleanText: text, bulletOptions: [] };
