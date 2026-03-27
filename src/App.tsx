@@ -54,6 +54,7 @@ const App = () => (
             <Route path="/upgrade" element={<Upgrade />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/terms" element={<Terms />} />
+            <Route path="/accessibility" element={<AccessibilityStatement />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
