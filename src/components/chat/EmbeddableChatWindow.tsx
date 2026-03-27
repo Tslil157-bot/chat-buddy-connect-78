@@ -50,25 +50,34 @@ function parseAiBulletOptions(text: string): {
   cleanText: string;
   bulletOptions: { label: string; nextStepId: string; value: string }[];
 } {
+  const sanitizeInlineOption = (value: string) => value
+    .replace(/^[-–—•*\s]+/, "")
+    .replace(/[.?!…]+$/g, "")
+    .replace(/^ו(?=[\u0590-\u05FF])/, "")
+    .replace(/^(?:או|וגם|גם|למשל|כמו|בעיקר|אם זה|האם זה|זה|אולי|או אולי)\s+/i, "")
+    .replace(/\s*וכו['׳]?\s*$/u, "")
+    .replace(/\s*ועוד\s*$/u, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+  const toBulletOptions = (items: string[]) => {
+    const uniqueItems = Array.from(new Set(items.map(sanitizeInlineOption).filter((item) => item.length >= 2 && item.length <= 30)));
+
+    return uniqueItems.map((label) => ({
+      label,
+      nextStepId: "ai-answer",
+      value: label,
+    }));
+  };
+
   // PRIORITY 1: Look for inline comma-separated options inside parentheses anywhere in text
   // e.g. "(בשר, דגים, צמחוני, פסטה וכו')"
   const parenMatch = text.match(/\(([^)]{6,})\)/);
   if (parenMatch) {
-    const inner = parenMatch[1]
-      .replace(/\s*וכו['׳]?\s*/, "")
-      .replace(/\s*ועוד\s*/, "");
-    
-    const items = inner.split(/[,،]\s*|\s+או\s+/)
-      .map(s => s.trim())
-      .filter(s => s.length >= 2 && s.length <= 30);
+    const inner = parenMatch[1].replace(/\s*וכו['׳]?\s*/u, "").replace(/\s*ועוד\s*/u, "");
+    const bulletOptions = toBulletOptions(inner.split(/[,،]\s*|\s+או\s+/));
 
-    if (items.length >= 2) {
-      const bulletOptions = items.map((label) => ({
-        label,
-        nextStepId: "ai-answer",
-        value: label,
-      }));
-
+    if (bulletOptions.length >= 2) {
       const cleanText = text
         .replace(/\s*\([^)]{6,}\)\s*/g, " ")
         .replace(/\s{2,}/g, " ")
@@ -109,23 +118,23 @@ function parseAiBulletOptions(text: string): {
   }
 
   // PRIORITY 3: Look for inline comma/"או"-separated options in free text
-  // e.g. "האם זה לאירוח, לחטיף בריא, לסלט פירות, או למשהו ספציפי אחר?"
-  // Find sequences of 3+ short items separated by commas or "או"
-  const inlineMatch = text.match(/((?:ל|של |את |על )?[\u0590-\u05FF\w]{2,20}(?:\s+[\u0590-\u05FF\w]{1,10})?(?:\s*[,،]\s*(?:או\s+)?(?:ל|של |את |על )?[\u0590-\u05FF\w]{2,20}(?:\s+[\u0590-\u05FF\w]{1,10})?){2,}(?:\s+או\s+(?:ל|של |את |על )?[\u0590-\u05FF\w]{2,20}(?:\s+[\u0590-\u05FF\w]{1,10})?)?)/);
-  if (inlineMatch) {
-    const raw = inlineMatch[1];
-    const items = raw
-      .split(/\s*[,،]\s*|\s+או\s+/)
-      .map(s => s.trim())
-      .filter(s => s.length >= 2 && s.length <= 30);
+  // e.g. "האם זה לנשנוש בריא, לסלט פירות, או למשהו ספציפי אחר?"
+  const candidateSegments = text
+    .split(/[\n!?]/)
+    .map((segment) => segment.replace(/[()]/g, " ").replace(/\s{2,}/g, " ").trim())
+    .filter(Boolean);
 
-    if (items.length >= 3) {
-      const bulletOptions = items.map((label) => ({
-        label,
-        nextStepId: "ai-answer",
-        value: label,
-      }));
+  for (const segment of candidateSegments) {
+    if (!segment.includes(",") && !segment.includes("،") && !/\s+או\s+/.test(segment)) continue;
 
+    const listMatch = segment.match(/(?:האם זה|זה|אולי|או אולי|מה אתם אוהבים|מה אתה אוהב|מה את אוהבת|מעדיפים|מעדיפות|בא לכם|תרצו|תרצי|מחפש(?:ים)?|מחפשת|מחפשים|מחפשות)?\s*(.+)/);
+    const candidate = (listMatch?.[1] || segment)
+      .replace(/^[^\u0590-\u05FFA-Za-z0-9]*(?=(?:ל|עם|בלי|על|של|ב|מ)?[\u0590-\u05FFA-Za-z0-9])/u, "")
+      .trim();
+
+    const bulletOptions = toBulletOptions(candidate.split(/\s*[,،]\s*|\s+או\s+/));
+
+    if (bulletOptions.length >= 2) {
       return { cleanText: text, bulletOptions };
     }
   }
