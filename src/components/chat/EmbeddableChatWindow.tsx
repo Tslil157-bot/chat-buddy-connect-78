@@ -45,6 +45,46 @@ function isLightColor(hex: string): boolean {
   return (r * 299 + g * 587 + b * 114) / 1000 > 128;
 }
 
+/** Parse AI response bullet points into clickable options */
+function parseAiBulletOptions(text: string): {
+  cleanText: string;
+  bulletOptions: { label: string; nextStepId: string; value: string }[];
+} {
+  const lines = text.split("\n");
+  const bulletLines: string[] = [];
+  const textLines: string[] = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    // Match lines starting with *, •, -, or numbered (1. 2. etc.)
+    const bulletMatch = trimmed.match(/^(?:[*•\-]|\d+[.)]\s*)\s*(.+)/);
+    if (bulletMatch && bulletMatch[1].trim().length > 2) {
+      bulletLines.push(bulletMatch[1].trim());
+    } else {
+      textLines.push(line);
+    }
+  }
+
+  // Only extract if we have 2+ bullet items (otherwise it's just regular text)
+  if (bulletLines.length < 2) {
+    return { cleanText: text, bulletOptions: [] };
+  }
+
+  const bulletOptions = bulletLines.map((label) => ({
+    label,
+    nextStepId: "ai-answer",
+    value: label.replace(/[?？🔹🔸▪️▫️]/g, "").trim(),
+  }));
+
+  // Remove trailing empty lines from text
+  const cleanText = textLines
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+  return { cleanText, bulletOptions };
+}
+
 const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatWindowProps) => {
   const fallbackFlow = chatFlows[business.business_type as BusinessType];
 
