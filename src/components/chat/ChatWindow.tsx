@@ -463,7 +463,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
   }, [freeTextValue, currentStep, exitIntentSteps, flow, businessType, addBotMessages, scrollToBottom, messages]);
 
   return (
-    <div className={`flex flex-col ${fullPage ? "h-screen max-w-lg mx-auto" : "h-[520px] w-[400px]"} bg-chat-widget-bg rounded-2xl overflow-hidden shadow-chat border border-border/50`}>
+    <div className={`flex flex-col ${fullPage ? "h-screen max-w-lg mx-auto" : "h-[520px] w-[calc(100vw-2rem)] sm:w-[400px] max-w-[400px]"} bg-chat-widget-bg rounded-2xl overflow-hidden shadow-chat border border-border/50`}>
       {/* Header */}
       <div className="gradient-header px-4 py-3.5 flex items-center gap-3 relative overflow-hidden" dir="rtl">
         {/* Subtle header glow */}
@@ -608,7 +608,7 @@ export const ChatWidget = ({
   }, [defaultOpen]);
 
   return (
-    <div className="fixed bottom-6 left-6 z-50" dir="ltr">
+    <div className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto z-50" dir="ltr">
       <AnimatePresence>
         {open && (
           <motion.div
