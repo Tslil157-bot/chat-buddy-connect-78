@@ -22,6 +22,7 @@ import TrialSignup from "./pages/TrialSignup.tsx";
 import Upgrade from "./pages/Upgrade.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
 import Terms from "./pages/Terms.tsx";
+import AccessibilityStatement from "./pages/AccessibilityStatement.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
