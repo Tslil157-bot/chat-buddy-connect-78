@@ -25,6 +25,70 @@ interface ChatWindowProps {
 
 export type ExitIntentEntryPoint = "offer" | "question" | "value";
 
+function parseAiBulletOptions(text: string): {
+  cleanText: string;
+  bulletOptions: ChatOption[];
+} {
+  const sanitizeInlineOption = (value: string) => value
+    .replace(/^[-–—•*\s]+/, "")
+    .replace(/[.?!…]+$/g, "")
+    .replace(/^ו(?=[\u0590-\u05FF])/, "")
+    .replace(/^(?:או|וגם|גם|למשל|כמו|בעיקר|אם זה|האם זה|זה|אולי|או אולי)\s+/i, "")
+    .replace(/\s*וכו['׳]?\s*$/u, "")
+    .replace(/\s*ועוד\s*$/u, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+  const toBulletOptions = (items: string[]) => {
+    const uniqueItems = Array.from(
+      new Set(items.map(sanitizeInlineOption).filter((item) => item.length >= 2 && item.length <= 30))
+    );
+
+    return uniqueItems.map((label) => ({
+      label,
+      nextStepId: "ai-answer",
+      value: label,
+    }));
+  };
+
+  const stripMarkdown = (value: string) => value
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/__(.*?)__/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .trim();
+
+  const shouldKeepBulletAsOption = (value: string) => {
+    const cleaned = stripMarkdown(sanitizeInlineOption(value));
+    if (cleaned.length < 2 || cleaned.length > 34) return false;
+    if (/[:：]/.test(cleaned)) return false;
+    if (/[.!?…]$/.test(cleaned)) return false;
+    return cleaned.split(/\s+/).filter(Boolean).length <= 5;
+  };
+
+  const lines = text.split("\n");
+  const bulletLines: string[] = [];
+  const textLines: string[] = [];
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const bulletMatch = trimmed.match(/^(?:[*•\-]|\d+[.)]\s*)\s*(.+)/);
+    if (bulletMatch && shouldKeepBulletAsOption(bulletMatch[1])) {
+      bulletLines.push(stripMarkdown(bulletMatch[1].trim()));
+    } else {
+      textLines.push(line);
+    }
+  }
+
+  if (bulletLines.length >= 2) {
+    return {
+      cleanText: textLines.join("\n").replace(/^למשל:?\s*$/gmu, "").replace(/\n{3,}/g, "\n\n").trim(),
+      bulletOptions: toBulletOptions(bulletLines.map((label) => label.replace(/[?？🔹🔸▪️▫️]/g, "").trim())),
+    };
+  }
+
+  return { cleanText: text, bulletOptions: [] };
+}
+
 const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitIntentEntry }: ChatWindowProps) => {
   const flow = customFlow || chatFlows[businessType];
   const exitIntentSteps = useMemo<ChatStep[]>(() => [
@@ -309,7 +373,15 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
           });
 
           const answer = data?.answer || "סליחה, לא הצלחתי לענות. נסו לשאול שוב 🙏";
-          setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: answer, sender: "bot" }]);
+          const { cleanText, bulletOptions } = parseAiBulletOptions(answer);
+          const followupOptions = Array.from(new Map([
+            ...bulletOptions,
+            { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
+            { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
+            { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+          ].map((item) => [item.label, item])).values());
+
+          setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: cleanText || answer, sender: "bot" }]);
           scrollToBottom();
 
           setTimeout(() => {
@@ -317,11 +389,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
             setCurrentStep({
               id: "ai-followup",
               messages: [],
-              options: [
-                { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
-                { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
-                { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
-              ],
+              options: followupOptions,
               collectField: "ai_followup",
             });
             setIsAiThinking(false);
@@ -434,8 +502,15 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
       });
 
       const answer = data?.answer || "סליחה, לא הצלחתי לענות. נסו לשאול שוב 🙏";
+      const { cleanText, bulletOptions } = parseAiBulletOptions(answer);
+      const followupOptions = Array.from(new Map([
+        ...bulletOptions,
+        { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
+        { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
+        { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
+      ].map((item) => [item.label, item])).values());
 
-      setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: answer, sender: "bot" }]);
+      setMessages((prev) => [...prev, { id: `ai-${Date.now()}`, text: cleanText || answer, sender: "bot" }]);
       scrollToBottom();
 
       setTimeout(() => {
@@ -443,11 +518,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         setCurrentStep({
           id: "ai-followup",
           messages: [],
-          options: [
-            { label: "יש לי עוד שאלה ❓", nextStepId: "ai-ask-again", value: "more_questions" },
-            { label: "דברו איתי בוואטסאפ 📲", nextStepId: "whatsapp", value: "whatsapp" },
-            { label: "חזרה לתפריט 📋", nextStepId: "start", value: "back_to_menu" },
-          ],
+          options: followupOptions,
           collectField: "ai_followup",
         });
         setIsAiThinking(false);
