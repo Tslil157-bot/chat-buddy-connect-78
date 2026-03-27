@@ -80,12 +80,16 @@ export const Scene4Stats = () => {
         התוצאות מדברות
       </div>
 
-      <div style={{ display: "flex", gap: 40 }}>
-        {stats.map((s, i) => (
-          <Sequence key={i} from={10 + i * 15} durationInFrames={DURATION - 10 - i * 15}>
-            <StatCard {...s} />
-          </Sequence>
-        ))}
+      <div style={{ display: "flex", gap: 40, alignItems: "center", justifyContent: "center", width: "100%" }}>
+        {stats.map((s, i) => {
+          const startFrame = 10 + i * 15;
+
+          return (
+            <Sequence key={i} from={startFrame} durationInFrames={DURATION - startFrame} layout="none">
+              <StatCard {...s} />
+            </Sequence>
+          );
+        })}
       </div>
     </AbsoluteFill>
   );
