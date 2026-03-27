@@ -56,7 +56,7 @@ export const Scene1Intro = () => {
         style={{
           transform: `translateY(${tagY}px)`,
           opacity: tagOpacity,
-          fontSize: 56,
+          fontSize: 72,
           fontWeight: 900,
           color: "white",
           textAlign: "center",
