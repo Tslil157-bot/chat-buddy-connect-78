@@ -5,18 +5,24 @@ import { motion } from "framer-motion";
 import { Rocket, Mail, User, Globe, Loader2, Check, Building2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 
 const TrialSignup = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", website: "", password: "", businessName: "" });
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [step, setStep] = useState<"form" | "success">("form");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim() || !form.password.trim() || !form.website.trim() || !form.businessName.trim()) {
       toast.error("נא למלא את כל השדות הנדרשים");
+      return;
+    }
+    if (!agreedToTerms) {
+      toast.error("יש לאשר את תנאי השימוש כדי להמשיך");
       return;
     }
     if (form.password.length < 6) {
@@ -232,6 +238,22 @@ const TrialSignup = () => {
               dir="ltr"
               className="bg-secondary border-border"
             />
+          </div>
+
+          <div className="flex items-start gap-2.5 pt-1">
+            <Checkbox
+              id="terms"
+              checked={agreedToTerms}
+              onCheckedChange={(checked) => setAgreedToTerms(checked === true)}
+              className="mt-0.5"
+            />
+            <label htmlFor="terms" className="text-xs text-muted-foreground cursor-pointer leading-relaxed">
+              קראתי ואני מסכים/ה ל
+              <a href="/terms" target="_blank" className="text-primary hover:underline font-medium mx-1">
+                תנאי השימוש והתקנון
+              </a>
+              של ChatFlow
+            </label>
           </div>
 
           <Button
