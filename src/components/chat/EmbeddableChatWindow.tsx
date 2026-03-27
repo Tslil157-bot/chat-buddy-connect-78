@@ -965,7 +965,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
             />
           </div>
         ) : (
-          <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={44} className="border-2 border-white/30" />
+          <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={64} className="border-2 border-white/30" />
         )}
         <div className="flex-1 min-w-0">
           <div className="font-extrabold text-lg truncate flex items-center gap-2" style={{ color: headerTextColor }}>
