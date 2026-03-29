@@ -28,6 +28,7 @@ const plans = [
     name: "בסיסי",
     price: "500",
     discountedPrice: "100",
+    discount: "80%",
     icon: Zap,
     popular: false,
     features: [
@@ -42,7 +43,8 @@ const plans = [
     key: "pro" as const,
     name: "מתקדם",
     price: "700",
-    discountedPrice: "140",
+    discountedPrice: "350",
+    discount: "50%",
     icon: Sparkles,
     popular: true,
     features: [
@@ -59,7 +61,8 @@ const plans = [
     key: "premium" as const,
     name: "פרימיום",
     price: "1,000",
-    discountedPrice: "200",
+    discountedPrice: "700",
+    discount: "30%",
     icon: Crown,
     popular: false,
     features: [
@@ -215,7 +218,7 @@ const Upgrade = () => {
                   <span className="text-muted-foreground text-sm">/חודש</span>
                 </div>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full">80% הנחה למצטרפים חדשים!</span>
+                  <span className="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full">{plan.discount} הנחה ל-3 חודשים!</span>
                 </div>
                 <p className="text-xs text-primary mt-1 font-medium">חודש ראשון חינם</p>
               </div>
