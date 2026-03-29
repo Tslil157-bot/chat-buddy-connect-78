@@ -256,6 +256,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       ai_context: aiContext,
       chat_reopen_mode: chatReopenMode,
       chat_reopen_delay_minutes: chatReopenDelay,
+      chat_display_mode: chatDisplayMode,
     };
 
     const { error } = await supabase
