@@ -27,6 +27,7 @@ const plans = [
     key: "basic" as const,
     name: "בסיסי",
     price: "500",
+    discountedPrice: "100",
     icon: Zap,
     popular: false,
     features: [
@@ -41,6 +42,7 @@ const plans = [
     key: "pro" as const,
     name: "מתקדם",
     price: "700",
+    discountedPrice: "140",
     icon: Sparkles,
     popular: true,
     features: [
@@ -57,6 +59,7 @@ const plans = [
     key: "premium" as const,
     name: "פרימיום",
     price: "1,000",
+    discountedPrice: "200",
     icon: Crown,
     popular: false,
     features: [
