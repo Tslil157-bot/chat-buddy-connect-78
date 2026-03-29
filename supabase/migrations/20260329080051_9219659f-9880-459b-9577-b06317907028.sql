@@ -1,0 +1,1 @@
+ALTER TABLE public.businesses ADD COLUMN chat_display_mode text NOT NULL DEFAULT 'exit_intent';

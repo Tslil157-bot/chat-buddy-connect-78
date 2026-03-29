@@ -84,6 +84,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
   const [serverFoundFields, setServerFoundFields] = useState<string[] | null>(null);
   const [chatReopenMode, setChatReopenMode] = useState((business as any).chat_reopen_mode || "every_visit");
   const [chatReopenDelay, setChatReopenDelay] = useState<number>((business as any).chat_reopen_delay_minutes ?? 0);
+  const [chatDisplayMode, setChatDisplayMode] = useState((business as any).chat_display_mode || "exit_intent");
 
   // Load website URL from subscription
   useEffect(() => {
@@ -255,6 +256,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       ai_context: aiContext,
       chat_reopen_mode: chatReopenMode,
       chat_reopen_delay_minutes: chatReopenDelay,
+      chat_display_mode: chatDisplayMode,
     };
 
     const { error } = await supabase
@@ -452,6 +454,63 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       <div>
         <label className="text-sm font-medium mb-1 block">הודעת תזכורת (Idle)</label>
         <Textarea value={idleMsg} onChange={(e) => setIdleMsg(e.target.value)} rows={2} />
+      </div>
+
+      {/* Chat Display Mode */}
+      <div className="bg-muted/50 rounded-xl border border-border p-4">
+        <div className="flex items-center gap-2 mb-2">
+          <MessageCircle className="w-4 h-4 text-primary" />
+          <label className="text-sm font-bold">מצב הצ׳אט באתר 💬</label>
+        </div>
+        <p className="text-xs text-muted-foreground mb-3">
+          בחר איך הצ׳אט יתנהג באתר שלך
+        </p>
+        <div className="space-y-2">
+          {[
+            {
+              value: "exit_intent",
+              title: "🚪 Exit Mode",
+              subtitle: "ברירת מחדל",
+              desc: "מופיע רק כשמשתמש עומד לעזוב את האתר",
+            },
+            {
+              value: "always_on",
+              title: "💬 Always On",
+              subtitle: "צ׳אט קבוע",
+              desc: "הצ׳אט תמיד זמין באתר — כפתור קבוע בפינה",
+            },
+            {
+              value: "smart",
+              title: "🔥 Smart Mode",
+              subtitle: "הכי חזק",
+              desc: "מופיע לפי התנהגות: זמן באתר, גלילה, חוסר פעילות וכוונת יציאה",
+            },
+          ].map((mode) => (
+            <button
+              key={mode.value}
+              type="button"
+              onClick={() => setChatDisplayMode(mode.value)}
+              className={`w-full text-right p-3 rounded-lg border-2 transition-all cursor-pointer ${
+                chatDisplayMode === mode.value
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary/30 hover:bg-muted/50"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold">{mode.title}</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
+                    {mode.subtitle}
+                  </span>
+                </div>
+                {chatDisplayMode === mode.value && (
+                  <Check className="w-4 h-4 text-primary shrink-0" />
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">{mode.desc}</p>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Chat frequency / reopen settings */}
