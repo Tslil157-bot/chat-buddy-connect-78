@@ -6,6 +6,7 @@ const plans = [
   {
     name: "בסיסי",
     price: "500",
+    discountedPrice: "100",
     icon: Zap,
     popular: false,
     features: [
@@ -19,6 +20,7 @@ const plans = [
   {
     name: "מתקדם",
     price: "700",
+    discountedPrice: "140",
     icon: Sparkles,
     popular: true,
     features: [
@@ -34,6 +36,7 @@ const plans = [
   {
     name: "פרימיום",
     price: "1,000",
+    discountedPrice: "200",
     icon: Crown,
     popular: false,
     features: [
