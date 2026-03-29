@@ -54,6 +54,7 @@ export type Database = {
           avatar_variant: string
           background_color: string
           business_type: string
+          chat_display_mode: string
           chat_reopen_delay_minutes: number
           chat_reopen_mode: string
           chat_steps: Json
@@ -79,6 +80,7 @@ export type Database = {
           avatar_variant?: string
           background_color?: string
           business_type?: string
+          chat_display_mode?: string
           chat_reopen_delay_minutes?: number
           chat_reopen_mode?: string
           chat_steps?: Json
@@ -104,6 +106,7 @@ export type Database = {
           avatar_variant?: string
           background_color?: string
           business_type?: string
+          chat_display_mode?: string
           chat_reopen_delay_minutes?: number
           chat_reopen_mode?: string
           chat_steps?: Json
