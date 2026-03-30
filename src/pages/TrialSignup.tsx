@@ -161,6 +161,11 @@ const TrialSignup = () => {
           <h1 className="text-3xl font-black text-foreground mb-2 font-display">
             התחל חינם ל-30 יום
           </h1>
+          {selectedPlan && (
+            <p className="text-primary font-bold text-lg mb-1">
+              חבילת {selectedPlan}
+            </p>
+          )}
           <p className="text-muted-foreground">
             ללא כרטיס אשראי • ללא התחייבות • גישה מלאה
           </p>
