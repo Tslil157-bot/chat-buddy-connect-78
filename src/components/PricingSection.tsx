@@ -128,7 +128,7 @@ const PricingSection = () => {
             </ul>
 
             <button
-              onClick={() => navigate("/trial-signup")}
+              onClick={() => navigate(`/trial-signup?plan=${encodeURIComponent(plan.name)}`)}
               className={`w-full py-3 rounded-xl font-bold text-sm transition-all duration-300 flex items-center gap-2 justify-center ${
                 plan.popular
                   ? "gradient-cta text-primary-foreground shadow-float hover:shadow-glow hover:scale-[1.02]"

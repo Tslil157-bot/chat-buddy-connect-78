@@ -708,13 +708,13 @@ const Index = () => {
           <p className="text-muted-foreground text-lg mb-8 max-w-lg mx-auto">
             הצטרף לעסקים שכבר מייצרים לידים 24/7 עם הצ׳אט החכם שלנו
           </p>
-          <button
-            onClick={() => navigate("/trial-signup")}
+          <a
+            href="#pricing"
             className="px-10 py-5 rounded-2xl gradient-cta text-primary-foreground font-black text-xl shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300 flex items-center gap-3 mx-auto"
           >
             <Rocket className="w-6 h-6" />
             התחל חינם עכשיו — 30 יום ניסיון
-          </button>
+          </a>
           <p className="text-xs text-muted-foreground mt-3 font-medium">
             ללא כרטיס אשראי • הפעלה תוך 2 דקות • ביטול בכל עת
           </p>
