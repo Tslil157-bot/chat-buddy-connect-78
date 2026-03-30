@@ -60,7 +60,7 @@ const PricingSection = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="relative z-10 max-w-5xl mx-auto px-4 py-20">
+    <section id="pricing" className="relative z-10 max-w-5xl mx-auto px-4 py-20">
       <motion.div
         className="text-center mb-12"
         initial={{ opacity: 0, y: 20 }}
