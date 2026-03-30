@@ -327,6 +327,23 @@ const Index = () => {
           <p className="text-muted-foreground text-sm sm:text-lg">צפה בסרטון קצר שמראה למה עסקים בוחרים ב-NXTCHAT</p>
         </motion.div>
         <VideoWithSound />
+        {/* CTA after video */}
+        <motion.div
+          className="text-center mt-8"
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        >
+          <a
+            href="#pricing"
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl gradient-cta text-primary-foreground font-bold text-lg shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300"
+          >
+            <Rocket className="w-5 h-5" />
+            אני רוצה את זה — התחל חינם
+          </a>
+          <p className="text-xs text-muted-foreground mt-2">30 יום ניסיון • ללא כרטיס אשראי</p>
+        </motion.div>
       </section>
 
       {/* ═══════ AVATAR SHOWCASE ═══════ */}
