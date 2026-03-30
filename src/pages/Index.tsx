@@ -560,6 +560,31 @@ const Index = () => {
         </div>
       </section>
 
+      {/* ═══════ URGENCY CTA BANNER ═══════ */}
+      <motion.section
+        className="relative z-10 max-w-3xl mx-auto px-4 py-8"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6 }}
+      >
+        <div className="p-6 sm:p-8 rounded-2xl gradient-cta text-center shadow-float">
+          <p className="text-xl sm:text-2xl font-black text-primary-foreground mb-2">
+            ⏰ כל דקה שעוברת — לקוחות עוזבים בלי להשאיר פרטים
+          </p>
+          <p className="text-primary-foreground/80 text-sm mb-5">
+            התחל היום וקבל חודש ראשון חינם + הנחה ל-3 חודשים
+          </p>
+          <a
+            href="#pricing"
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-background text-foreground font-bold text-base hover:bg-accent transition-all duration-300"
+          >
+            <Rocket className="w-5 h-5" />
+            בחר חבילה עכשיו
+          </a>
+        </div>
+      </motion.section>
+
       {/* ═══════ REINFORCEMENT 3 ═══════ */}
       <motion.p
         className="relative z-10 text-center text-base sm:text-lg font-bold text-primary max-w-2xl mx-auto px-4 py-6"
