@@ -736,6 +736,25 @@ const Index = () => {
             </div>
           </motion.div>
         )}
+
+        {/* CTA after demos */}
+        <motion.div
+          className="text-center mt-12 p-6 rounded-2xl glass-strong border border-primary/20"
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          <p className="text-lg font-bold text-foreground mb-1">אהבת את מה שראית? 🎯</p>
+          <p className="text-sm text-muted-foreground mb-4">הצ׳אט הזה יכול לעבוד בדיוק ככה — באתר שלך</p>
+          <a
+            href="#pricing"
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl gradient-cta text-primary-foreground font-bold text-lg shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300"
+          >
+            <Rocket className="w-5 h-5" />
+            התחל חינם עכשיו
+          </a>
+        </motion.div>
       </div>
 
       {/* ═══════ STRONG CLOSING STATEMENT ═══════ */}
