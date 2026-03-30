@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion } from "framer-motion";
 import { Rocket, Mail, User, Globe, Loader2, Check, Building2 } from "lucide-react";
@@ -10,6 +10,8 @@ import { toast } from "sonner";
 
 const TrialSignup = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const selectedPlan = searchParams.get("plan");
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", website: "", password: "", businessName: "" });
   const [agreedToTerms, setAgreedToTerms] = useState(false);
@@ -159,6 +161,11 @@ const TrialSignup = () => {
           <h1 className="text-3xl font-black text-foreground mb-2 font-display">
             התחל חינם ל-30 יום
           </h1>
+          {selectedPlan && (
+            <p className="text-primary font-bold text-lg mb-1">
+              חבילת {selectedPlan}
+            </p>
+          )}
           <p className="text-muted-foreground">
             ללא כרטיס אשראי • ללא התחייבות • גישה מלאה
           </p>
