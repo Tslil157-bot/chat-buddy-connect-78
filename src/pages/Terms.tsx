@@ -29,7 +29,7 @@ const Terms = () => {
 
           <div className="glass-strong rounded-2xl p-6 sm:p-8 space-y-8 text-right leading-relaxed">
             <Section title="1. הגדרות">
-              <p><strong>"ChatFlow"</strong> / <strong>"השירות"</strong> — פלטפורמת הצ׳אט בוט החכם המסופקת על ידי NxtPro AI, הכוללת ווידג׳ט צ׳אט להטמעה באתרים, דשבורד ניהול, ומערכת איסוף לידים.</p>
+              <p><strong>"NxtChat"</strong> / <strong>"השירות"</strong> — פלטפורמת הצ׳אט בוט החכם המסופקת על ידי NxtPro AI, הכוללת ווידג׳ט צ׳אט להטמעה באתרים, דשבורד ניהול, ומערכת איסוף לידים.</p>
               <p><strong>"המשתמש"</strong> / <strong>"הלקוח"</strong> — כל אדם או עסק שנרשם לשירות ומשתמש בו.</p>
               <p><strong>"תקופת הניסיון"</strong> — 30 ימים ראשונים ללא תשלום מיום ההרשמה.</p>
             </Section>
