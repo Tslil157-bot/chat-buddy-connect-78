@@ -259,7 +259,7 @@ const TrialSignup = () => {
               <a href="/terms" target="_blank" className="text-primary hover:underline font-medium mx-1">
                 תנאי השימוש והתקנון
               </a>
-              של ChatFlow
+              של NxtChat
             </label>
           </div>
 
