@@ -461,6 +461,24 @@ const Index = () => {
             </motion.div>
           ))}
         </div>
+
+        {/* CTA after features */}
+        <motion.div
+          className="text-center mt-12"
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          <p className="text-lg font-bold text-foreground mb-4">כל זה כלול בכל החבילות — בחר את שלך 👇</p>
+          <a
+            href="#pricing"
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl gradient-cta text-primary-foreground font-bold text-base shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300"
+          >
+            <Sparkles className="w-5 h-5" />
+            בחר חבילה והתחל חינם
+          </a>
+        </motion.div>
       </section>
 
       {/* ═══════ HOW IT WORKS ═══════ */}
