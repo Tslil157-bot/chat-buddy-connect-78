@@ -327,6 +327,23 @@ const Index = () => {
           <p className="text-muted-foreground text-sm sm:text-lg">צפה בסרטון קצר שמראה למה עסקים בוחרים ב-NXTCHAT</p>
         </motion.div>
         <VideoWithSound />
+        {/* CTA after video */}
+        <motion.div
+          className="text-center mt-8"
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        >
+          <a
+            href="#pricing"
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl gradient-cta text-primary-foreground font-bold text-lg shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300"
+          >
+            <Rocket className="w-5 h-5" />
+            אני רוצה את זה — התחל חינם
+          </a>
+          <p className="text-xs text-muted-foreground mt-2">30 יום ניסיון • ללא כרטיס אשראי</p>
+        </motion.div>
       </section>
 
       {/* ═══════ AVATAR SHOWCASE ═══════ */}
@@ -444,6 +461,24 @@ const Index = () => {
             </motion.div>
           ))}
         </div>
+
+        {/* CTA after features */}
+        <motion.div
+          className="text-center mt-12"
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          <p className="text-lg font-bold text-foreground mb-4">כל זה כלול בכל החבילות — בחר את שלך 👇</p>
+          <a
+            href="#pricing"
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl gradient-cta text-primary-foreground font-bold text-base shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300"
+          >
+            <Sparkles className="w-5 h-5" />
+            בחר חבילה והתחל חינם
+          </a>
+        </motion.div>
       </section>
 
       {/* ═══════ HOW IT WORKS ═══════ */}
@@ -524,6 +559,31 @@ const Index = () => {
           ))}
         </div>
       </section>
+
+      {/* ═══════ URGENCY CTA BANNER ═══════ */}
+      <motion.section
+        className="relative z-10 max-w-3xl mx-auto px-4 py-8"
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6 }}
+      >
+        <div className="p-6 sm:p-8 rounded-2xl gradient-cta text-center shadow-float">
+          <p className="text-xl sm:text-2xl font-black text-primary-foreground mb-2">
+            ⏰ כל דקה שעוברת — לקוחות עוזבים בלי להשאיר פרטים
+          </p>
+          <p className="text-primary-foreground/80 text-sm mb-5">
+            התחל היום וקבל חודש ראשון חינם + הנחה ל-3 חודשים
+          </p>
+          <a
+            href="#pricing"
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-background text-foreground font-bold text-base hover:bg-accent transition-all duration-300"
+          >
+            <Rocket className="w-5 h-5" />
+            בחר חבילה עכשיו
+          </a>
+        </div>
+      </motion.section>
 
       {/* ═══════ REINFORCEMENT 3 ═══════ */}
       <motion.p
@@ -676,6 +736,25 @@ const Index = () => {
             </div>
           </motion.div>
         )}
+
+        {/* CTA after demos */}
+        <motion.div
+          className="text-center mt-12 p-6 rounded-2xl glass-strong border border-primary/20"
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+        >
+          <p className="text-lg font-bold text-foreground mb-1">אהבת את מה שראית? 🎯</p>
+          <p className="text-sm text-muted-foreground mb-4">הצ׳אט הזה יכול לעבוד בדיוק ככה — באתר שלך</p>
+          <a
+            href="#pricing"
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl gradient-cta text-primary-foreground font-bold text-lg shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300"
+          >
+            <Rocket className="w-5 h-5" />
+            התחל חינם עכשיו
+          </a>
+        </motion.div>
       </div>
 
       {/* ═══════ STRONG CLOSING STATEMENT ═══════ */}
