@@ -131,20 +131,31 @@ function parseAiBulletOptions(text: string): {
 
   // PRIORITY 3: Look for inline comma/"או"-separated options in free text
   // e.g. "האם זה לנשנוש בריא, לסלט פירות, או למשהו ספציפי אחר?"
+  // Only extract when the segment looks like a real question with chooseable options
   const candidateSegments = text
-    .split(/[\n!?]/)
+    .split(/[\n]/)
     .map((segment) => segment.replace(/[()]/g, " ").replace(/\s{2,}/g, " ").trim())
     .filter(Boolean);
 
   for (const segment of candidateSegments) {
     if (!segment.includes(",") && !segment.includes("،") && !/\s+או\s+/.test(segment)) continue;
 
+    // Only split on commas if the segment looks like it's presenting choices
+    // (contains a question word or ends with ?)
+    const isQuestionContext = /[?？]/.test(segment) || /(?:האם|מה |איזה|איזו|מעדיפ|תרצ|בא לכם|מחפש|רוצ|איך |לאיזה|באיזה)/.test(segment);
+    if (!isQuestionContext) continue;
+
     const listMatch = segment.match(/(?:האם זה|זה|אולי|או אולי|מה אתם אוהבים|מה אתה אוהב|מה את אוהבת|מעדיפים|מעדיפות|בא לכם|תרצו|תרצי|מחפש(?:ים)?|מחפשת|מחפשים|מחפשות)?\s*(.+)/);
     const candidate = (listMatch?.[1] || segment)
       .replace(/^[^\u0590-\u05FFA-Za-z0-9]*(?=(?:ל|עם|בלי|על|של|ב|מ)?[\u0590-\u05FFA-Za-z0-9])/u, "")
       .trim();
 
-    const bulletOptions = toBulletOptions(candidate.split(/\s*[,،]\s*|\s+או\s+/));
+    const parts = candidate.split(/\s*[,،]\s*|\s+או\s+/);
+    // All parts must look like short chooseable options (not sentence fragments)
+    const allLookLikeOptions = parts.every((p) => shouldKeepBulletAsOption(p));
+    if (!allLookLikeOptions) continue;
+
+    const bulletOptions = toBulletOptions(parts);
 
     if (bulletOptions.length >= 2) {
       return { cleanText: text, bulletOptions };
