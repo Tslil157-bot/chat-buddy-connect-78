@@ -203,7 +203,7 @@ const BusinessEditor = () => {
       </div>
 
       <Tabs defaultValue="settings" className="w-full" onValueChange={setActiveTab}>
-        <TabsList className="w-full grid grid-cols-4">
+        <TabsList className="w-full grid grid-cols-5">
           <TabsTrigger value="settings" className="gap-1.5">
             <Settings className="w-4 h-4" /> הגדרות
           </TabsTrigger>
@@ -215,6 +215,9 @@ const BusinessEditor = () => {
             {promotions.length === 0 && (
               <span className="absolute -top-1 -right-1 w-3 h-3 bg-destructive rounded-full animate-pulse" />
             )}
+          </TabsTrigger>
+          <TabsTrigger value="crm" className="gap-1.5">
+            <Link2 className="w-4 h-4" /> CRM
           </TabsTrigger>
           <TabsTrigger value="preview" className="gap-1.5">
             <Eye className="w-4 h-4" /> תצוגה מקדימה
