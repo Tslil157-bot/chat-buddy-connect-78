@@ -269,6 +269,20 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
   const [showAlwaysInput, setShowAlwaysInput] = useState(true);
   const [logoLoadFailed, setLogoLoadFailed] = useState(false);
   const [leadLimitReached, setLeadLimitReached] = useState(false);
+  const leadNotifiedRef = useRef(false);
+
+  const notifyNewLead = useCallback((collectedData: Record<string, string>, tType: string, srcUrl: string) => {
+    if (leadNotifiedRef.current) return;
+    leadNotifiedRef.current = true;
+    supabase.functions.invoke("notify-new-lead", {
+      body: {
+        business_id: business.id,
+        collected_data: collectedData,
+        trigger_type: tType,
+        source_url: srcUrl,
+      },
+    }).catch((e) => console.error("Lead notification error:", e));
+  }, [business.id]);
   const [isWidgetInitialized, setIsWidgetInitialized] = useState(previewMode || !isEmbeddedIframe);
   const [isVisualReady, setIsVisualReady] = useState(previewMode || !isEmbeddedIframe);
   const scrollRef = useRef<HTMLDivElement>(null);
