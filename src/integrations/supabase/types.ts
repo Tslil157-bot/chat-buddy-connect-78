@@ -59,6 +59,8 @@ export type Database = {
           chat_reopen_mode: string
           chat_steps: Json
           created_at: string
+          crm_google_sheets_url: string
+          crm_webhook_url: string
           exit_intent_message: string
           id: string
           idle_reminder_message: string
@@ -85,6 +87,8 @@ export type Database = {
           chat_reopen_mode?: string
           chat_steps?: Json
           created_at?: string
+          crm_google_sheets_url?: string
+          crm_webhook_url?: string
           exit_intent_message?: string
           id?: string
           idle_reminder_message?: string
@@ -111,6 +115,8 @@ export type Database = {
           chat_reopen_mode?: string
           chat_steps?: Json
           created_at?: string
+          crm_google_sheets_url?: string
+          crm_webhook_url?: string
           exit_intent_message?: string
           id?: string
           idle_reminder_message?: string
