@@ -240,6 +240,15 @@ const BusinessEditor = () => {
           <PromotionsEditor promotions={promotions} onChange={setPromotions} />
         </TabsContent>
 
+        <TabsContent value="crm" className="mt-4">
+          <CrmIntegrationTab
+            businessId={business.id}
+            initialWebhookUrl={(business as any).crm_webhook_url || ""}
+            initialSheetsUrl={(business as any).crm_google_sheets_url || ""}
+            onUpdate={(updated) => setBusiness((prev) => prev ? { ...prev, ...updated } : prev)}
+          />
+        </TabsContent>
+
         <TabsContent value="preview" className="mt-4">
           {previewBusiness && <ChatPreview business={previewBusiness} />}
         </TabsContent>
