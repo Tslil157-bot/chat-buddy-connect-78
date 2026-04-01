@@ -25,31 +25,16 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Look up business name and owner email
+    // Look up business name, owner, and CRM settings
     const { data: business, error: bizErr } = await supabase
       .from("businesses")
-      .select("name, owner_id")
+      .select("name, owner_id, crm_webhook_url, crm_google_sheets_url")
       .eq("id", business_id)
       .single();
 
     if (bizErr || !business) {
       console.error("Business not found:", bizErr);
       return new Response(JSON.stringify({ error: "Business not found" }), {
-        status: 404,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Get owner email from profiles
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("email")
-      .eq("user_id", business.owner_id)
-      .single();
-
-    if (!profile?.email) {
-      console.error("Owner email not found for business:", business_id);
-      return new Response(JSON.stringify({ error: "Owner email not found" }), {
         status: 404,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -66,26 +51,95 @@ Deno.serve(async (req) => {
       .map(([k, v]) => `${k}: ${v}`)
       .join("\n");
 
-    const idempotencyKey = `new-lead-${business_id}-${Date.now()}`;
+    // CRM payload for webhook/sheets
+    const crmPayload = {
+      business_name: business.name,
+      business_id,
+      lead_name: leadName,
+      lead_phone: leadPhone,
+      lead_email: leadEmail,
+      trigger_type: trigger_type || "chat",
+      source_url: source_url || "",
+      collected_data: data,
+      created_at: new Date().toISOString(),
+    };
 
-    await supabase.functions.invoke("send-transactional-email", {
-      body: {
-        templateName: "new-lead-notification",
-        recipientEmail: profile.email,
-        idempotencyKey,
-        templateData: {
-          businessName: business.name,
-          leadName,
-          leadPhone,
-          leadEmail,
-          triggerType: trigger_type || "chat",
-          sourceUrl: source_url || "",
-          collectedSummary,
-        },
-      },
-    });
+    // Fire webhook, sheets, and email in parallel
+    const tasks: Promise<void>[] = [];
 
-    console.log(`Lead notification sent to ${profile.email} for business ${business.name}`);
+    // 1. CRM Webhook
+    if (business.crm_webhook_url) {
+      tasks.push(
+        fetch(business.crm_webhook_url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(crmPayload),
+        })
+          .then((r) => {
+            console.log(`Webhook response: ${r.status}`);
+          })
+          .catch((e) => {
+            console.error("Webhook error:", e.message);
+          })
+      );
+    }
+
+    // 2. Google Sheets Webhook
+    if (business.crm_google_sheets_url) {
+      tasks.push(
+        fetch(business.crm_google_sheets_url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(crmPayload),
+        })
+          .then((r) => {
+            console.log(`Google Sheets response: ${r.status}`);
+          })
+          .catch((e) => {
+            console.error("Google Sheets error:", e.message);
+          })
+      );
+    }
+
+    // 3. Email notification
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("email")
+      .eq("user_id", business.owner_id)
+      .single();
+
+    if (profile?.email) {
+      const idempotencyKey = `new-lead-${business_id}-${Date.now()}`;
+      tasks.push(
+        supabase.functions
+          .invoke("send-transactional-email", {
+            body: {
+              templateName: "new-lead-notification",
+              recipientEmail: profile.email,
+              idempotencyKey,
+              templateData: {
+                businessName: business.name,
+                leadName,
+                leadPhone,
+                leadEmail,
+                triggerType: trigger_type || "chat",
+                sourceUrl: source_url || "",
+                collectedSummary,
+              },
+            },
+          })
+          .then(() => {
+            console.log(`Email sent to ${profile.email}`);
+          })
+          .catch((e) => {
+            console.error("Email error:", e.message);
+          })
+      );
+    }
+
+    await Promise.allSettled(tasks);
+
+    console.log(`Lead notification processed for business ${business.name}`);
 
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
