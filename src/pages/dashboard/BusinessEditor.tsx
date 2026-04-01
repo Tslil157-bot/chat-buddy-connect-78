@@ -4,13 +4,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowRight, MessageSquare, Tag, Eye, Settings, Pencil } from "lucide-react";
+import { ArrowRight, MessageSquare, Tag, Eye, Settings, Pencil, Link2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCategories } from "@/hooks/useCategories";
 import ChatStepsEditor from "@/components/dashboard/ChatStepsEditor";
 import PromotionsEditor from "@/components/dashboard/PromotionsEditor";
 import ChatPreview from "@/components/dashboard/ChatPreview";
 import BusinessSettingsTab from "@/components/dashboard/BusinessSettingsTab";
+import CrmIntegrationTab from "@/components/dashboard/CrmIntegrationTab";
 import type { Database } from "@/integrations/supabase/types";
 import type { Promotion } from "@/components/dashboard/PromotionsEditor";
 import { chatFlows, type BusinessType } from "@/data/chatFlows";
@@ -202,7 +203,7 @@ const BusinessEditor = () => {
       </div>
 
       <Tabs defaultValue="settings" className="w-full" onValueChange={setActiveTab}>
-        <TabsList className="w-full grid grid-cols-4">
+        <TabsList className="w-full grid grid-cols-5">
           <TabsTrigger value="settings" className="gap-1.5">
             <Settings className="w-4 h-4" /> הגדרות
           </TabsTrigger>
@@ -214,6 +215,9 @@ const BusinessEditor = () => {
             {promotions.length === 0 && (
               <span className="absolute -top-1 -right-1 w-3 h-3 bg-destructive rounded-full animate-pulse" />
             )}
+          </TabsTrigger>
+          <TabsTrigger value="crm" className="gap-1.5">
+            <Link2 className="w-4 h-4" /> CRM
           </TabsTrigger>
           <TabsTrigger value="preview" className="gap-1.5">
             <Eye className="w-4 h-4" /> תצוגה מקדימה
@@ -234,6 +238,15 @@ const BusinessEditor = () => {
 
         <TabsContent value="promotions" className="mt-4">
           <PromotionsEditor promotions={promotions} onChange={setPromotions} />
+        </TabsContent>
+
+        <TabsContent value="crm" className="mt-4">
+          <CrmIntegrationTab
+            businessId={business.id}
+            initialWebhookUrl={(business as any).crm_webhook_url || ""}
+            initialSheetsUrl={(business as any).crm_google_sheets_url || ""}
+            onUpdate={(updated) => setBusiness((prev) => prev ? { ...prev, ...updated } : prev)}
+          />
         </TabsContent>
 
         <TabsContent value="preview" className="mt-4">
