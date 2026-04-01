@@ -942,14 +942,15 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         const timeOnPage = Math.round((Date.now() - pageLoadTime.current) / 1000);
         const chatHistory = [...messages, { id: `user-${Date.now()}`, text, sender: "user" as const }]
           .map(m => ({ text: m.text, sender: m.sender }));
+        const salesCollected = { ...collected, [currentStep.collectField!]: text };
         supabase.from("leads").insert({
           business_id: business.id,
-          collected_data: { ...collected, [currentStep.collectField!]: text },
+          collected_data: salesCollected,
           chat_history: chatHistory,
           trigger_type: "chat",
           time_on_page_seconds: timeOnPage,
           source_url: window.location.href,
-        }).then(() => {});
+        }).then(() => notifyNewLead(salesCollected, "chat", window.location.href));
         setTimeout(() => {
           setCurrentStep({
             id: "sales-followup",
