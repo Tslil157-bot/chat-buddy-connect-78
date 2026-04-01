@@ -11,6 +11,7 @@ import ChatStepsEditor from "@/components/dashboard/ChatStepsEditor";
 import PromotionsEditor from "@/components/dashboard/PromotionsEditor";
 import ChatPreview from "@/components/dashboard/ChatPreview";
 import BusinessSettingsTab from "@/components/dashboard/BusinessSettingsTab";
+import CrmIntegrationTab from "@/components/dashboard/CrmIntegrationTab";
 import type { Database } from "@/integrations/supabase/types";
 import type { Promotion } from "@/components/dashboard/PromotionsEditor";
 import { chatFlows, type BusinessType } from "@/data/chatFlows";
