@@ -979,7 +979,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
           trigger_type: triggerType,
           time_on_page_seconds: timeOnPage,
           source_url: window.location.href,
-        }).then(() => {});
+        }).then(() => notifyNewLead(collected, triggerType, window.location.href));
         setTimeout(() => {
           setCurrentStep({
             id: "offer-followup",
