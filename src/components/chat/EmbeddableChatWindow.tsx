@@ -269,6 +269,20 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
   const [showAlwaysInput, setShowAlwaysInput] = useState(true);
   const [logoLoadFailed, setLogoLoadFailed] = useState(false);
   const [leadLimitReached, setLeadLimitReached] = useState(false);
+  const leadNotifiedRef = useRef(false);
+
+  const notifyNewLead = useCallback((collectedData: Record<string, string>, tType: string, srcUrl: string) => {
+    if (leadNotifiedRef.current) return;
+    leadNotifiedRef.current = true;
+    supabase.functions.invoke("notify-new-lead", {
+      body: {
+        business_id: business.id,
+        collected_data: collectedData,
+        trigger_type: tType,
+        source_url: srcUrl,
+      },
+    }).catch((e) => console.error("Lead notification error:", e));
+  }, [business.id]);
   const [isWidgetInitialized, setIsWidgetInitialized] = useState(previewMode || !isEmbeddedIframe);
   const [isVisualReady, setIsVisualReady] = useState(previewMode || !isEmbeddedIframe);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -621,6 +635,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
             time_on_page_seconds: timeOnPage,
             chat_history: chatHistory,
           } as any);
+          notifyNewLead(nextCollected, triggerType, window.location.href);
         } catch (e) {
           console.error("Lead insert error:", e);
         }
@@ -927,14 +942,15 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         const timeOnPage = Math.round((Date.now() - pageLoadTime.current) / 1000);
         const chatHistory = [...messages, { id: `user-${Date.now()}`, text, sender: "user" as const }]
           .map(m => ({ text: m.text, sender: m.sender }));
+        const salesCollected = { ...collected, [currentStep.collectField!]: text };
         supabase.from("leads").insert({
           business_id: business.id,
-          collected_data: { ...collected, [currentStep.collectField!]: text },
+          collected_data: salesCollected,
           chat_history: chatHistory,
           trigger_type: "chat",
           time_on_page_seconds: timeOnPage,
           source_url: window.location.href,
-        }).then(() => {});
+        }).then(() => notifyNewLead(salesCollected, "chat", window.location.href));
         setTimeout(() => {
           setCurrentStep({
             id: "sales-followup",
@@ -963,7 +979,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
           trigger_type: triggerType,
           time_on_page_seconds: timeOnPage,
           source_url: window.location.href,
-        }).then(() => {});
+        }).then(() => notifyNewLead(collected, triggerType, window.location.href));
         setTimeout(() => {
           setCurrentStep({
             id: "offer-followup",
