@@ -635,6 +635,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
             time_on_page_seconds: timeOnPage,
             chat_history: chatHistory,
           } as any);
+          notifyNewLead(nextCollected, triggerType, window.location.href);
         } catch (e) {
           console.error("Lead insert error:", e);
         }
