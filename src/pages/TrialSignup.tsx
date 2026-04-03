@@ -76,6 +76,44 @@ const TrialSignup = () => {
         body: { url: websiteUrl, user_id: authData.user.id },
       }).catch(err => console.error("Category detection error:", err));
 
+      // Send welcome onboarding email (fire and forget)
+      const publishedUrl = 'https://chat-buddy-connect-78.lovable.app';
+      // Fetch the auto-created business to get embed code
+      const sendWelcomeEmail = async () => {
+        try {
+          // Small delay to let the DB trigger create the business
+          await new Promise(r => setTimeout(r, 2000));
+          const { data: biz } = await supabase
+            .from("businesses")
+            .select("id")
+            .eq("owner_id", authData.user!.id)
+            .limit(1)
+            .maybeSingle();
+
+          const embedCode = biz
+            ? `<script src="${publishedUrl}/widget.js" data-business-id="${biz.id}" defer></script>`
+            : '';
+
+          await supabase.functions.invoke("send-transactional-email", {
+            body: {
+              templateName: "welcome-onboarding",
+              recipientEmail: form.email.trim(),
+              idempotencyKey: `welcome-${authData.user!.id}`,
+              templateData: {
+                customerName: form.name.trim(),
+                businessName: form.businessName.trim(),
+                email: form.email.trim(),
+                password: form.password,
+                embedCode,
+              },
+            },
+          });
+        } catch (e) {
+          console.error("Welcome email error:", e);
+        }
+      };
+      sendWelcomeEmail();
+
       setStep("success");
       toast.success("נרשמת בהצלחה! בדוק/י את המייל לאימות החשבון 📬");
     } catch (err: any) {
