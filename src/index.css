@@ -166,3 +166,28 @@
     box-shadow: 0 0 0 1px hsl(262 83% 58% / 0.3), 0 0 20px hsl(262 83% 58% / 0.1);
   }
 }
+
+/* Accessibility overrides */
+.a11y-high-contrast {
+  filter: contrast(1.4);
+}
+.a11y-highlight-links a {
+  outline: 2px solid hsl(262 83% 58%) !important;
+  outline-offset: 2px;
+}
+.a11y-big-cursor,
+.a11y-big-cursor * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M5 2l20 14-9 2-5 10z' fill='black' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E") 4 2, auto !important;
+}
+.a11y-pause-animations *,
+.a11y-pause-animations *::before,
+.a11y-pause-animations *::after {
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+}
+.a11y-readable-font {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+.a11y-readable-font * {
+  font-family: inherit !important;
+}
