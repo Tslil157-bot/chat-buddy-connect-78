@@ -116,6 +116,23 @@ Deno.serve(async (req) => {
         results.deactivated++;
       }
 
+      // Send trial-expired email with plans
+      try {
+        await supabase.functions.invoke("send-transactional-email", {
+          body: {
+            templateName: "trial-expired",
+            recipientEmail: sub.customer_email,
+            idempotencyKey: `trial-expired-${sub.id}`,
+            templateData: {
+              customerName: sub.customer_name,
+            },
+          },
+        });
+        console.log(`Sent trial-expired email to ${sub.customer_email}`);
+      } catch (e) {
+        console.error(`Failed to send trial-expired email to ${sub.customer_email}:`, e);
+      }
+
       console.log(`Trial expired & business deactivated for: ${sub.customer_email}`);
     }
     results.expired = expiredSubs?.length || 0;
