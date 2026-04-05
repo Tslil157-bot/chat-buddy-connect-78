@@ -10,11 +10,13 @@ export interface TemplateEntry {
 }
 
 import { template as trialReminder } from './trial-reminder.tsx'
+import { template as trialExpired } from './trial-expired.tsx'
 import { template as newLeadNotification } from './new-lead-notification.tsx'
 import { template as welcomeOnboarding } from './welcome-onboarding.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'trial-reminder': trialReminder,
+  'trial-expired': trialExpired,
   'new-lead-notification': newLeadNotification,
   'welcome-onboarding': welcomeOnboarding,
 }
