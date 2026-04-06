@@ -83,18 +83,34 @@ const Overview = () => {
         setMonthlyLeadCount(thisMonthLeads);
       }
 
-      // Fetch subscription
-      const { data: subData } = await supabase
-        .from("subscriptions")
-        .select("plan, status, trial_end_date")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      setSubscription(subData);
+      // Fetch subscriptions
+      if (!!roleData) {
+        // Admin: fetch all subscriptions
+        const { data: allSubData } = await supabase
+          .from("subscriptions")
+          .select("business_id, plan, status, trial_end_date, customer_name");
+        setAllSubs(allSubData || []);
 
-      setLoading(false);
-    };
-    fetchData();
-  }, [user]);
+        // Monthly leads per business
+        const monthStart = new Date();
+        monthStart.setDate(1);
+        monthStart.setHours(0, 0, 0, 0);
+        const perBiz: Record<string, number> = {};
+        (leadsData || []).forEach((l: any) => {
+          if (new Date(l.created_at) >= monthStart) {
+            perBiz[l.business_id] = (perBiz[l.business_id] || 0) + 1;
+          }
+        });
+        setLeadsPerBiz(perBiz);
+      } else {
+        // Owner: fetch own subscription
+        const { data: subData } = await supabase
+          .from("subscriptions")
+          .select("plan, status, trial_end_date")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        setSubscription(subData);
+      }
 
   // Last 14 days trend
   const trendData = useMemo(() => {
