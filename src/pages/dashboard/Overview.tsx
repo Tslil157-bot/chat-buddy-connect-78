@@ -40,6 +40,14 @@ const Overview = () => {
     trial_end_date: string;
   } | null>(null);
   const [monthlyLeadCount, setMonthlyLeadCount] = useState(0);
+  const [allSubs, setAllSubs] = useState<{
+    business_id: string | null;
+    plan: string;
+    status: string;
+    trial_end_date: string;
+    customer_name: string;
+  }[]>([]);
+  const [leadsPerBiz, setLeadsPerBiz] = useState<Record<string, number>>({});
 
   useEffect(() => {
     if (!user) return;
