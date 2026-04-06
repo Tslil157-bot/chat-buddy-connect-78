@@ -196,8 +196,61 @@ const Overview = () => {
         ))}
       </div>
 
-      {/* Subscription plan card */}
-      {!loading && !subscription && (
+      {/* Admin: per-business subscription cards */}
+      {!loading && isAdmin && allSubs.length > 0 && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-primary" />
+            חבילות לפי עסק
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {allSubs.map((sub, idx) => {
+              const biz = businesses.find(b => b.id === sub.business_id);
+              const bizMonthly = sub.business_id ? (leadsPerBiz[sub.business_id] || 0) : 0;
+              const limit = planLimits[sub.plan] ?? 50;
+              const usage = limit === -1 ? 0 : Math.min(100, Math.round((bizMonthly / limit) * 100));
+              const SubIcon = planIcons[sub.plan] || Zap;
+
+              return (
+                <div key={idx} className="bg-card rounded-xl border border-border p-4">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-9 h-9 rounded-lg gradient-primary flex items-center justify-center">
+                      <SubIcon className="w-4 h-4 text-primary-foreground" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-foreground text-sm truncate">{biz?.name || sub.customer_name}</h3>
+                      <p className="text-xs text-muted-foreground">
+                        {planLabels[sub.plan] || sub.plan} · {sub.status === "trial"
+                          ? `ניסיון עד ${format(new Date(sub.trial_end_date), "dd/MM/yyyy")}`
+                          : sub.status === "active" ? "פעיל (שולם)" : "פג תוקף"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-muted-foreground">לידים החודש</span>
+                      <span className="font-bold text-foreground">{bizMonthly} / {limit === -1 ? "∞" : limit}</span>
+                    </div>
+                    {limit !== -1 && (
+                      <div className="w-full h-2 rounded-full bg-secondary overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${
+                            usage >= 90 ? "bg-destructive" : usage >= 70 ? "bg-amber-500" : "bg-primary"
+                          }`}
+                          style={{ width: `${usage}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Owner: single subscription card */}
+      {!loading && !isAdmin && !subscription && (
         <div className="bg-card rounded-xl border border-border p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
@@ -209,10 +262,7 @@ const Overview = () => {
                 <p className="text-xs text-muted-foreground">שדרג כדי לנהל לידים ולהשתמש בכל הפיצ׳רים</p>
               </div>
             </div>
-            <Link
-              to="/upgrade"
-              className="inline-flex items-center gap-2 gradient-cta text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
-            >
+            <Link to="/upgrade" className="inline-flex items-center gap-2 gradient-cta text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity">
               <Crown className="w-4 h-4" />
               שדרג עכשיו
             </Link>
@@ -220,14 +270,12 @@ const Overview = () => {
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">לידים החודש</span>
-              <span className="font-bold text-foreground">
-                {monthlyLeadCount} / ∞
-              </span>
+              <span className="font-bold text-foreground">{monthlyLeadCount} / ∞</span>
             </div>
           </div>
         </div>
       )}
-      {!loading && subscription && (
+      {!loading && !isAdmin && subscription && (
         <div className="bg-card rounded-xl border border-border p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
@@ -239,26 +287,18 @@ const Overview = () => {
                 <p className="text-xs text-muted-foreground">
                   {subscription.status === "trial"
                     ? `תקופת ניסיון – נגמרת ב-${format(new Date(subscription.trial_end_date), "dd/MM/yyyy")}`
-                    : subscription.status === "active"
-                    ? "מנוי פעיל"
-                    : "המנוי פג תוקף"}
+                    : subscription.status === "active" ? "מנוי פעיל" : "המנוי פג תוקף"}
                 </p>
               </div>
             </div>
-            <Link
-              to="/upgrade"
-              className="text-xs text-primary hover:underline font-medium"
-            >
+            <Link to="/upgrade" className="text-xs text-primary hover:underline font-medium">
               {subscription.status === "active" ? "שנה חבילה" : "שדרג עכשיו"}
             </Link>
           </div>
-
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">לידים החודש</span>
-              <span className="font-bold text-foreground">
-                {monthlyLeadCount} / {leadLimit === -1 ? "∞" : leadLimit}
-              </span>
+              <span className="font-bold text-foreground">{monthlyLeadCount} / {leadLimit === -1 ? "∞" : leadLimit}</span>
             </div>
             {leadLimit !== -1 && (
               <div className="w-full h-2.5 rounded-full bg-secondary overflow-hidden">
