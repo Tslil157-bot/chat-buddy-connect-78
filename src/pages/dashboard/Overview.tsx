@@ -112,6 +112,11 @@ const Overview = () => {
         setSubscription(subData);
       }
 
+      setLoading(false);
+    };
+    fetchData();
+  }, [user]);
+
   // Last 14 days trend
   const trendData = useMemo(() => {
     const days: { date: string; count: number }[] = [];
