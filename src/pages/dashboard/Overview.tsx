@@ -65,12 +65,14 @@ const Overview = () => {
       const bizList = bizData || [];
       setBusinesses(bizList);
 
+      let leadsData: any[] | null = null;
       if (bizList.length > 0) {
-        const { data: leadsData } = await supabase
+        const res = await supabase
           .from("leads")
           .select("id, business_id, created_at")
           .in("business_id", bizList.map(b => b.id))
           .order("created_at", { ascending: true });
+        leadsData = res.data;
         setLeads(leadsData || []);
 
         // Count leads this calendar month
@@ -78,7 +80,7 @@ const Overview = () => {
         monthStart.setDate(1);
         monthStart.setHours(0, 0, 0, 0);
         const thisMonthLeads = (leadsData || []).filter(
-          l => new Date(l.created_at) >= monthStart
+          (l: any) => new Date(l.created_at) >= monthStart
         ).length;
         setMonthlyLeadCount(thisMonthLeads);
       }
