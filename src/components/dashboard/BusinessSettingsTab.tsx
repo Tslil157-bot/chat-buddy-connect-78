@@ -634,7 +634,26 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
           rows={8}
           placeholder={`דוגמה:\n\nשעות פעילות: א-ה 9:00-18:00, ו 9:00-13:00\n\nשירותים:\n- תספורת גברים ₪60\n- תספורת נשים ₪120-₪180\n- צביעה ₪200-₪350\n\nשאלות נפוצות:\n- האם צריך תור? כן, מומלץ לקבוע תור מראש\n- יש חניה? כן, חניה חינם ברחוב\n- כתובת: רח' הרצל 15, תל אביב`}
         />
+
+        {/* Re-import hint */}
+        <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-1">
+          <RefreshCw className="w-3 h-3" />
+          עדכנת את האתר? לחץ שוב על "ייבא עיצוב + מידע" למעלה כדי לסנכרן את המידע
+        </p>
       </div>
+
+      <KnowledgeInterviewDialog
+        open={interviewOpen}
+        onOpenChange={setInterviewOpen}
+        missingFields={missingFieldObjects}
+        onComplete={(text) => {
+          if (text.trim()) {
+            setAiContext(prev => prev ? prev + "\n\n" + text : text);
+            toast({ title: "המידע נוסף למאגר הידע בהצלחה! ✅", description: "לחץ 'שמור הגדרות' לסיום" });
+          }
+          setInterviewOpen(false);
+        }}
+      />
 
       <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground w-full h-11">
         {saving ? "שומר..." : "שמור הגדרות"}
