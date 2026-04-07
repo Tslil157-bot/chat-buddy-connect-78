@@ -4,7 +4,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Upload, Globe, Sparkles, Loader2, Check, Brain, AlertCircle, MessageCircle } from "lucide-react";
+import { Upload, Globe, Sparkles, Loader2, Check, Brain, AlertCircle, MessageCircle, MessageSquare, RefreshCw } from "lucide-react";
+import KnowledgeInterviewDialog from "@/components/dashboard/KnowledgeInterviewDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Database } from "@/integrations/supabase/types";
 import { avatarMap, getVariantsForType, variantLabels } from "@/components/chat/CategoryAvatar";
@@ -85,6 +86,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
   const [chatReopenMode, setChatReopenMode] = useState((business as any).chat_reopen_mode || "every_visit");
   const [chatReopenDelay, setChatReopenDelay] = useState<number>((business as any).chat_reopen_delay_minutes ?? 0);
   const [chatDisplayMode, setChatDisplayMode] = useState((business as any).chat_display_mode || "exit_intent");
+  const [interviewOpen, setInterviewOpen] = useState(false);
 
   // Load website URL from subscription
   useEffect(() => {
@@ -589,11 +591,22 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
         {/* Missing info - clickable tags */}
         {missingFieldObjects.length > 0 && (
           <div className="mb-3 p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5">
-            <div className="flex items-center gap-2 mb-2">
-              <AlertCircle className="w-4 h-4 text-yellow-500 shrink-0" />
-              <span className="text-xs font-bold text-yellow-600 dark:text-yellow-400">מידע חסר — לחץ על תגית כדי להוסיף תבנית מוכנה למילוי 👇</span>
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-yellow-500 shrink-0" />
+                <span className="text-xs font-bold text-yellow-600 dark:text-yellow-400">מידע חסר — מלא אותו בקלות 👇</span>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full gap-2 border-yellow-500/30 hover:bg-yellow-500/10"
+              onClick={() => setInterviewOpen(true)}
+            >
+              <MessageSquare className="w-4 h-4" />
+              מלא מידע בשיחה קצרה ({missingFieldObjects.length} שדות)
+            </Button>
+            <div className="flex flex-wrap gap-1.5 mt-2">
               {missingFieldObjects.map(field => (
                 <button
                   key={field.key}
@@ -621,7 +634,26 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
           rows={8}
           placeholder={`דוגמה:\n\nשעות פעילות: א-ה 9:00-18:00, ו 9:00-13:00\n\nשירותים:\n- תספורת גברים ₪60\n- תספורת נשים ₪120-₪180\n- צביעה ₪200-₪350\n\nשאלות נפוצות:\n- האם צריך תור? כן, מומלץ לקבוע תור מראש\n- יש חניה? כן, חניה חינם ברחוב\n- כתובת: רח' הרצל 15, תל אביב`}
         />
+
+        {/* Re-import hint */}
+        <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-1">
+          <RefreshCw className="w-3 h-3" />
+          עדכנת את האתר? לחץ שוב על "ייבא עיצוב + מידע" למעלה כדי לסנכרן את המידע
+        </p>
       </div>
+
+      <KnowledgeInterviewDialog
+        open={interviewOpen}
+        onOpenChange={setInterviewOpen}
+        missingFields={missingFieldObjects}
+        onComplete={(text) => {
+          if (text.trim()) {
+            setAiContext(prev => prev ? prev + "\n\n" + text : text);
+            toast({ title: "המידע נוסף למאגר הידע בהצלחה! ✅", description: "לחץ 'שמור הגדרות' לסיום" });
+          }
+          setInterviewOpen(false);
+        }}
+      />
 
       <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground w-full h-11">
         {saving ? "שומר..." : "שמור הגדרות"}
