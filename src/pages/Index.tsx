@@ -580,7 +580,7 @@ const Index = () => {
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-background text-foreground font-bold text-base hover:bg-accent transition-all duration-300"
           >
             <Rocket className="w-5 h-5" />
-            בחר חבילה עכשיו
+            התחל חינם עכשיו
           </a>
         </div>
       </motion.section>
