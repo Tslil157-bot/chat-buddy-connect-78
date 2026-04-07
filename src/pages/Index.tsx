@@ -470,13 +470,13 @@ const Index = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <p className="text-lg font-bold text-foreground mb-4">כל זה כלול בכל החבילות — בחר את שלך 👇</p>
+          <p className="text-lg font-bold text-foreground mb-4">כל זה כלול בכל החבילות 👇</p>
           <a
             href="#pricing"
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl gradient-cta text-primary-foreground font-bold text-base shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300"
           >
             <Sparkles className="w-5 h-5" />
-            בחר חבילה והתחל חינם
+            התחל חינם ל-30 יום
           </a>
         </motion.div>
       </section>
