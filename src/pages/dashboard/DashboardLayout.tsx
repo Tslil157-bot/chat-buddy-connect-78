@@ -80,7 +80,7 @@ const DashboardLayout = () => {
                 <span className="font-bold text-foreground">NXTCHAT</span>
               </div>
               <Link
-                to="/"
+                to="/dashboard"
                 className="mr-auto flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
                 <Home className="w-4 h-4" />
