@@ -154,10 +154,6 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
         setAiContext(newContext);
       }
 
-      // Use server-provided found_fields for accurate detection
-      if (data.found_fields) {
-        setServerFoundFields(data.found_fields);
-      }
 
       // Auto-save to database so data persists on refresh
       const updates = {
