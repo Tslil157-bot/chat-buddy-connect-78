@@ -82,7 +82,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
   const [avatarVariant, setAvatarVariant] = useState((business as any).avatar_variant || "default");
   const [avatarDisplayMode, setAvatarDisplayMode] = useState<"logo" | "avatar">((business as any).avatar_display_mode || "avatar");
   const [aiContext, setAiContext] = useState((business as any).ai_context || "");
-  const [serverFoundFields, setServerFoundFields] = useState<string[] | null>(null);
+  
   const [chatReopenMode, setChatReopenMode] = useState((business as any).chat_reopen_mode || "every_visit");
   const [chatReopenDelay, setChatReopenDelay] = useState<number>((business as any).chat_reopen_delay_minutes ?? 0);
   const [chatDisplayMode, setChatDisplayMode] = useState((business as any).chat_display_mode || "exit_intent");
@@ -105,29 +105,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
     onLiveColorChange?.({ primary_color: primaryColor, secondary_color: secondaryColor, background_color: bgColor, text_color: textColor });
   }, [primaryColor, secondaryColor, bgColor, textColor, onLiveColorChange]);
 
-  const { foundFields, missingFieldObjects } = useMemo(() => {
-    if (serverFoundFields) {
-      const found = KNOWLEDGE_FIELDS.filter(f => serverFoundFields.includes(f.key)).map(f => f.label);
-      const missing = KNOWLEDGE_FIELDS.filter(f => !serverFoundFields.includes(f.key));
-      return { foundFields: found, missingFieldObjects: missing };
-    }
-    if (!aiContext.trim()) return { foundFields: [] as string[], missingFieldObjects: KNOWLEDGE_FIELDS };
-    const found: string[] = [];
-    const missing: typeof KNOWLEDGE_FIELDS = [];
-    KNOWLEDGE_FIELDS.forEach(field => {
-      if (field.keywords.some(kw => aiContext.includes(kw))) {
-        found.push(field.label);
-      } else {
-        missing.push(field);
-      }
-    });
-    return { foundFields: found, missingFieldObjects: missing };
-  }, [aiContext, serverFoundFields]);
 
-  const handleAddTemplate = (field: typeof KNOWLEDGE_FIELDS[0]) => {
-    setAiContext(prev => prev ? prev + "\n\n" + field.template : field.template);
-    toast({ title: `תבנית "${field.label}" נוספה למאגר הידע ✏️`, description: "ערוך את הפרטים בהתאם לעסק שלך" });
-  };
 
   // Combined import: design + knowledge in one click
   const handleImportAll = async () => {
