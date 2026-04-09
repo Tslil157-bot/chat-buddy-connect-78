@@ -595,7 +595,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       <KnowledgeInterviewDialog
         open={interviewOpen}
         onOpenChange={setInterviewOpen}
-        missingFields={missingFieldObjects}
+        missingFields={KNOWLEDGE_FIELDS}
         onComplete={(text) => {
           if (text.trim()) {
             setAiContext(prev => prev ? prev + "\n\n" + text : text);
