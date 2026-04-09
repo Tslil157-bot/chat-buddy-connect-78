@@ -4,7 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Upload, Globe, Sparkles, Loader2, Check, Brain, MessageCircle, MessageSquare, RefreshCw } from "lucide-react";
+import { Upload, Globe, Sparkles, Loader2, Check, Brain, MessageCircle, MessageSquare, RefreshCw, Lock } from "lucide-react";
 import KnowledgeInterviewDialog from "@/components/dashboard/KnowledgeInterviewDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Database } from "@/integrations/supabase/types";
@@ -14,6 +14,7 @@ type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
 interface BusinessSettingsTabProps {
   business: Business;
+  plan?: string;
   onUpdate: (updated: Partial<Business>) => void;
   onLiveColorChange?: (colors: { primary_color: string; secondary_color: string; background_color: string; text_color: string }) => void;
 }
