@@ -64,7 +64,7 @@ const KNOWLEDGE_FIELDS = [
     template: "שאלות נפוצות:\nשאלה: [שאלה נפוצה]?\nתשובה: [תשובה]\n\nשאלה: [שאלה נפוצה]?\nתשובה: [תשובה]" },
 ];
 
-const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: BusinessSettingsTabProps) => {
+const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorChange }: BusinessSettingsTabProps) => {
   const { toast } = useToast();
   const [name, setName] = useState(business.name);
   const [whatsapp, setWhatsapp] = useState(business.whatsapp_number);
