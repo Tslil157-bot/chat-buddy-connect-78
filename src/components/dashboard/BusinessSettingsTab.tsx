@@ -4,7 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Upload, Globe, Sparkles, Loader2, Check, Brain, MessageCircle, MessageSquare, RefreshCw } from "lucide-react";
+import { Upload, Globe, Sparkles, Loader2, Check, Brain, MessageCircle, MessageSquare, RefreshCw, Lock } from "lucide-react";
 import KnowledgeInterviewDialog from "@/components/dashboard/KnowledgeInterviewDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Database } from "@/integrations/supabase/types";
@@ -14,6 +14,7 @@ type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
 interface BusinessSettingsTabProps {
   business: Business;
+  plan?: string;
   onUpdate: (updated: Partial<Business>) => void;
   onLiveColorChange?: (colors: { primary_color: string; secondary_color: string; background_color: string; text_color: string }) => void;
 }
@@ -63,7 +64,7 @@ const KNOWLEDGE_FIELDS = [
     template: "שאלות נפוצות:\nשאלה: [שאלה נפוצה]?\nתשובה: [תשובה]\n\nשאלה: [שאלה נפוצה]?\nתשובה: [תשובה]" },
 ];
 
-const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: BusinessSettingsTabProps) => {
+const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorChange }: BusinessSettingsTabProps) => {
   const { toast } = useToast();
   const [name, setName] = useState(business.name);
   const [whatsapp, setWhatsapp] = useState(business.whatsapp_number);
@@ -448,44 +449,73 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
               title: "🚪 Exit Mode",
               subtitle: "ברירת מחדל",
               desc: "מופיע רק כשמשתמש עומד לעזוב את האתר",
+              minPlan: "basic",
+              planLabel: "חינמית",
             },
             {
               value: "always_on",
               title: "💬 Always On",
               subtitle: "צ׳אט קבוע",
               desc: "הצ׳אט תמיד זמין באתר — כפתור קבוע בפינה",
+              minPlan: "pro",
+              planLabel: "Pro",
             },
             {
               value: "smart",
               title: "🔥 Smart Mode",
               subtitle: "הכי חזק",
               desc: "מופיע לפי התנהגות: זמן באתר, גלילה, חוסר פעילות וכוונת יציאה",
+              minPlan: "premium",
+              planLabel: "Premium",
             },
-          ].map((mode) => (
-            <button
-              key={mode.value}
-              type="button"
-              onClick={() => setChatDisplayMode(mode.value)}
-              className={`w-full text-right p-3 rounded-lg border-2 transition-all cursor-pointer ${
-                chatDisplayMode === mode.value
-                  ? "border-primary bg-primary/5"
-                  : "border-border hover:border-primary/30 hover:bg-muted/50"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold">{mode.title}</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
-                    {mode.subtitle}
-                  </span>
+          ].map((mode) => {
+            const planOrder = ["basic", "pro", "premium"];
+            const userPlanIdx = planOrder.indexOf(plan);
+            const modePlanIdx = planOrder.indexOf(mode.minPlan);
+            const isLocked = userPlanIdx < modePlanIdx;
+
+            return (
+              <button
+                key={mode.value}
+                type="button"
+                onClick={() => !isLocked && setChatDisplayMode(mode.value)}
+                className={`w-full text-right p-3 rounded-lg border-2 transition-all ${
+                  isLocked
+                    ? "border-border opacity-60 cursor-not-allowed"
+                    : chatDisplayMode === mode.value
+                      ? "border-primary bg-primary/5 cursor-pointer"
+                      : "border-border hover:border-primary/30 hover:bg-muted/50 cursor-pointer"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold">{mode.title}</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">
+                      {mode.subtitle}
+                    </span>
+                    {isLocked && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 font-semibold flex items-center gap-1">
+                        <Lock className="w-3 h-3" />
+                        חבילת {mode.planLabel}
+                      </span>
+                    )}
+                  </div>
+                  {!isLocked && chatDisplayMode === mode.value && (
+                    <Check className="w-4 h-4 text-primary shrink-0" />
+                  )}
+                  {isLocked && (
+                    <Lock className="w-4 h-4 text-muted-foreground shrink-0" />
+                  )}
                 </div>
-                {chatDisplayMode === mode.value && (
-                  <Check className="w-4 h-4 text-primary shrink-0" />
+                <p className="text-xs text-muted-foreground mt-1">{mode.desc}</p>
+                {isLocked && (
+                  <a href="/upgrade" className="text-[11px] text-primary hover:underline mt-1 inline-block">
+                    שדרג חבילה לפתיחת מצב זה →
+                  </a>
                 )}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">{mode.desc}</p>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </div>
 

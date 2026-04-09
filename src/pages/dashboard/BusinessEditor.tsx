@@ -39,6 +39,7 @@ const BusinessEditor = () => {
   const [categoryLabel, setCategoryLabel] = useState<string>("");
   const [categoryEmoji, setCategoryEmoji] = useState<string>("");
   const [editingCategory, setEditingCategory] = useState(false);
+  const [plan, setPlan] = useState<string>("basic");
   const { categories } = useCategories();
 
   useEffect(() => {
@@ -54,6 +55,14 @@ const BusinessEditor = () => {
       const existingSteps = (data.chat_steps as unknown as ChatStep[]) || [];
       setChatSteps(existingSteps);
       setPromotions((data.promotions as unknown as Promotion[]) || []);
+
+      // Fetch subscription plan
+      const { data: subData } = await supabase
+        .from("subscriptions")
+        .select("plan")
+        .eq("business_id", id)
+        .single();
+      if (subData?.plan) setPlan(subData.plan);
 
       // Fetch category label
       if (data.business_type && data.business_type !== "general") {
@@ -227,6 +236,7 @@ const BusinessEditor = () => {
         <TabsContent value="settings" className="mt-4">
           <BusinessSettingsTab
             business={business}
+            plan={plan}
             onUpdate={(updated) => setBusiness((prev) => prev ? { ...prev, ...updated } : prev)}
             onLiveColorChange={handleLiveColorChange}
           />
