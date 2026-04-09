@@ -56,6 +56,14 @@ const BusinessEditor = () => {
       setChatSteps(existingSteps);
       setPromotions((data.promotions as unknown as Promotion[]) || []);
 
+      // Fetch subscription plan
+      const { data: subData } = await supabase
+        .from("subscriptions")
+        .select("plan")
+        .eq("business_id", id)
+        .single();
+      if (subData?.plan) setPlan(subData.plan);
+
       // Fetch category label
       if (data.business_type && data.business_type !== "general") {
         const { data: catData } = await supabase
@@ -228,6 +236,7 @@ const BusinessEditor = () => {
         <TabsContent value="settings" className="mt-4">
           <BusinessSettingsTab
             business={business}
+            plan={plan}
             onUpdate={(updated) => setBusiness((prev) => prev ? { ...prev, ...updated } : prev)}
             onLiveColorChange={handleLiveColorChange}
           />
