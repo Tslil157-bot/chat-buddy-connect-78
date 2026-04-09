@@ -1,10 +1,10 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Upload, Globe, Sparkles, Loader2, Check, Brain, AlertCircle, MessageCircle, MessageSquare, RefreshCw } from "lucide-react";
+import { Upload, Globe, Sparkles, Loader2, Check, Brain, MessageCircle, MessageSquare, RefreshCw } from "lucide-react";
 import KnowledgeInterviewDialog from "@/components/dashboard/KnowledgeInterviewDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Database } from "@/integrations/supabase/types";
@@ -82,7 +82,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
   const [avatarVariant, setAvatarVariant] = useState((business as any).avatar_variant || "default");
   const [avatarDisplayMode, setAvatarDisplayMode] = useState<"logo" | "avatar">((business as any).avatar_display_mode || "avatar");
   const [aiContext, setAiContext] = useState((business as any).ai_context || "");
-  const [serverFoundFields, setServerFoundFields] = useState<string[] | null>(null);
+  
   const [chatReopenMode, setChatReopenMode] = useState((business as any).chat_reopen_mode || "every_visit");
   const [chatReopenDelay, setChatReopenDelay] = useState<number>((business as any).chat_reopen_delay_minutes ?? 0);
   const [chatDisplayMode, setChatDisplayMode] = useState((business as any).chat_display_mode || "exit_intent");
@@ -105,29 +105,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
     onLiveColorChange?.({ primary_color: primaryColor, secondary_color: secondaryColor, background_color: bgColor, text_color: textColor });
   }, [primaryColor, secondaryColor, bgColor, textColor, onLiveColorChange]);
 
-  const { foundFields, missingFieldObjects } = useMemo(() => {
-    if (serverFoundFields) {
-      const found = KNOWLEDGE_FIELDS.filter(f => serverFoundFields.includes(f.key)).map(f => f.label);
-      const missing = KNOWLEDGE_FIELDS.filter(f => !serverFoundFields.includes(f.key));
-      return { foundFields: found, missingFieldObjects: missing };
-    }
-    if (!aiContext.trim()) return { foundFields: [] as string[], missingFieldObjects: KNOWLEDGE_FIELDS };
-    const found: string[] = [];
-    const missing: typeof KNOWLEDGE_FIELDS = [];
-    KNOWLEDGE_FIELDS.forEach(field => {
-      if (field.keywords.some(kw => aiContext.includes(kw))) {
-        found.push(field.label);
-      } else {
-        missing.push(field);
-      }
-    });
-    return { foundFields: found, missingFieldObjects: missing };
-  }, [aiContext, serverFoundFields]);
 
-  const handleAddTemplate = (field: typeof KNOWLEDGE_FIELDS[0]) => {
-    setAiContext(prev => prev ? prev + "\n\n" + field.template : field.template);
-    toast({ title: `תבנית "${field.label}" נוספה למאגר הידע ✏️`, description: "ערוך את הפרטים בהתאם לעסק שלך" });
-  };
 
   // Combined import: design + knowledge in one click
   const handleImportAll = async () => {
@@ -176,10 +154,6 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
         setAiContext(newContext);
       }
 
-      // Use server-provided found_fields for accurate detection
-      if (data.found_fields) {
-        setServerFoundFields(data.found_fields);
-      }
 
       // Auto-save to database so data persists on refresh
       const updates = {
@@ -568,65 +542,15 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
           ככל שתכתוב יותר מידע, ככה הצ'אט יהיה חכם יותר!
         </p>
 
-        {/* Found info */}
-        {foundFields.length > 0 && (
-          <div className="mb-3 p-3 rounded-lg border border-green-500/30 bg-green-500/5">
-            <div className="flex items-center gap-2 mb-2">
-              <Check className="w-4 h-4 text-green-500 shrink-0" />
-              <span className="text-xs font-bold text-green-600 dark:text-green-400">מידע שזוהה מהאתר:</span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {foundFields.map(field => (
-                <span
-                  key={field}
-                  className="text-[11px] px-2 py-0.5 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20"
-                >
-                  ✓ {field}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Missing info - clickable tags */}
-        {missingFieldObjects.length > 0 && (
-          <div className="mb-3 p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-yellow-500 shrink-0" />
-                <span className="text-xs font-bold text-yellow-600 dark:text-yellow-400">מידע חסר — מלא אותו בקלות 👇</span>
-              </div>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full gap-2 border-yellow-500/30 hover:bg-yellow-500/10"
-              onClick={() => setInterviewOpen(true)}
-            >
-              <MessageSquare className="w-4 h-4" />
-              מלא מידע בשיחה קצרה ({missingFieldObjects.length} שדות)
-            </Button>
-            <div className="flex flex-wrap gap-1.5 mt-2">
-              {missingFieldObjects.map(field => (
-                <button
-                  key={field.key}
-                  type="button"
-                  onClick={() => handleAddTemplate(field)}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20 hover:bg-yellow-500/20 hover:scale-105 transition-all cursor-pointer"
-                >
-                  + {field.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {missingFieldObjects.length === 0 && aiContext.trim() && (
-          <div className="mb-3 p-2 rounded-lg border border-green-500/30 bg-green-500/5 flex items-center gap-2">
-            <Check className="w-4 h-4 text-green-500" />
-            <span className="text-xs font-bold text-green-600 dark:text-green-400">מאגר הידע מלא! הצ'אט שלך מוכן 🎉</span>
-          </div>
-        )}
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full gap-2 mb-3"
+          onClick={() => setInterviewOpen(true)}
+        >
+          <MessageSquare className="w-4 h-4" />
+          לחץ לשאלון למילוי מידע
+        </Button>
 
         <Textarea
           value={aiContext}
@@ -645,7 +569,7 @@ const BusinessSettingsTab = ({ business, onUpdate, onLiveColorChange }: Business
       <KnowledgeInterviewDialog
         open={interviewOpen}
         onOpenChange={setInterviewOpen}
-        missingFields={missingFieldObjects}
+        missingFields={KNOWLEDGE_FIELDS}
         onComplete={(text) => {
           if (text.trim()) {
             setAiContext(prev => prev ? prev + "\n\n" + text : text);
