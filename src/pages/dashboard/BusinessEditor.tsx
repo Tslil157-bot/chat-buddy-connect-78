@@ -39,6 +39,7 @@ const BusinessEditor = () => {
   const [categoryLabel, setCategoryLabel] = useState<string>("");
   const [categoryEmoji, setCategoryEmoji] = useState<string>("");
   const [editingCategory, setEditingCategory] = useState(false);
+  const [plan, setPlan] = useState<string>("basic");
   const { categories } = useCategories();
 
   useEffect(() => {
