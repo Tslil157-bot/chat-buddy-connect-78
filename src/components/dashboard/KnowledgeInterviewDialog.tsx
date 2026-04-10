@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MessageSquare, ArrowLeft, Check, Plus, Trash2 } from "lucide-react";
 
 interface KnowledgeField {
@@ -30,7 +31,7 @@ const FIELD_QUESTIONS: Record<string, InterviewQuestion[]> = {
       question: "מה השירותים או המוצרים שהעסק שלך מציע? 🛍️",
       placeholder: "למשל: תספורת גבר, צביעה, טיפול פנים...",
       type: "repeater",
-      repeaterLabels: ["שם שירות/מוצר", "מחיר (₪)"],
+      repeaterLabels: ["שם שירות/מוצר", "מחיר (₪)", "תקופה"],
     },
   ],
   hours: [
@@ -113,12 +114,13 @@ const KnowledgeInterviewDialog = ({
   const current = allQuestions[currentIndex];
   const progress = allQuestions.length > 0 ? ((currentIndex) / allQuestions.length) * 100 : 0;
 
-  const getRepeaterRows = (key: string) => repeaterRows[key] || [["", ""]];
+  const getRepeaterRows = (key: string) => repeaterRows[key] || [["", "", ""]];
 
-  const addRepeaterRow = (key: string) => {
+  const addRepeaterRow = (key: string, cols: number = 3) => {
+    const empty = Array(cols).fill("");
     setRepeaterRows((prev) => ({
       ...prev,
-      [key]: [...(prev[key] || [["", ""]]), ["", ""]],
+      [key]: [...(prev[key] || [empty]), empty],
     }));
   };
 
@@ -131,7 +133,8 @@ const KnowledgeInterviewDialog = ({
 
   const updateRepeaterCell = (key: string, rowIdx: number, colIdx: number, value: string) => {
     setRepeaterRows((prev) => {
-      const rows = [...(prev[key] || [["", ""]])];
+      const empty = key === "faq" ? ["", ""] : ["", "", ""];
+      const rows = [...(prev[key] || [empty])];
       rows[rowIdx] = [...rows[rowIdx]];
       rows[rowIdx][colIdx] = value;
       return { ...prev, [key]: rows };
@@ -155,7 +158,9 @@ const KnowledgeInterviewDialog = ({
             rows.forEach((r) => {
               const name = r[0]?.trim();
               const price = r[1]?.trim();
-              if (name) parts.push(`- ${name}${price ? ` — ₪${price}` : ""}`);
+              const period = r[2]?.trim();
+              const periodLabel = period === "monthly" ? "לחודש" : period === "yearly" ? "לשנה" : "";
+              if (name) parts.push(`- ${name}${price ? ` — ₪${price}` : ""}${periodLabel ? ` ${periodLabel}` : ""}`);
             });
           } else if (q.fieldKey === "faq") {
             parts.push("שאלות נפוצות:");
@@ -250,18 +255,36 @@ const KnowledgeInterviewDialog = ({
 
           {current.type === "repeater" && (
             <div className="space-y-2">
-              <div className="grid grid-cols-[1fr_auto_auto] gap-2 text-xs font-medium text-muted-foreground">
-                <div className="grid grid-cols-2 gap-2">
-                  {current.repeaterLabels?.map((label, i) => (
-                    <span key={i}>{label}</span>
-                  ))}
-                </div>
-                <span></span>
+              <div className="flex gap-2 text-xs font-medium text-muted-foreground">
+                {current.repeaterLabels?.map((label, i) => (
+                  <span key={i} className={i === 2 ? "w-24 shrink-0" : "flex-1"}>{label}</span>
+                ))}
+                <span className="w-8"></span>
               </div>
               {getRepeaterRows(current.fieldKey).map((row, rowIdx) => (
-                <div key={rowIdx} className="grid grid-cols-[1fr_auto] gap-2 items-center">
-                  <div className="grid grid-cols-2 gap-2">
-                    {current.repeaterLabels?.map((label, colIdx) => (
+                <div key={rowIdx} className="flex gap-2 items-center">
+                  {current.repeaterLabels?.map((label, colIdx) => {
+                    if (current.fieldKey === "services" && colIdx === 2) {
+                      return (
+                        <Select
+                          key={colIdx}
+                          value={row[colIdx] || ""}
+                          onValueChange={(val) =>
+                            updateRepeaterCell(current.fieldKey, rowIdx, colIdx, val)
+                          }
+                        >
+                          <SelectTrigger className="w-24 shrink-0 text-sm h-9">
+                            <SelectValue placeholder="בחר" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="one_time">חד פעמי</SelectItem>
+                            <SelectItem value="monthly">לחודש</SelectItem>
+                            <SelectItem value="yearly">לשנה</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      );
+                    }
+                    return (
                       <Input
                         key={colIdx}
                         value={row[colIdx] || ""}
@@ -269,15 +292,15 @@ const KnowledgeInterviewDialog = ({
                           updateRepeaterCell(current.fieldKey, rowIdx, colIdx, e.target.value)
                         }
                         placeholder={label}
-                        className="text-sm"
+                        className="text-sm flex-1"
                       />
-                    ))}
-                  </div>
+                    );
+                  })}
                   {getRepeaterRows(current.fieldKey).length > 1 && (
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-destructive"
+                      className="h-8 w-8 text-destructive shrink-0"
                       onClick={() => removeRepeaterRow(current.fieldKey, rowIdx)}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -289,7 +312,7 @@ const KnowledgeInterviewDialog = ({
                 variant="outline"
                 size="sm"
                 className="gap-1 text-xs w-full"
-                onClick={() => addRepeaterRow(current.fieldKey)}
+                onClick={() => addRepeaterRow(current.fieldKey, current.repeaterLabels?.length || 2)}
               >
                 <Plus className="w-3.5 h-3.5" /> הוסף שורה
               </Button>
