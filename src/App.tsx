@@ -28,12 +28,6 @@ import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
 
-const AccessibilityWrapper = () => {
-  const location = window.location.pathname;
-  const showAccessibility = location === "/" || location.startsWith("/demo") || location === "/terms" || location === "/accessibility" || location === "/trial-signup" || location === "/upgrade";
-  return showAccessibility ? <AccessibilityButton /> : null;
-};
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -41,7 +35,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <AccessibilityRouteWrapper />
+          <AccessibilityRouteGuard />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/demo/:type" element={<BusinessDemo />} />
