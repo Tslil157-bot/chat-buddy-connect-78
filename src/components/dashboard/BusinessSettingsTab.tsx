@@ -4,7 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Upload, Globe, Sparkles, Loader2, Check, Brain, MessageCircle, MessageSquare, RefreshCw, Lock } from "lucide-react";
+import { Upload, Globe, Sparkles, Loader2, Check, Brain, MessageCircle, MessageSquare, Lock } from "lucide-react";
 import KnowledgeInterviewDialog from "@/components/dashboard/KnowledgeInterviewDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Database } from "@/integrations/supabase/types";
@@ -565,10 +565,6 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
         />
 
         {/* Re-import hint */}
-        <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-1">
-          <RefreshCw className="w-3 h-3" />
-          עדכנת את האתר? לחץ שוב על "ייבא עיצוב + מידע" למעלה כדי לסנכרן את המידע
-        </p>
       </div>
 
       <KnowledgeInterviewDialog
