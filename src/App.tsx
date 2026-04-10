@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -28,6 +28,12 @@ import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
 
+const AccessibilityRouteGuard = () => {
+  const { pathname } = useLocation();
+  const isPublicPage = pathname === "/" || pathname.startsWith("/demo") || pathname === "/terms" || pathname === "/accessibility" || pathname === "/trial-signup" || pathname === "/upgrade";
+  return isPublicPage ? <AccessibilityButton /> : null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -35,7 +41,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <AccessibilityButton />
+          <AccessibilityRouteGuard />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/demo/:type" element={<BusinessDemo />} />
