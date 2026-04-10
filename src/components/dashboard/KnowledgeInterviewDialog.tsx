@@ -158,7 +158,9 @@ const KnowledgeInterviewDialog = ({
             rows.forEach((r) => {
               const name = r[0]?.trim();
               const price = r[1]?.trim();
-              if (name) parts.push(`- ${name}${price ? ` — ₪${price}` : ""}`);
+              const period = r[2]?.trim();
+              const periodLabel = period === "monthly" ? "לחודש" : period === "yearly" ? "לשנה" : "";
+              if (name) parts.push(`- ${name}${price ? ` — ₪${price}` : ""}${periodLabel ? ` ${periodLabel}` : ""}`);
             });
           } else if (q.fieldKey === "faq") {
             parts.push("שאלות נפוצות:");
