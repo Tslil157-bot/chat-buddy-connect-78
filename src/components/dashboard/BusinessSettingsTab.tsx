@@ -156,35 +156,10 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
       }
 
 
-      // Auto-save to database so data persists on refresh
-      const updates = {
-        name: newName,
-        primary_color: newPrimary,
-        secondary_color: newSecondary,
-        background_color: newBg,
-        text_color: newText,
-        welcome_message: newWelcome,
-        exit_intent_message: newExit,
-        idle_reminder_message: newIdle,
-        logo_url: newLogo,
-        ai_context: newContext,
-      };
-
-      const { error: saveError } = await supabase
-        .from("businesses")
-        .update(updates)
-        .eq("id", business.id);
-
-      if (saveError) {
-        console.error("Auto-save error:", saveError);
-      } else {
-        onUpdate(updates);
-      }
-
       const parts = [];
       if (data.design_style) parts.push(`עיצוב: ${data.design_style}`);
       if (data.ai_context) parts.push("מאגר ידע יובא");
-      toast({ title: "הייבוא נשמר בהצלחה! 🎨🧠", description: parts.join(" • ") || "העיצוב יובא" });
+      toast({ title: "הנתונים יובאו בהצלחה! 🎨🧠", description: (parts.join(" • ") || "העיצוב יובא") + " — לחץ 'שמור הגדרות' לשמירה" });
     } catch (error: any) {
       toast({ title: "שגיאה בייבוא", description: error.message, variant: "destructive" });
     } finally {
