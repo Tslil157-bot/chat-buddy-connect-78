@@ -31,7 +31,7 @@ const FIELD_QUESTIONS: Record<string, InterviewQuestion[]> = {
       question: "מה השירותים או המוצרים שהעסק שלך מציע? 🛍️",
       placeholder: "למשל: תספורת גבר, צביעה, טיפול פנים...",
       type: "repeater",
-      repeaterLabels: ["שם שירות/מוצר", "מחיר (₪)"],
+      repeaterLabels: ["שם שירות/מוצר", "מחיר (₪)", "תקופה"],
     },
   ],
   hours: [
