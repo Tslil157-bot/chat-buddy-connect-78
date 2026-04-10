@@ -565,10 +565,6 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
         />
 
         {/* Re-import hint */}
-        <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-1">
-          <RefreshCw className="w-3 h-3" />
-          עדכנת את האתר? לחץ שוב על "ייבא עיצוב + מידע" למעלה כדי לסנכרן את המידע
-        </p>
       </div>
 
       <KnowledgeInterviewDialog
