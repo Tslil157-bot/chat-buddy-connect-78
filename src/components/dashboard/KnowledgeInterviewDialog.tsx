@@ -133,7 +133,8 @@ const KnowledgeInterviewDialog = ({
 
   const updateRepeaterCell = (key: string, rowIdx: number, colIdx: number, value: string) => {
     setRepeaterRows((prev) => {
-      const rows = [...(prev[key] || [["", ""]])];
+      const empty = key === "faq" ? ["", ""] : ["", "", ""];
+      const rows = [...(prev[key] || [empty])];
       rows[rowIdx] = [...rows[rowIdx]];
       rows[rowIdx][colIdx] = value;
       return { ...prev, [key]: rows };
