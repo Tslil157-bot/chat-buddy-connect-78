@@ -255,18 +255,36 @@ const KnowledgeInterviewDialog = ({
 
           {current.type === "repeater" && (
             <div className="space-y-2">
-              <div className="grid grid-cols-[1fr_auto_auto] gap-2 text-xs font-medium text-muted-foreground">
-                <div className="grid grid-cols-2 gap-2">
-                  {current.repeaterLabels?.map((label, i) => (
-                    <span key={i}>{label}</span>
-                  ))}
-                </div>
-                <span></span>
+              <div className="flex gap-2 text-xs font-medium text-muted-foreground">
+                {current.repeaterLabels?.map((label, i) => (
+                  <span key={i} className={i === 2 ? "w-24 shrink-0" : "flex-1"}>{label}</span>
+                ))}
+                <span className="w-8"></span>
               </div>
               {getRepeaterRows(current.fieldKey).map((row, rowIdx) => (
-                <div key={rowIdx} className="grid grid-cols-[1fr_auto] gap-2 items-center">
-                  <div className="grid grid-cols-2 gap-2">
-                    {current.repeaterLabels?.map((label, colIdx) => (
+                <div key={rowIdx} className="flex gap-2 items-center">
+                  {current.repeaterLabels?.map((label, colIdx) => {
+                    if (current.fieldKey === "services" && colIdx === 2) {
+                      return (
+                        <Select
+                          key={colIdx}
+                          value={row[colIdx] || ""}
+                          onValueChange={(val) =>
+                            updateRepeaterCell(current.fieldKey, rowIdx, colIdx, val)
+                          }
+                        >
+                          <SelectTrigger className="w-24 shrink-0 text-sm h-9">
+                            <SelectValue placeholder="בחר" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="one_time">חד פעמי</SelectItem>
+                            <SelectItem value="monthly">לחודש</SelectItem>
+                            <SelectItem value="yearly">לשנה</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      );
+                    }
+                    return (
                       <Input
                         key={colIdx}
                         value={row[colIdx] || ""}
@@ -274,15 +292,15 @@ const KnowledgeInterviewDialog = ({
                           updateRepeaterCell(current.fieldKey, rowIdx, colIdx, e.target.value)
                         }
                         placeholder={label}
-                        className="text-sm"
+                        className="text-sm flex-1"
                       />
-                    ))}
-                  </div>
+                    );
+                  })}
                   {getRepeaterRows(current.fieldKey).length > 1 && (
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-destructive"
+                      className="h-8 w-8 text-destructive shrink-0"
                       onClick={() => removeRepeaterRow(current.fieldKey, rowIdx)}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -294,7 +312,7 @@ const KnowledgeInterviewDialog = ({
                 variant="outline"
                 size="sm"
                 className="gap-1 text-xs w-full"
-                onClick={() => addRepeaterRow(current.fieldKey)}
+                onClick={() => addRepeaterRow(current.fieldKey, current.repeaterLabels?.length || 2)}
               >
                 <Plus className="w-3.5 h-3.5" /> הוסף שורה
               </Button>
