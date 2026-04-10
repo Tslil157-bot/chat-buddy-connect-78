@@ -114,12 +114,13 @@ const KnowledgeInterviewDialog = ({
   const current = allQuestions[currentIndex];
   const progress = allQuestions.length > 0 ? ((currentIndex) / allQuestions.length) * 100 : 0;
 
-  const getRepeaterRows = (key: string) => repeaterRows[key] || [["", ""]];
+  const getRepeaterRows = (key: string) => repeaterRows[key] || [["", "", ""]];
 
-  const addRepeaterRow = (key: string) => {
+  const addRepeaterRow = (key: string, cols: number = 3) => {
+    const empty = Array(cols).fill("");
     setRepeaterRows((prev) => ({
       ...prev,
-      [key]: [...(prev[key] || [["", ""]]), ["", ""]],
+      [key]: [...(prev[key] || [empty]), empty],
     }));
   };
 
