@@ -28,6 +28,12 @@ import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
 
+const AccessibilityRouteGuard = () => {
+  const { pathname } = useLocation();
+  const isPublicPage = pathname === "/" || pathname.startsWith("/demo") || pathname === "/terms" || pathname === "/accessibility" || pathname === "/trial-signup" || pathname === "/upgrade";
+  return isPublicPage ? <AccessibilityButton /> : null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
