@@ -338,7 +338,7 @@ const Businesses = () => {
       ) : (
         <div className="grid gap-4">
           {businesses.map((biz) => (
-            <div key={biz.id} className="bg-card rounded-xl border border-border p-5 flex items-center gap-4">
+            <div key={biz.id} className="bg-card rounded-xl border border-border p-5 flex items-center gap-4 cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => navigate(`/dashboard/businesses/${biz.id}/edit`)}>
               {biz.logo_url ? (
                 <img src={biz.logo_url} alt={biz.name} className="w-12 h-12 rounded-lg object-cover" />
               ) : (
@@ -360,10 +360,7 @@ const Businesses = () => {
                   <span>{categories.find(t => t.value === biz.business_type)?.label || biz.business_type}</span>
                 </div>
               </div>
-              <div className="flex items-center gap-1">
-                <Button variant="ghost" size="icon" onClick={() => navigate(`/dashboard/businesses/${biz.id}/edit`)} title="ניהול צ'אט ומבצעים">
-                  <MessageSquare className="w-4 h-4" />
-                </Button>
+              <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                 {isAdmin && (
                   <>
                     <Button variant="ghost" size="icon" onClick={() => toggleActive(biz)} title={biz.is_active ? "השבת" : "הפעל"}>
@@ -372,11 +369,11 @@ const Businesses = () => {
                     <Button variant="ghost" size="icon" onClick={() => openEdit(biz)}>
                       <Pencil className="w-4 h-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={() => deleteBiz(biz.id)} className="text-destructive hover:text-destructive">
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
                   </>
                 )}
+                <Button variant="ghost" size="icon" onClick={() => deleteBiz(biz.id)} className="text-destructive hover:text-destructive" title="מחק עסק">
+                  <Trash2 className="w-4 h-4" />
+                </Button>
               </div>
             </div>
           ))}
