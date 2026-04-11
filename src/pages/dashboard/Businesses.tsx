@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Pencil, Trash2, Eye, EyeOff, Upload, MessageSquare, Store, Globe, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -42,6 +43,7 @@ const Businesses = () => {
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [siteUrl, setSiteUrl] = useState("");
   const [extracting, setExtracting] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const fetchBusinesses = async () => {
     const { data } = await supabase.from("businesses").select("*").order("created_at", { ascending: false });
@@ -186,8 +188,8 @@ const Businesses = () => {
   };
 
   const deleteBiz = async (id: string) => {
-    if (!confirm("בטוח שברצונך למחוק עסק זה?")) return;
     await supabase.from("businesses").delete().eq("id", id);
+    setDeleteConfirmId(null);
     fetchBusinesses();
     toast({ title: "העסק נמחק" });
   };
@@ -371,7 +373,7 @@ const Businesses = () => {
                     </Button>
                   </>
                 )}
-                <Button variant="ghost" size="icon" onClick={() => deleteBiz(biz.id)} className="text-destructive hover:text-destructive" title="מחק עסק">
+                <Button variant="ghost" size="icon" onClick={() => setDeleteConfirmId(biz.id)} className="text-destructive hover:text-destructive" title="מחק עסק">
                   <Trash2 className="w-4 h-4" />
                 </Button>
               </div>
@@ -379,6 +381,23 @@ const Businesses = () => {
           ))}
         </div>
       )}
+
+      <AlertDialog open={!!deleteConfirmId} onOpenChange={(open) => !open && setDeleteConfirmId(null)}>
+        <AlertDialogContent dir="rtl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>מחיקת עסק</AlertDialogTitle>
+            <AlertDialogDescription>
+              האם אתה בטוח שברצונך למחוק את העסק? פעולה זו אינה ניתנת לביטול וכל הנתונים ימחקו לצמיתות.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-row-reverse gap-2">
+            <AlertDialogCancel>ביטול</AlertDialogCancel>
+            <AlertDialogAction onClick={() => deleteConfirmId && deleteBiz(deleteConfirmId)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              מחק עסק
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
