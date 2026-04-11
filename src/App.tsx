@@ -30,7 +30,7 @@ const queryClient = new QueryClient();
 
 const AccessibilityRouteGuard = () => {
   const { pathname } = useLocation();
-  const isPublicPage = pathname === "/" || pathname.startsWith("/demo") || pathname === "/terms" || pathname === "/accessibility" || pathname === "/trial-signup" || pathname === "/upgrade";
+  const isPublicPage = pathname === "/" || pathname === "/terms" || pathname === "/accessibility" || pathname === "/trial-signup" || pathname === "/upgrade";
   return isPublicPage ? <AccessibilityButton /> : null;
 };
 
