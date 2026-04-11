@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Pencil, Trash2, Eye, EyeOff, Upload, MessageSquare, Store, Globe, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -42,6 +43,7 @@ const Businesses = () => {
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [siteUrl, setSiteUrl] = useState("");
   const [extracting, setExtracting] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const fetchBusinesses = async () => {
     const { data } = await supabase.from("businesses").select("*").order("created_at", { ascending: false });
@@ -186,8 +188,8 @@ const Businesses = () => {
   };
 
   const deleteBiz = async (id: string) => {
-    if (!confirm("בטוח שברצונך למחוק עסק זה?")) return;
     await supabase.from("businesses").delete().eq("id", id);
+    setDeleteConfirmId(null);
     fetchBusinesses();
     toast({ title: "העסק נמחק" });
   };
