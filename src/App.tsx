@@ -25,6 +25,7 @@ import Unsubscribe from "./pages/Unsubscribe.tsx";
 import Terms from "./pages/Terms.tsx";
 import AccessibilityStatement from "./pages/AccessibilityStatement.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import Tutorial from "./pages/Tutorial.tsx";
 
 const queryClient = new QueryClient();
 
@@ -63,6 +64,7 @@ const App = () => (
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/accessibility" element={<AccessibilityStatement />} />
+            <Route path="/tutorial" element={<Tutorial />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
