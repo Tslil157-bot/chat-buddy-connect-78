@@ -373,7 +373,7 @@ const Businesses = () => {
                     </Button>
                   </>
                 )}
-                <Button variant="ghost" size="icon" onClick={() => deleteBiz(biz.id)} className="text-destructive hover:text-destructive" title="מחק עסק">
+                <Button variant="ghost" size="icon" onClick={() => setDeleteConfirmId(biz.id)} className="text-destructive hover:text-destructive" title="מחק עסק">
                   <Trash2 className="w-4 h-4" />
                 </Button>
               </div>
@@ -381,6 +381,23 @@ const Businesses = () => {
           ))}
         </div>
       )}
+
+      <AlertDialog open={!!deleteConfirmId} onOpenChange={(open) => !open && setDeleteConfirmId(null)}>
+        <AlertDialogContent dir="rtl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>מחיקת עסק</AlertDialogTitle>
+            <AlertDialogDescription>
+              האם אתה בטוח שברצונך למחוק את העסק? פעולה זו אינה ניתנת לביטול וכל הנתונים ימחקו לצמיתות.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-row-reverse gap-2">
+            <AlertDialogCancel>ביטול</AlertDialogCancel>
+            <AlertDialogAction onClick={() => deleteConfirmId && deleteBiz(deleteConfirmId)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              מחק עסק
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
