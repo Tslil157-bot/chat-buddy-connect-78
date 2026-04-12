@@ -156,7 +156,8 @@ const steps: StepProps[] = [
   },
 ];
 
-const Tutorial = () => {
+  const [searchParams] = useSearchParams();
+  const isFromSignup = searchParams.get("from") === "signup";
   const navigate = useNavigate();
 
   return (
