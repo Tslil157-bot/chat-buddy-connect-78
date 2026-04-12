@@ -29,6 +29,7 @@ const ownerItems = [
   { title: "העסק שלי", url: "/dashboard/businesses", icon: Building2 },
   { title: "לידים", url: "/dashboard/leads", icon: BarChart3 },
   { title: "קוד הטמעה", url: "/dashboard/embed", icon: Code },
+  { title: "מדריך הטמעה", url: "/tutorial", icon: GraduationCap },
   { title: "שדרוג חבילה", url: "/upgrade", icon: Crown },
   { title: "הגדרות", url: "/dashboard/settings", icon: Settings },
 ];
