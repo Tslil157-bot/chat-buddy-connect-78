@@ -21,8 +21,19 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error, data } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+
+      // Check if first login — redirect to tutorial
+      const userId = data.user?.id;
+      if (userId) {
+        const tutorialKey = `tutorial_seen_${userId}`;
+        if (!localStorage.getItem(tutorialKey)) {
+          localStorage.setItem(tutorialKey, "true");
+          navigate("/tutorial");
+          return;
+        }
+      }
       navigate("/dashboard");
     } catch (error: any) {
       toast({ title: "שגיאה", description: error.message, variant: "destructive" });
