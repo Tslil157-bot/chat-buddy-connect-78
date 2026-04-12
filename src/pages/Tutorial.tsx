@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, UserPlus, Store, Paintbrush, MessageSquare, Code, Rocket, CheckCircle2, ChevronDown, ChevronUp, Globe, Smartphone, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
