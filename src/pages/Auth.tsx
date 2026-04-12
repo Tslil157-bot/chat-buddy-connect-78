@@ -30,7 +30,7 @@ const Auth = () => {
         const tutorialKey = `tutorial_seen_${userId}`;
         if (!localStorage.getItem(tutorialKey)) {
           localStorage.setItem(tutorialKey, "true");
-          navigate("/tutorial");
+          navigate("/tutorial?from=signup");
           return;
         }
       }
