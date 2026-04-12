@@ -173,8 +173,15 @@ const TrialSignup = () => {
             </Button>
             <Button
               variant="outline"
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/tutorial")}
               className="w-full"
+            >
+              📖 מדריך הטמעה מלא
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => navigate("/")}
+              className="w-full text-muted-foreground"
             >
               חזרה לדף הבית
             </Button>
