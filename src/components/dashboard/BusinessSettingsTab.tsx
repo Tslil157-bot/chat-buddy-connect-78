@@ -88,6 +88,18 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
   const [chatReopenDelay, setChatReopenDelay] = useState<number>((business as any).chat_reopen_delay_minutes ?? 0);
   const [chatDisplayMode, setChatDisplayMode] = useState((business as any).chat_display_mode || "exit_intent");
   const [interviewOpen, setInterviewOpen] = useState(false);
+  const [knowledgeEditMode, setKnowledgeEditMode] = useState(false);
+
+  // Auto-open interview for new customers (empty ai_context)
+  const [autoInterviewTriggered, setAutoInterviewTriggered] = useState(false);
+  useEffect(() => {
+    if (!autoInterviewTriggered && !aiContext.trim()) {
+      setAutoInterviewTriggered(true);
+      // Small delay so the page renders first
+      const t = setTimeout(() => setInterviewOpen(true), 500);
+      return () => clearTimeout(t);
+    }
+  }, [aiContext, autoInterviewTriggered]);
 
   // Load website URL from subscription
   useEffect(() => {
