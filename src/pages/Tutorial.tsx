@@ -236,23 +236,41 @@ const steps: StepProps[] = [
           </div>
         </motion.div>
 
-        {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mt-8 text-center"
-        >
-          <Button
-            size="lg"
-            className="gradient-cta text-primary-foreground h-12 px-8 text-base"
-            onClick={() => navigate("/trial-signup")}
+        {/* CTA - only show when not coming from signup */}
+        {!isFromSignup ? (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-8 text-center"
           >
-            <Rocket className="w-5 h-5 ml-2" />
-            התחל עכשיו — ניסיון חינם
-          </Button>
-          <p className="text-xs text-muted-foreground mt-2">30 יום ניסיון • ללא כרטיס אשראי</p>
-        </motion.div>
+            <Button
+              size="lg"
+              className="gradient-cta text-primary-foreground h-12 px-8 text-base"
+              onClick={() => navigate("/trial-signup")}
+            >
+              <Rocket className="w-5 h-5 ml-2" />
+              התחל עכשיו — ניסיון חינם
+            </Button>
+            <p className="text-xs text-muted-foreground mt-2">30 יום ניסיון • ללא כרטיס אשראי</p>
+          </motion.div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-8 text-center"
+          >
+            <Button
+              size="lg"
+              className="gradient-cta text-primary-foreground h-12 px-8 text-base"
+              onClick={() => navigate("/dashboard")}
+            >
+              <Rocket className="w-5 h-5 ml-2" />
+              המשך לדשבורד
+            </Button>
+          </motion.div>
+        )}
       </main>
     </div>
   );
