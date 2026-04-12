@@ -88,6 +88,18 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
   const [chatReopenDelay, setChatReopenDelay] = useState<number>((business as any).chat_reopen_delay_minutes ?? 0);
   const [chatDisplayMode, setChatDisplayMode] = useState((business as any).chat_display_mode || "exit_intent");
   const [interviewOpen, setInterviewOpen] = useState(false);
+  const [knowledgeEditMode, setKnowledgeEditMode] = useState(false);
+
+  // Auto-open interview for new customers (empty ai_context)
+  const [autoInterviewTriggered, setAutoInterviewTriggered] = useState(false);
+  useEffect(() => {
+    if (!autoInterviewTriggered && !aiContext.trim()) {
+      setAutoInterviewTriggered(true);
+      // Small delay so the page renders first
+      const t = setTimeout(() => setInterviewOpen(true), 500);
+      return () => clearTimeout(t);
+    }
+  }, [aiContext, autoInterviewTriggered]);
 
   // Load website URL from subscription
   useEffect(() => {
@@ -547,38 +559,82 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
           ככל שתכתוב יותר מידע, ככה הצ'אט יהיה חכם יותר!
         </p>
 
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-full gap-2 mb-3"
-          onClick={() => setInterviewOpen(true)}
-        >
-          <MessageSquare className="w-4 h-4" />
-          לחץ לשאלון למילוי מידע
-        </Button>
+        {aiContext.trim() && !knowledgeEditMode ? (
+          /* Read-only view of existing knowledge */
+          <div>
+            <div className="bg-background rounded-lg border border-border p-3 mb-3 max-h-48 overflow-y-auto">
+              <pre className="text-sm text-foreground whitespace-pre-wrap font-sans leading-relaxed">{aiContext}</pre>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={() => setKnowledgeEditMode(true)}
+              >
+                <Brain className="w-4 h-4" />
+                ערוך ידנית
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={() => setInterviewOpen(true)}
+              >
+                <MessageSquare className="w-4 h-4" />
+                מלא שאלון מחדש
+              </Button>
+            </div>
+          </div>
+        ) : (
+          /* Edit mode or empty state */
+          <div>
+            {!aiContext.trim() && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full gap-2 mb-3"
+                onClick={() => setInterviewOpen(true)}
+              >
+                <MessageSquare className="w-4 h-4" />
+                לחץ לשאלון למילוי מידע
+              </Button>
+            )}
 
-        <Textarea
-          value={aiContext}
-          onChange={(e) => setAiContext(e.target.value)}
-          rows={8}
-          placeholder={`דוגמה:\n\nשעות פעילות: א-ה 9:00-18:00, ו 9:00-13:00\n\nשירותים:\n- תספורת גברים ₪60\n- תספורת נשים ₪120-₪180\n- צביעה ₪200-₪350\n\nשאלות נפוצות:\n- האם צריך תור? כן, מומלץ לקבוע תור מראש\n- יש חניה? כן, חניה חינם ברחוב\n- כתובת: רח' הרצל 15, תל אביב`}
+            <Textarea
+              value={aiContext}
+              onChange={(e) => setAiContext(e.target.value)}
+              rows={8}
+              placeholder={`דוגמה:\n\nשעות פעילות: א-ה 9:00-18:00, ו 9:00-13:00\n\nשירותים:\n- תספורת גברים ₪60\n- תספורת נשים ₪120-₪180\n- צביעה ₪200-₪350\n\nשאלות נפוצות:\n- האם צריך תור? כן, מומלץ לקבוע תור מראש\n- יש חניה? כן, חניה חינם ברחוב\n- כתובת: רח' הרצל 15, תל אביב`}
+            />
+
+            {knowledgeEditMode && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="mt-2 text-xs"
+                onClick={() => setKnowledgeEditMode(false)}
+              >
+                סיים עריכה
+              </Button>
+            )}
+          </div>
+        )}
+
+        <KnowledgeInterviewDialog
+          open={interviewOpen}
+          onOpenChange={setInterviewOpen}
+          missingFields={KNOWLEDGE_FIELDS}
+          onComplete={(text) => {
+            if (text.trim()) {
+              setAiContext(prev => prev ? prev + "\n\n" + text : text);
+              toast({ title: "המידע נוסף למאגר הידע בהצלחה! ✅", description: "לחץ 'שמור הגדרות' לסיום" });
+            }
+            setInterviewOpen(false);
+            setKnowledgeEditMode(false);
+          }}
         />
-
-        {/* Re-import hint */}
       </div>
-
-      <KnowledgeInterviewDialog
-        open={interviewOpen}
-        onOpenChange={setInterviewOpen}
-        missingFields={KNOWLEDGE_FIELDS}
-        onComplete={(text) => {
-          if (text.trim()) {
-            setAiContext(prev => prev ? prev + "\n\n" + text : text);
-            toast({ title: "המידע נוסף למאגר הידע בהצלחה! ✅", description: "לחץ 'שמור הגדרות' לסיום" });
-          }
-          setInterviewOpen(false);
-        }}
-      />
 
       <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground w-full h-11">
         {saving ? "שומר..." : "שמור הגדרות"}
