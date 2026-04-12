@@ -634,6 +634,7 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
             setKnowledgeEditMode(false);
           }}
         />
+      </div>
 
       <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground w-full h-11">
         {saving ? "שומר..." : "שמור הגדרות"}
