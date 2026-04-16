@@ -215,35 +215,12 @@ const Upgrade = () => {
             </button>
           </div>
 
-          {/* Auto-renewal toggle */}
-          <div className="flex items-center justify-center gap-3 mt-4">
-            <label htmlFor="auto-renew" className="text-sm text-muted-foreground cursor-pointer flex items-center gap-2">
-              <RefreshCw className="w-4 h-4" />
-              חידוש אוטומטי
-            </label>
-            <Switch
-              id="auto-renew"
-              checked={autoRenew}
-              onCheckedChange={setAutoRenew}
-            />
-            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-              autoRenew
-                ? "bg-green-400/10 text-green-400"
-                : "bg-muted text-muted-foreground"
-            }`}>
-              {autoRenew ? "פעיל" : "כבוי"}
-            </span>
-          </div>
-          {!autoRenew && (
-            <p className="text-xs text-muted-foreground mt-2 text-center">
-              המנוי יסתיים בסוף התקופה ולא יחודש אוטומטית
-            </p>
-          )}
         </motion.div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
           {plans.map((plan, i) => {
             const pricing = plan[billing];
+            const planAutoRenew = autoRenew[plan.key];
             return (
               <motion.div
                 key={plan.key}
