@@ -70,7 +70,7 @@ const Overview = () => {
       if (bizList.length > 0) {
         const res = await supabase
           .from("leads")
-          .select("id, business_id, created_at")
+          .select("id, business_id, created_at, chat_history")
           .in("business_id", bizList.map(b => b.id))
           .order("created_at", { ascending: true });
         leadsData = res.data;
