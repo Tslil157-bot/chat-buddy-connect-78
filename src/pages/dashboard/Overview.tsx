@@ -11,6 +11,7 @@ interface Lead {
   id: string;
   business_id: string;
   created_at: string;
+  chat_history?: { sender: string; text: string }[];
 }
 
 interface BusinessInfo {
@@ -69,7 +70,7 @@ const Overview = () => {
       if (bizList.length > 0) {
         const res = await supabase
           .from("leads")
-          .select("id, business_id, created_at")
+          .select("id, business_id, created_at, chat_history")
           .in("business_id", bizList.map(b => b.id))
           .order("created_at", { ascending: true });
         leadsData = res.data;
@@ -144,6 +145,27 @@ const Overview = () => {
       .map(([name, value]) => ({ name, value }))
       .sort((a, b) => b.value - a.value);
   }, [leads, businesses]);
+
+  // Chat usage stats per business (admin)
+  const chatUsageStats = useMemo(() => {
+    if (!isAdmin) return [];
+    const bizMap = Object.fromEntries(businesses.map(b => [b.id, b.name]));
+    const stats: Record<string, { name: string; totalConversations: number; totalMessages: number; userMessages: number; botMessages: number }> = {};
+    leads.forEach(l => {
+      const bizName = bizMap[l.business_id] || "אחר";
+      if (!stats[l.business_id]) {
+        stats[l.business_id] = { name: bizName, totalConversations: 0, totalMessages: 0, userMessages: 0, botMessages: 0 };
+      }
+      stats[l.business_id].totalConversations++;
+      const history = Array.isArray(l.chat_history) ? l.chat_history : [];
+      history.forEach((msg: any) => {
+        stats[l.business_id].totalMessages++;
+        if (msg.sender === "user") stats[l.business_id].userMessages++;
+        else stats[l.business_id].botMessages++;
+      });
+    });
+    return Object.values(stats).sort((a, b) => b.totalMessages - a.totalMessages);
+  }, [leads, businesses, isAdmin]);
 
   const activeCount = businesses.filter(b => b.is_active).length;
   const hasLeads = leads.length > 0;
@@ -245,6 +267,60 @@ const Overview = () => {
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {/* Admin: Chat usage stats per business */}
+      {!loading && isAdmin && chatUsageStats.length > 0 && (
+        <div className="space-y-3">
+          <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+            <MessageCircle className="w-5 h-5 text-primary" />
+            שימוש בצ׳אט לפי עסק
+          </h2>
+          <div className="bg-card rounded-xl border border-border overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="text-right px-4 py-3 text-muted-foreground font-medium">עסק</th>
+                    <th className="text-center px-4 py-3 text-muted-foreground font-medium">שיחות</th>
+                    <th className="text-center px-4 py-3 text-muted-foreground font-medium">הודעות</th>
+                    <th className="text-center px-4 py-3 text-muted-foreground font-medium">משתמש</th>
+                    <th className="text-center px-4 py-3 text-muted-foreground font-medium">בוט</th>
+                    <th className="text-center px-4 py-3 text-muted-foreground font-medium">ממוצע/שיחה</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {chatUsageStats.map((stat, idx) => (
+                    <tr key={idx} className="border-b border-border last:border-0 hover:bg-muted/50 transition-colors">
+                      <td className="px-4 py-3 font-medium text-foreground">{stat.name}</td>
+                      <td className="px-4 py-3 text-center text-foreground">{stat.totalConversations}</td>
+                      <td className="px-4 py-3 text-center font-bold text-foreground">{stat.totalMessages}</td>
+                      <td className="px-4 py-3 text-center text-muted-foreground">{stat.userMessages}</td>
+                      <td className="px-4 py-3 text-center text-muted-foreground">{stat.botMessages}</td>
+                      <td className="px-4 py-3 text-center text-primary font-medium">
+                        {stat.totalConversations > 0 ? (stat.totalMessages / stat.totalConversations).toFixed(1) : "0"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="bg-muted/30">
+                    <td className="px-4 py-3 font-bold text-foreground">סה״כ</td>
+                    <td className="px-4 py-3 text-center font-bold text-foreground">{chatUsageStats.reduce((s, r) => s + r.totalConversations, 0)}</td>
+                    <td className="px-4 py-3 text-center font-bold text-foreground">{chatUsageStats.reduce((s, r) => s + r.totalMessages, 0)}</td>
+                    <td className="px-4 py-3 text-center font-bold text-muted-foreground">{chatUsageStats.reduce((s, r) => s + r.userMessages, 0)}</td>
+                    <td className="px-4 py-3 text-center font-bold text-muted-foreground">{chatUsageStats.reduce((s, r) => s + r.botMessages, 0)}</td>
+                    <td className="px-4 py-3 text-center font-bold text-primary">
+                      {chatUsageStats.reduce((s, r) => s + r.totalConversations, 0) > 0
+                        ? (chatUsageStats.reduce((s, r) => s + r.totalMessages, 0) / chatUsageStats.reduce((s, r) => s + r.totalConversations, 0)).toFixed(1)
+                        : "0"}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
           </div>
         </div>
       )}
