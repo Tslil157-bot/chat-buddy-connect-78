@@ -3,21 +3,22 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
-import { Check, Sparkles, Zap, Crown, CreditCard, ArrowRight, Loader2 } from "lucide-react";
+import { Check, Sparkles, Zap, Crown, CreditCard, ArrowRight, Loader2, RefreshCw } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 const STRIPE_TIERS = {
   basic: {
-    monthly: { price_id: "price_1TFIwJFzAtsPH5R3RhxdXu4x", product_id: "prod_UDkRiQIF7jkLox" },
+    monthly: { price_id: "price_1TMLOwFzAtsPH5R3K8FAQb5E", product_id: "prod_UL1Rk8P5lHSnch" },
     yearly: { price_id: "price_1TM0EsFzAtsPH5R3aJ15WyOV", product_id: "prod_UKfainsnYA0Wje" },
   },
   pro: {
-    monthly: { price_id: "price_1TFIweFzAtsPH5R3QnyjvwEr", product_id: "prod_UDkRYKc5egAIwL" },
+    monthly: { price_id: "price_1TMLQfFzAtsPH5R3cKWZiLcz", product_id: "prod_UL1Ts6JlQGhcob" },
     yearly: { price_id: "price_1TM0FaFzAtsPH5R3mFr1wQys", product_id: "prod_UKfaJZ3Lu2G3A6" },
   },
   premium: {
-    monthly: { price_id: "price_1TFIxKFzAtsPH5R3F9laDHeF", product_id: "prod_UDkSs9SHCpVohA" },
+    monthly: { price_id: "price_1TMXFAFzAtsPH5R3xIbKLJLr", product_id: "prod_ULDg7JsB1Gn7vQ" },
     yearly: { price_id: "price_1TM0HvFzAtsPH5R3NAztryR3", product_id: "prod_UKfd9y2V3aZ4zf" },
   },
 };
@@ -82,6 +83,7 @@ const Upgrade = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const [billing, setBilling] = useState<BillingInterval>("monthly");
+  const [autoRenew, setAutoRenew] = useState(true);
   const [subscription, setSubscription] = useState<any>(null);
   const [loadingSub, setLoadingSub] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
@@ -109,7 +111,7 @@ const Upgrade = () => {
     try {
       const priceId = STRIPE_TIERS[planKey][billing].price_id;
       const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { priceId },
+        body: { priceId, autoRenew },
       });
       if (error) throw error;
       if (data?.url) {
@@ -208,6 +210,31 @@ const Upgrade = () => {
               </span>
             </button>
           </div>
+
+          {/* Auto-renewal toggle */}
+          <div className="flex items-center justify-center gap-3 mt-4">
+            <label htmlFor="auto-renew" className="text-sm text-muted-foreground cursor-pointer flex items-center gap-2">
+              <RefreshCw className="w-4 h-4" />
+              חידוש אוטומטי
+            </label>
+            <Switch
+              id="auto-renew"
+              checked={autoRenew}
+              onCheckedChange={setAutoRenew}
+            />
+            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+              autoRenew
+                ? "bg-green-400/10 text-green-400"
+                : "bg-muted text-muted-foreground"
+            }`}>
+              {autoRenew ? "פעיל" : "כבוי"}
+            </span>
+          </div>
+          {!autoRenew && (
+            <p className="text-xs text-muted-foreground mt-2 text-center">
+              המנוי יסתיים בסוף התקופה ולא יחודש אוטומטית
+            </p>
+          )}
         </motion.div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
