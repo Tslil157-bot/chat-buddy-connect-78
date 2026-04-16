@@ -115,7 +115,7 @@ const Upgrade = () => {
     try {
       const priceId = STRIPE_TIERS[planKey][billing].price_id;
       const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { priceId, autoRenew },
+        body: { priceId, autoRenew: autoRenew[planKey] },
       });
       if (error) throw error;
       if (data?.url) {
