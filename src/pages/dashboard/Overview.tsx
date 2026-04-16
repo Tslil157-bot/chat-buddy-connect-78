@@ -11,6 +11,7 @@ interface Lead {
   id: string;
   business_id: string;
   created_at: string;
+  chat_history?: { sender: string; text: string }[];
 }
 
 interface BusinessInfo {
