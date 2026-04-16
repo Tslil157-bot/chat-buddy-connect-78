@@ -83,7 +83,11 @@ const Upgrade = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const [billing, setBilling] = useState<BillingInterval>("monthly");
-  const [autoRenew, setAutoRenew] = useState(true);
+  const [autoRenew, setAutoRenew] = useState<Record<string, boolean>>({
+    basic: true,
+    pro: true,
+    premium: true,
+  });
   const [subscription, setSubscription] = useState<any>(null);
   const [loadingSub, setLoadingSub] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
