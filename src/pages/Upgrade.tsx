@@ -9,15 +9,15 @@ import { toast } from "sonner";
 
 const STRIPE_TIERS = {
   basic: {
-    monthly: { price_id: "price_1TFIwJFzAtsPH5R3RhxdXu4x", product_id: "prod_UDkRiQIF7jkLox" },
+    monthly: { price_id: "price_1TMLOwFzAtsPH5R3K8FAQb5E", product_id: "prod_UL1Rk8P5lHSnch" },
     yearly: { price_id: "price_1TM0EsFzAtsPH5R3aJ15WyOV", product_id: "prod_UKfainsnYA0Wje" },
   },
   pro: {
-    monthly: { price_id: "price_1TFIweFzAtsPH5R3QnyjvwEr", product_id: "prod_UDkRYKc5egAIwL" },
+    monthly: { price_id: "price_1TMLQfFzAtsPH5R3cKWZiLcz", product_id: "prod_UL1Ts6JlQGhcob" },
     yearly: { price_id: "price_1TM0FaFzAtsPH5R3mFr1wQys", product_id: "prod_UKfaJZ3Lu2G3A6" },
   },
   premium: {
-    monthly: { price_id: "price_1TFIxKFzAtsPH5R3F9laDHeF", product_id: "prod_UDkSs9SHCpVohA" },
+    monthly: { price_id: "price_1TMXFAFzAtsPH5R3xIbKLJLr", product_id: "prod_ULDg7JsB1Gn7vQ" },
     yearly: { price_id: "price_1TM0HvFzAtsPH5R3NAztryR3", product_id: "prod_UKfd9y2V3aZ4zf" },
   },
 };
