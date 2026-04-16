@@ -83,7 +83,11 @@ const Upgrade = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const [billing, setBilling] = useState<BillingInterval>("monthly");
-  const [autoRenew, setAutoRenew] = useState(true);
+  const [autoRenew, setAutoRenew] = useState<Record<string, boolean>>({
+    basic: true,
+    pro: true,
+    premium: true,
+  });
   const [subscription, setSubscription] = useState<any>(null);
   const [loadingSub, setLoadingSub] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
@@ -111,7 +115,7 @@ const Upgrade = () => {
     try {
       const priceId = STRIPE_TIERS[planKey][billing].price_id;
       const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { priceId, autoRenew },
+        body: { priceId, autoRenew: autoRenew[planKey] },
       });
       if (error) throw error;
       if (data?.url) {
@@ -211,35 +215,12 @@ const Upgrade = () => {
             </button>
           </div>
 
-          {/* Auto-renewal toggle */}
-          <div className="flex items-center justify-center gap-3 mt-4">
-            <label htmlFor="auto-renew" className="text-sm text-muted-foreground cursor-pointer flex items-center gap-2">
-              <RefreshCw className="w-4 h-4" />
-              חידוש אוטומטי
-            </label>
-            <Switch
-              id="auto-renew"
-              checked={autoRenew}
-              onCheckedChange={setAutoRenew}
-            />
-            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-              autoRenew
-                ? "bg-green-400/10 text-green-400"
-                : "bg-muted text-muted-foreground"
-            }`}>
-              {autoRenew ? "פעיל" : "כבוי"}
-            </span>
-          </div>
-          {!autoRenew && (
-            <p className="text-xs text-muted-foreground mt-2 text-center">
-              המנוי יסתיים בסוף התקופה ולא יחודש אוטומטית
-            </p>
-          )}
         </motion.div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
           {plans.map((plan, i) => {
             const pricing = plan[billing];
+            const planAutoRenew = autoRenew[plan.key];
             return (
               <motion.div
                 key={plan.key}
@@ -294,6 +275,27 @@ const Upgrade = () => {
                     </li>
                   ))}
                 </ul>
+
+                <div className="flex items-center justify-between mb-4 px-1">
+                  <label htmlFor={`auto-renew-${plan.key}`} className="text-xs text-muted-foreground cursor-pointer flex items-center gap-1.5">
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    חידוש אוטומטי
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      id={`auto-renew-${plan.key}`}
+                      checked={planAutoRenew}
+                      onCheckedChange={(checked) => setAutoRenew(prev => ({ ...prev, [plan.key]: checked }))}
+                    />
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                      planAutoRenew
+                        ? "bg-green-400/10 text-green-400"
+                        : "bg-muted text-muted-foreground"
+                    }`}>
+                      {planAutoRenew ? "פעיל" : "כבוי"}
+                    </span>
+                  </div>
+                </div>
 
                 <Button
                   onClick={() => handleUpgrade(plan.key)}
