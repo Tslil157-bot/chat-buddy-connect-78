@@ -276,6 +276,27 @@ const Upgrade = () => {
                   ))}
                 </ul>
 
+                <div className="flex items-center justify-between mb-4 px-1">
+                  <label htmlFor={`auto-renew-${plan.key}`} className="text-xs text-muted-foreground cursor-pointer flex items-center gap-1.5">
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    חידוש אוטומטי
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      id={`auto-renew-${plan.key}`}
+                      checked={planAutoRenew}
+                      onCheckedChange={(checked) => setAutoRenew(prev => ({ ...prev, [plan.key]: checked }))}
+                    />
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                      planAutoRenew
+                        ? "bg-green-400/10 text-green-400"
+                        : "bg-muted text-muted-foreground"
+                    }`}>
+                      {planAutoRenew ? "פעיל" : "כבוי"}
+                    </span>
+                  </div>
+                </div>
+
                 <Button
                   onClick={() => handleUpgrade(plan.key)}
                   disabled={(isActive && subscription?.plan === plan.key) || checkoutLoading === plan.key}
