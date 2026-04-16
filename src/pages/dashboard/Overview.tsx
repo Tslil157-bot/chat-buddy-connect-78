@@ -146,6 +146,27 @@ const Overview = () => {
       .sort((a, b) => b.value - a.value);
   }, [leads, businesses]);
 
+  // Chat usage stats per business (admin)
+  const chatUsageStats = useMemo(() => {
+    if (!isAdmin) return [];
+    const bizMap = Object.fromEntries(businesses.map(b => [b.id, b.name]));
+    const stats: Record<string, { name: string; totalConversations: number; totalMessages: number; userMessages: number; botMessages: number }> = {};
+    leads.forEach(l => {
+      const bizName = bizMap[l.business_id] || "אחר";
+      if (!stats[l.business_id]) {
+        stats[l.business_id] = { name: bizName, totalConversations: 0, totalMessages: 0, userMessages: 0, botMessages: 0 };
+      }
+      stats[l.business_id].totalConversations++;
+      const history = Array.isArray(l.chat_history) ? l.chat_history : [];
+      history.forEach((msg: any) => {
+        stats[l.business_id].totalMessages++;
+        if (msg.sender === "user") stats[l.business_id].userMessages++;
+        else stats[l.business_id].botMessages++;
+      });
+    });
+    return Object.values(stats).sort((a, b) => b.totalMessages - a.totalMessages);
+  }, [leads, businesses, isAdmin]);
+
   const activeCount = businesses.filter(b => b.is_active).length;
   const hasLeads = leads.length > 0;
 
