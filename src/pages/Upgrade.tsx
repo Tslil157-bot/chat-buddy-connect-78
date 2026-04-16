@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
-import { Check, Sparkles, Zap, Crown, CreditCard, ArrowRight, Loader2 } from "lucide-react";
+import { Check, Sparkles, Zap, Crown, CreditCard, ArrowRight, Loader2, RefreshCw } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -82,6 +83,7 @@ const Upgrade = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const [billing, setBilling] = useState<BillingInterval>("monthly");
+  const [autoRenew, setAutoRenew] = useState(true);
   const [subscription, setSubscription] = useState<any>(null);
   const [loadingSub, setLoadingSub] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
@@ -109,7 +111,7 @@ const Upgrade = () => {
     try {
       const priceId = STRIPE_TIERS[planKey][billing].price_id;
       const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { priceId },
+        body: { priceId, autoRenew },
       });
       if (error) throw error;
       if (data?.url) {
