@@ -476,7 +476,7 @@ const Index = () => {
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl gradient-cta text-primary-foreground font-bold text-base shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300"
           >
             <Sparkles className="w-5 h-5" />
-            התחל חינם ל-30 יום
+            הצטרפ/י חינם – 50 ראשונים בלבד
           </a>
         </motion.div>
       </section>
