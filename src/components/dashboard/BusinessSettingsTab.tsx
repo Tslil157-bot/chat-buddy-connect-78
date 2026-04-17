@@ -89,6 +89,50 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
   const [chatDisplayMode, setChatDisplayMode] = useState((business as any).chat_display_mode || "exit_intent");
   const [interviewOpen, setInterviewOpen] = useState(false);
   const [knowledgeEditMode, setKnowledgeEditMode] = useState(false);
+  const [generatingAvatar, setGeneratingAvatar] = useState(false);
+
+  const handleGenerateAiAvatar = async () => {
+    if (!logoFile && !logoPreview) {
+      toast({ title: "העלה תמונה קודם", variant: "destructive" });
+      return;
+    }
+    setGeneratingAvatar(true);
+    try {
+      // Ensure we have a public URL: if user just picked a local file, upload it first
+      let sourceUrl = logoPreview;
+      if (logoFile) {
+        const ext = logoFile.name.split(".").pop() || "png";
+        const path = `${business.owner_id}/source-${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("logos").upload(path, logoFile);
+        if (upErr) throw upErr;
+        const { data: { publicUrl } } = supabase.storage.from("logos").getPublicUrl(path);
+        sourceUrl = publicUrl;
+      }
+      if (!sourceUrl) throw new Error("missing image");
+
+      const { data, error } = await supabase.functions.invoke("generate-avatar-from-photo", {
+        body: { imageUrl: sourceUrl, style: "3d" },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      const blob = await (await fetch(data.imageDataUrl)).blob();
+      const file = new File([blob], "ai-avatar.png", { type: blob.type || "image/png" });
+      const path = `${business.owner_id}/ai-${Date.now()}.png`;
+      const { error: upErr2 } = await supabase.storage.from("logos").upload(path, file);
+      if (upErr2) throw upErr2;
+      const { data: { publicUrl } } = supabase.storage.from("logos").getPublicUrl(path);
+
+      setLogoPreview(publicUrl);
+      setLogoFile(null);
+      setAvatarDisplayMode("logo");
+      toast({ title: "האווטר נוצר! ✨", description: "לחץ 'שמור הגדרות' לשמירה" });
+    } catch (err: any) {
+      toast({ title: "שגיאה ביצירת אווטר", description: err.message, variant: "destructive" });
+    } finally {
+      setGeneratingAvatar(false);
+    }
+  };
 
   // Auto-open interview for new customers (empty ai_context)
   const [autoInterviewTriggered, setAutoInterviewTriggered] = useState(false);
@@ -373,6 +417,34 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
               <span className="text-[10px] text-primary font-bold">✓ אווטאר פעיל</span>
             )}
           </button>
+        </div>
+
+        {/* AI avatar from photo */}
+        <div className="mt-4 pt-4 border-t border-border">
+          <div className="flex items-center gap-2 mb-1">
+            <Sparkles className="w-4 h-4 text-primary" />
+            <span className="text-sm font-bold">או — צור אווטר מתמונה שלך 🎨</span>
+          </div>
+          <p className="text-xs text-muted-foreground mb-3">
+            העלה תמונה רגילה ואנחנו נהפוך אותה לאווטר מצויר ומקצועי בעזרת AI
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleGenerateAiAvatar}
+            disabled={generatingAvatar || (!logoFile && !logoPreview)}
+            className="gap-2"
+          >
+            {generatingAvatar ? (
+              <><Loader2 className="w-4 h-4 animate-spin" /> יוצר אווטר...</>
+            ) : (
+              <><Sparkles className="w-4 h-4" /> הפוך תמונה לאווטר AI</>
+            )}
+          </Button>
+          {!logoFile && !logoPreview && (
+            <p className="text-[11px] text-muted-foreground mt-2">העלה תמונה דרך "העלה לוגו" למעלה ואז לחץ על הכפתור</p>
+          )}
         </div>
       </div>
 
