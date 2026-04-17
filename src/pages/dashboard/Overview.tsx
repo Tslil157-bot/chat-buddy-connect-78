@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { Building2, Users, TrendingUp, MessageCircle, BarChart3, CheckCircle2, AlertTriangle, Code, Crown, Zap, Sparkles } from "lucide-react";
+import { Building2, Users, TrendingUp, MessageCircle, BarChart3, CheckCircle2, AlertTriangle, Code, Crown, Zap, Sparkles, Rocket } from "lucide-react";
 import { Link } from "react-router-dom";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import { format, subDays, startOfDay, parseISO } from "date-fns";
