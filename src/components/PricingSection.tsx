@@ -15,11 +15,11 @@ const PricingSection = () => {
         transition={{ duration: 0.6 }}
       >
         <h2 className="text-3xl sm:text-5xl font-black mb-4 font-display">
-          <span className="text-foreground">התחל </span>
-          <span className="text-gradient">בחינם</span>
+          <span className="text-foreground">מבצע </span>
+          <span className="text-gradient">השקה</span>
         </h2>
         <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-          30 יום ניסיון חינם – ללא צורך בכרטיס אשראי
+          גישה חינמית ל-50 הלקוחות הראשונים במהלך תקופת ההשקה 🚀
         </p>
       </motion.div>
 
@@ -33,7 +33,7 @@ const PricingSection = () => {
         <div className="flex flex-wrap items-center justify-center gap-6 mb-8 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <Clock className="w-5 h-5 text-primary" />
-            <span>30 יום חינם</span>
+            <span>50 לקוחות ראשונים</span>
           </div>
           <div className="flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-primary" />
@@ -46,8 +46,8 @@ const PricingSection = () => {
         </div>
 
         <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-          קבל גישה מלאה לכל הכלים – צ׳אט בוט מותאם, מעבר ל-WhatsApp, דוחות לידים ועוד. 
-          בסוף תקופת הניסיון תוכל לבחור את החבילה המתאימה לך.
+          לרגל ההשקה – 50 הלקוחות הראשונים מקבלים גישה חינמית מלאה לכל הכלים: צ׳אט בוט מותאם, מעבר ל-WhatsApp, דוחות לידים ועוד.
+          הצטרפ/י עכשיו לפני שייגמרו המקומות!
         </p>
 
         <button
@@ -55,7 +55,7 @@ const PricingSection = () => {
           className="gradient-cta text-primary-foreground px-10 py-4 rounded-xl font-bold text-lg shadow-float hover:shadow-glow hover:scale-[1.02] transition-all duration-300 flex items-center gap-3 justify-center mx-auto"
         >
           <Rocket className="w-5 h-5" />
-          התחל חינם ל-30 יום
+          הצטרפ/י לתקופת ההשקה
         </button>
       </motion.div>
 
