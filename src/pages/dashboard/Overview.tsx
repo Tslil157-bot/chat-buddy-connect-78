@@ -218,6 +218,82 @@ const Overview = () => {
         ))}
       </div>
 
+      {/* Admin: Launch promo tracker - first 50 signups */}
+      {!loading && isAdmin && (
+        (() => {
+          const LAUNCH_LIMIT = 50;
+          const signups = allSubs.length;
+          const remaining = Math.max(0, LAUNCH_LIMIT - signups);
+          const percent = Math.min(100, Math.round((signups / LAUNCH_LIMIT) * 100));
+          const isFull = signups >= LAUNCH_LIMIT;
+          const isCritical = signups >= LAUNCH_LIMIT * 0.9;
+          const isWarning = signups >= LAUNCH_LIMIT * 0.7;
+
+          return (
+            <div className={`relative rounded-xl border p-5 overflow-hidden ${
+              isFull
+                ? "border-destructive/50 bg-destructive/10"
+                : isCritical
+                  ? "border-amber-500/50 bg-amber-500/10"
+                  : "border-primary/30 bg-card"
+            }`}>
+              <div className="absolute inset-0 gradient-hero opacity-20 pointer-events-none" />
+              <div className="relative flex items-start justify-between gap-4 mb-4 flex-wrap">
+                <div className="flex items-center gap-3">
+                  <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${
+                    isFull ? "bg-destructive" : "gradient-cta"
+                  }`}>
+                    <Rocket className="w-5 h-5 text-primary-foreground" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-foreground flex items-center gap-2">
+                      מבצע השקה – 50 ראשונים
+                      {isFull && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground font-bold">
+                          הסתיים!
+                        </span>
+                      )}
+                      {!isFull && isCritical && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500 text-white font-bold animate-pulse">
+                          ⚠️ כמעט מלא
+                        </span>
+                      )}
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {isFull
+                        ? "המכסה התמלאה – שקלי לסגור הרשמות חדשות או להאריך את המבצע"
+                        : isCritical
+                          ? `נותרו רק ${remaining} מקומות! זמן להחליט על המשך`
+                          : isWarning
+                            ? `נותרו ${remaining} מקומות מתוך ${LAUNCH_LIMIT}`
+                            : `${remaining} מקומות זמינים מתוך ${LAUNCH_LIMIT}`}
+                    </p>
+                  </div>
+                </div>
+                <div className="text-left">
+                  <div className="text-3xl font-black text-foreground font-display">
+                    {signups}<span className="text-lg text-muted-foreground">/{LAUNCH_LIMIT}</span>
+                  </div>
+                  <div className="text-xs text-muted-foreground">נרשמו</div>
+                </div>
+              </div>
+              <div className="relative w-full h-3 rounded-full bg-secondary overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-700 ${
+                    isFull ? "bg-destructive" : isCritical ? "bg-amber-500" : "gradient-cta"
+                  }`}
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+              <div className="relative mt-2 flex justify-between text-xs text-muted-foreground">
+                <span>{percent}% תפוסה</span>
+                <span>{remaining > 0 ? `${remaining} נותרו` : "אין מקומות פנויים"}</span>
+              </div>
+            </div>
+          );
+        })()
+      )}
+
       {/* Admin: per-business subscription cards */}
       {!loading && isAdmin && allSubs.length > 0 && (
         <div className="space-y-3">
