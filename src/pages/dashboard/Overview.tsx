@@ -247,7 +247,7 @@ const Overview = () => {
                   </div>
                   <div>
                     <h3 className="font-bold text-foreground flex items-center gap-2">
-                      מבצע השקה – 50 ראשונים
+                      מבצע השקה – 50 משתמשים ראשונים
                       {isFull && (
                         <span className="text-xs px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground font-bold">
                           הסתיים!
