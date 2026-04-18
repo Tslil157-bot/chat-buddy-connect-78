@@ -1,4 +1,4 @@
-import { LayoutDashboard, Building2, BarChart3, Code, Settings, LogOut, Users, Tags, CreditCard, Crown, GraduationCap } from "lucide-react";
+import { LayoutDashboard, Building2, BarChart3, Code, Settings, LogOut, Users, Tags, CreditCard, Crown, GraduationCap, Mail } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -22,6 +22,7 @@ const adminItems = [
   { title: "משתמשים", url: "/dashboard/users", icon: Users },
   { title: "קטגוריות", url: "/dashboard/categories", icon: Tags },
   { title: "מנויים", url: "/dashboard/subscriptions", icon: CreditCard },
+  { title: "יומן מיילים", url: "/dashboard/email-log", icon: Mail },
   { title: "הגדרות", url: "/dashboard/settings", icon: Settings },
 ];
 
