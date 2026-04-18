@@ -47,6 +47,7 @@ const Overview = () => {
     status: string;
     trial_end_date: string;
     customer_name: string;
+    customer_email?: string;
   }[]>([]);
   const [leadsPerBiz, setLeadsPerBiz] = useState<Record<string, number>>({});
 
@@ -91,7 +92,7 @@ const Overview = () => {
         // Admin: fetch all subscriptions
         const { data: allSubData } = await supabase
           .from("subscriptions")
-          .select("business_id, plan, status, trial_end_date, customer_name");
+          .select("business_id, plan, status, trial_end_date, customer_name, customer_email");
         setAllSubs(allSubData || []);
 
         // Monthly leads per business
@@ -218,77 +219,89 @@ const Overview = () => {
         ))}
       </div>
 
-      {/* Admin: Launch promo tracker - first 50 signups */}
+      {/* Admin: Trial status tracker - 30 day free trials */}
       {!loading && isAdmin && (
         (() => {
-          const LAUNCH_LIMIT = 50;
-          const signups = allSubs.length;
-          const remaining = Math.max(0, LAUNCH_LIMIT - signups);
-          const percent = Math.min(100, Math.round((signups / LAUNCH_LIMIT) * 100));
-          const isFull = signups >= LAUNCH_LIMIT;
-          const isCritical = signups >= LAUNCH_LIMIT * 0.9;
-          const isWarning = signups >= LAUNCH_LIMIT * 0.7;
+          const now = Date.now();
+          const DAY_MS = 24 * 60 * 60 * 1000;
+          const trialSubs = allSubs.filter(s => s.status === "trial");
+          const expiredSubs = allSubs.filter(s => {
+            const end = new Date(s.trial_end_date).getTime();
+            return s.status === "expired" || (s.status === "trial" && end < now);
+          });
+          const endingSoon = trialSubs
+            .map(s => ({ ...s, daysLeft: Math.ceil((new Date(s.trial_end_date).getTime() - now) / DAY_MS) }))
+            .filter(s => s.daysLeft >= 0 && s.daysLeft <= 7)
+            .sort((a, b) => a.daysLeft - b.daysLeft);
 
           return (
-            <div className={`relative rounded-xl border p-5 overflow-hidden ${
-              isFull
-                ? "border-destructive/50 bg-destructive/10"
-                : isCritical
-                  ? "border-amber-500/50 bg-amber-500/10"
-                  : "border-primary/30 bg-card"
-            }`}>
-              <div className="absolute inset-0 gradient-hero opacity-20 pointer-events-none" />
+            <div className="rounded-xl border border-primary/30 bg-card p-5 overflow-hidden relative">
+              <div className="absolute inset-0 gradient-hero opacity-10 pointer-events-none" />
               <div className="relative flex items-start justify-between gap-4 mb-4 flex-wrap">
                 <div className="flex items-center gap-3">
-                  <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${
-                    isFull ? "bg-destructive" : "gradient-cta"
-                  }`}>
+                  <div className="w-11 h-11 rounded-xl gradient-cta flex items-center justify-center">
                     <Rocket className="w-5 h-5 text-primary-foreground" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-foreground flex items-center gap-2">
-                      מבצע השקה – 50 משתמשים ראשונים
-                      {isFull && (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground font-bold">
-                          הסתיים!
-                        </span>
-                      )}
-                      {!isFull && isCritical && (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500 text-white font-bold animate-pulse">
-                          ⚠️ כמעט מלא
-                        </span>
-                      )}
-                    </h3>
+                    <h3 className="font-bold text-foreground">מבצע השקה – 30 יום חינם</h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {isFull
-                        ? "המכסה התמלאה – שקלי לסגור הרשמות חדשות או להאריך את המבצע"
-                        : isCritical
-                          ? `נותרו רק ${remaining} מקומות! זמן להחליט על המשך`
-                          : isWarning
-                            ? `נותרו ${remaining} מקומות מתוך ${LAUNCH_LIMIT}`
-                            : `${remaining} מקומות זמינים מתוך ${LAUNCH_LIMIT}`}
+                      מעקב אחרי לקוחות שסיימו או עומדים לסיים את תקופת הניסיון
                     </p>
                   </div>
                 </div>
-                <div className="text-left">
-                  <div className="text-3xl font-black text-foreground font-display">
-                    {signups}<span className="text-lg text-muted-foreground">/{LAUNCH_LIMIT}</span>
+                <div className="flex gap-3 text-center">
+                  <div>
+                    <div className="text-2xl font-black text-foreground font-display">{trialSubs.length}</div>
+                    <div className="text-xs text-muted-foreground">בניסיון</div>
                   </div>
-                  <div className="text-xs text-muted-foreground">נרשמו</div>
+                  <div>
+                    <div className="text-2xl font-black text-amber-500 font-display">{endingSoon.length}</div>
+                    <div className="text-xs text-muted-foreground">מסתיים בקרוב</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-black text-destructive font-display">{expiredSubs.length}</div>
+                    <div className="text-xs text-muted-foreground">פג תוקף</div>
+                  </div>
                 </div>
               </div>
-              <div className="relative w-full h-3 rounded-full bg-secondary overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-700 ${
-                    isFull ? "bg-destructive" : isCritical ? "bg-amber-500" : "gradient-cta"
-                  }`}
-                  style={{ width: `${percent}%` }}
-                />
-              </div>
-              <div className="relative mt-2 flex justify-between text-xs text-muted-foreground">
-                <span>{percent}% תפוסה</span>
-                <span>{remaining > 0 ? `${remaining} נותרו` : "אין מקומות פנויים"}</span>
-              </div>
+
+              {(endingSoon.length > 0 || expiredSubs.length > 0) && (
+                <div className="relative space-y-2 mt-3">
+                  {endingSoon.slice(0, 5).map((s, i) => (
+                    <div key={`soon-${i}`} className="flex items-center justify-between gap-3 p-2 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                      <div className="text-sm">
+                        <span className="font-medium text-foreground">{s.customer_name || s.customer_email}</span>
+                        {s.customer_email && <span className="text-xs text-muted-foreground mr-2">{s.customer_email}</span>}
+                      </div>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500 text-white font-bold whitespace-nowrap">
+                        {s.daysLeft === 0 ? "מסתיים היום" : `${s.daysLeft} ימים נותרו`}
+                      </span>
+                    </div>
+                  ))}
+                  {expiredSubs.slice(0, 5).map((s, i) => (
+                    <div key={`exp-${i}`} className="flex items-center justify-between gap-3 p-2 rounded-lg bg-destructive/10 border border-destructive/30">
+                      <div className="text-sm">
+                        <span className="font-medium text-foreground">{s.customer_name || s.customer_email}</span>
+                        {s.customer_email && <span className="text-xs text-muted-foreground mr-2">{s.customer_email}</span>}
+                      </div>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-destructive text-destructive-foreground font-bold whitespace-nowrap">
+                        סיים 30 יום
+                      </span>
+                    </div>
+                  ))}
+                  {(endingSoon.length > 5 || expiredSubs.length > 5) && (
+                    <Link to="/dashboard/subscriptions" className="block text-center text-xs text-primary hover:underline pt-1">
+                      צפי בכל הרשימה במנויים →
+                    </Link>
+                  )}
+                </div>
+              )}
+
+              {endingSoon.length === 0 && expiredSubs.length === 0 && (
+                <p className="relative text-sm text-muted-foreground text-center py-2">
+                  אין כרגע ניסיונות שעומדים להסתיים או שפג תוקפם 🎉
+                </p>
+              )}
             </div>
           );
         })()
