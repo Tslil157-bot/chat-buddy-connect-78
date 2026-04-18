@@ -19,7 +19,7 @@ const PricingSection = () => {
           <span className="text-gradient">השקה</span>
         </h2>
         <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-          גישה חינמית ל-50 המשתמשים הראשונים במהלך תקופת ההשקה 🚀
+          30 יום גישה חינמית מלאה לכל הכלים 🚀
         </p>
       </motion.div>
 
@@ -33,7 +33,7 @@ const PricingSection = () => {
         <div className="flex flex-wrap items-center justify-center gap-6 mb-8 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <Clock className="w-5 h-5 text-primary" />
-            <span>50 משתמשים ראשונים</span>
+            <span>30 יום חינם</span>
           </div>
           <div className="flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-primary" />
@@ -46,8 +46,8 @@ const PricingSection = () => {
         </div>
 
         <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-          לרגל ההשקה – 50 המשתמשים הראשונים מקבלים גישה חינמית מלאה לכל הכלים: צ׳אט בוט מותאם, מעבר ל-WhatsApp, דוחות לידים ועוד.
-          הצטרפ/י עכשיו לפני שייגמרו המקומות!
+          לרגל ההשקה – קבלי 30 יום גישה חינמית מלאה לכל הכלים: צ׳אט בוט מותאם, מעבר ל-WhatsApp, דוחות לידים ועוד.
+          הצטרפ/י עכשיו והתחל/י לייצר לידים תוך דקות!
         </p>
 
         <button
@@ -55,7 +55,7 @@ const PricingSection = () => {
           className="gradient-cta text-primary-foreground px-10 py-4 rounded-xl font-bold text-lg shadow-float hover:shadow-glow hover:scale-[1.02] transition-all duration-300 flex items-center gap-3 justify-center mx-auto"
         >
           <Rocket className="w-5 h-5" />
-          הצטרפ/י לתקופת ההשקה
+          התחל/י 30 יום חינם
         </button>
       </motion.div>
 

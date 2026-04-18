@@ -191,7 +191,7 @@ const Index = () => {
               className="px-8 py-4 rounded-2xl gradient-cta text-primary-foreground font-bold text-lg shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300 flex items-center gap-2"
             >
               <Rocket className="w-5 h-5" />
-              הצטרפ/י חינם – 50 משתמשים ראשונים בלבד
+              התחל/י 30 יום חינם
             </a>
             <p className="text-xs text-muted-foreground mt-2 font-medium">מבצע השקה • ללא כרטיס אשראי • הפעלה תוך 2 דקות</p>
           </div>
@@ -476,7 +476,7 @@ const Index = () => {
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl gradient-cta text-primary-foreground font-bold text-base shadow-float hover:shadow-glow hover:scale-[1.03] transition-all duration-300"
           >
             <Sparkles className="w-5 h-5" />
-            הצטרפ/י חינם – 50 משתמשים ראשונים בלבד
+            התחל/י 30 יום חינם
           </a>
         </motion.div>
       </section>
