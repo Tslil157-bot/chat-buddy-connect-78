@@ -42,6 +42,9 @@ serve(async (req) => {
       customer_email: customerId ? undefined : user.email,
       line_items: [{ price: priceId, quantity: 1 }],
       mode: "subscription",
+      // שיטות תשלום: כרטיסי אשראי + PayPal + Apple Pay/Google Pay (אוטומטי דרך card)
+      // PayPal דורש הפעלה חד-פעמית בלוח Stripe → Settings → Payment methods
+      payment_method_types: ["card", "paypal"],
       success_url: `${req.headers.get("origin")}/upgrade?success=true`,
       cancel_url: `${req.headers.get("origin")}/upgrade?canceled=true`,
     };
