@@ -30,7 +30,7 @@ const plans = [
     key: "basic" as const,
     name: "בסיסי",
     monthly: { price: "500", discountedPrice: "100", discount: "80%" },
-    yearly: { price: "6,000", discountedPrice: "4,800", discount: "20%", perMonth: "500" },
+    yearly: { price: "6,000", discountedPrice: "4,800", discount: "20%", perMonth: "400" },
     icon: Zap,
     popular: false,
     features: [
