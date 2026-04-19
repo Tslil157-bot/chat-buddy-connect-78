@@ -322,8 +322,27 @@ const Upgrade = () => {
           })}
         </div>
 
-        <div className="text-center mt-10">
-          <p className="text-sm text-muted-foreground">
+        {/* Payment methods */}
+        <div className="mt-10 flex flex-col items-center gap-3">
+          <p className="text-xs text-muted-foreground font-medium">תשלום מאובטח באמצעות</p>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            {[
+              { name: "Visa", bg: "bg-white", text: "text-[#1A1F71]", label: "VISA" },
+              { name: "Mastercard", bg: "bg-white", text: "text-[#EB001B]", label: "Mastercard" },
+              { name: "PayPal", bg: "bg-white", text: "text-[#003087]", label: "PayPal" },
+              { name: "Apple Pay", bg: "bg-black", text: "text-white", label: " Pay" },
+              { name: "Google Pay", bg: "bg-white", text: "text-foreground", label: "G Pay" },
+            ].map((m) => (
+              <div
+                key={m.name}
+                title={m.name}
+                className={`${m.bg} ${m.text} h-9 px-3 rounded-md flex items-center justify-center text-xs font-black tracking-tight border border-border/50 shadow-sm`}
+              >
+                {m.label}
+              </div>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground mt-4">
             לשאלות ותמיכה: <a href="mailto:support@chat.nxtpro-ai.com" className="text-primary hover:underline">support@chat.nxtpro-ai.com</a>
           </p>
         </div>
