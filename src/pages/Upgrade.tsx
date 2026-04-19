@@ -46,7 +46,7 @@ const plans = [
     key: "pro" as const,
     name: "מתקדם",
     monthly: { price: "700", discountedPrice: "350", discount: "50%" },
-    yearly: { price: "8,400", discountedPrice: "4,200", discount: "50%", perMonth: "350" },
+    yearly: { price: "8,400", discountedPrice: "3,360", discount: "60%", perMonth: "280" },
     icon: Sparkles,
     popular: true,
     features: [
