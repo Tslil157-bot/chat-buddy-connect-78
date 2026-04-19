@@ -63,7 +63,7 @@ const plans = [
     key: "premium" as const,
     name: "פרימיום",
     monthly: { price: "1,000", discountedPrice: "700", discount: "30%" },
-    yearly: { price: "12,000", discountedPrice: "8,400", discount: "30%", perMonth: "700" },
+    yearly: { price: "12,000", discountedPrice: "6,720", discount: "44%", perMonth: "560" },
     icon: Crown,
     popular: false,
     features: [
