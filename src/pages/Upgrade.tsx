@@ -30,7 +30,7 @@ const plans = [
     key: "basic" as const,
     name: "בסיסי",
     monthly: { price: "500", discountedPrice: "100", discount: "80%" },
-    yearly: { price: "6,000", discountedPrice: "960", discount: "84%", perMonth: "80" },
+    yearly: { price: "6,000", discountedPrice: "1,200", discount: "80%", perMonth: "100" },
     icon: Zap,
     popular: false,
     features: [
@@ -46,7 +46,7 @@ const plans = [
     key: "pro" as const,
     name: "מתקדם",
     monthly: { price: "700", discountedPrice: "350", discount: "50%" },
-    yearly: { price: "8,400", discountedPrice: "3,360", discount: "60%", perMonth: "280" },
+    yearly: { price: "8,400", discountedPrice: "4,200", discount: "50%", perMonth: "350" },
     icon: Sparkles,
     popular: true,
     features: [
@@ -63,7 +63,7 @@ const plans = [
     key: "premium" as const,
     name: "פרימיום",
     monthly: { price: "1,000", discountedPrice: "700", discount: "30%" },
-    yearly: { price: "12,000", discountedPrice: "6,720", discount: "44%", perMonth: "560" },
+    yearly: { price: "12,000", discountedPrice: "8,400", discount: "30%", perMonth: "700" },
     icon: Crown,
     popular: false,
     features: [
@@ -259,7 +259,7 @@ const Upgrade = () => {
                   )}
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full">
-                      {pricing.discount} הנחה{billing === "monthly" ? " ל-3 חודשים!" : " בתשלום שנתי!"}
+                      {pricing.discount} הנחה{billing === "monthly" ? " ל-3 חודשים!" : " קבוע לכל השנה!"}
                     </span>
                   </div>
                   {billing === "monthly" && (
