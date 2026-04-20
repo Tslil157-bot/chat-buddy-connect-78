@@ -259,7 +259,7 @@ const Upgrade = () => {
                   )}
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full">
-                      {pricing.discount} הנחה{billing === "monthly" ? " ל-3 חודשים!" : " בתשלום שנתי!"}
+                      {pricing.discount} הנחה{billing === "monthly" ? " ל-3 חודשים!" : " קבוע לכל השנה!"}
                     </span>
                   </div>
                   {billing === "monthly" && (
