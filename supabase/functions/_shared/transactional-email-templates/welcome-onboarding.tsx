@@ -301,3 +301,37 @@ const footerBrand: React.CSSProperties = {
   textAlign: 'center',
   margin: '0',
 }
+
+const feedbackBox: React.CSSProperties = {
+  backgroundColor: '#fdf4ff',
+  border: '1px solid #f0abfc',
+  borderRadius: '12px',
+  padding: '18px 20px',
+  textAlign: 'center',
+  margin: '8px 0',
+}
+
+const feedbackTitle: React.CSSProperties = {
+  fontSize: '16px',
+  fontWeight: '700',
+  color: '#86198f',
+  margin: '0 0 6px',
+}
+
+const feedbackText: React.CSSProperties = {
+  fontSize: '13px',
+  color: '#6b7280',
+  lineHeight: '1.5',
+  margin: '0',
+}
+
+const feedbackLink: React.CSSProperties = {
+  display: 'inline-block',
+  backgroundColor: '#a21caf',
+  color: '#ffffff',
+  padding: '10px 22px',
+  borderRadius: '8px',
+  fontSize: '14px',
+  fontWeight: '700',
+  textDecoration: 'none',
+}
