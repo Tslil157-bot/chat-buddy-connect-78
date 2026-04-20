@@ -221,6 +221,42 @@ export type Database = {
         }
         Relationships: []
       }
+      feedback_responses: {
+        Row: {
+          comments: string | null
+          created_at: string
+          ease_of_use_rating: number | null
+          email: string | null
+          id: string
+          overall_rating: number
+          recommend_rating: number | null
+          source: string | null
+          user_id: string | null
+        }
+        Insert: {
+          comments?: string | null
+          created_at?: string
+          ease_of_use_rating?: number | null
+          email?: string | null
+          id?: string
+          overall_rating: number
+          recommend_rating?: number | null
+          source?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          comments?: string | null
+          created_at?: string
+          ease_of_use_rating?: number | null
+          email?: string | null
+          id?: string
+          overall_rating?: number
+          recommend_rating?: number | null
+          source?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       leads: {
         Row: {
           business_id: string
