@@ -6,6 +6,7 @@ import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = "NxtChat"
 const DASHBOARD_URL = "https://chat-buddy-connect-78.lovable.app/auth"
+const FEEDBACK_URL = "https://chat-buddy-connect-78.lovable.app/feedback?source=welcome_email"
 
 interface WelcomeOnboardingProps {
   customerName?: string
@@ -106,6 +107,21 @@ const WelcomeOnboardingEmail = ({
           <Button style={ctaButton} href={dashboardUrl}>
             כניסה לדשבורד →
           </Button>
+        </Section>
+
+        <Hr style={divider} />
+
+        {/* Feedback Survey */}
+        <Section style={feedbackBox}>
+          <Text style={feedbackTitle}>💬 איך החוויה שלך עד כה?</Text>
+          <Text style={feedbackText}>
+            המשוב שלך חשוב לנו ועוזר לנו להשתפר. ייקח לך פחות מדקה.
+          </Text>
+          <Text style={{ textAlign: 'center', margin: '12px 0 0' }}>
+            <a href={FEEDBACK_URL} style={feedbackLink}>
+              ספר/י לנו מה חשבת →
+            </a>
+          </Text>
         </Section>
 
         <Hr style={divider} />
@@ -284,4 +300,38 @@ const footerBrand: React.CSSProperties = {
   color: '#d1d5db',
   textAlign: 'center',
   margin: '0',
+}
+
+const feedbackBox: React.CSSProperties = {
+  backgroundColor: '#fdf4ff',
+  border: '1px solid #f0abfc',
+  borderRadius: '12px',
+  padding: '18px 20px',
+  textAlign: 'center',
+  margin: '8px 0',
+}
+
+const feedbackTitle: React.CSSProperties = {
+  fontSize: '16px',
+  fontWeight: '700',
+  color: '#86198f',
+  margin: '0 0 6px',
+}
+
+const feedbackText: React.CSSProperties = {
+  fontSize: '13px',
+  color: '#6b7280',
+  lineHeight: '1.5',
+  margin: '0',
+}
+
+const feedbackLink: React.CSSProperties = {
+  display: 'inline-block',
+  backgroundColor: '#a21caf',
+  color: '#ffffff',
+  padding: '10px 22px',
+  borderRadius: '8px',
+  fontSize: '14px',
+  fontWeight: '700',
+  textDecoration: 'none',
 }

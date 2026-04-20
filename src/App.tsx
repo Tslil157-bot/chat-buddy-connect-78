@@ -27,6 +27,7 @@ import Terms from "./pages/Terms.tsx";
 import AccessibilityStatement from "./pages/AccessibilityStatement.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Tutorial from "./pages/Tutorial.tsx";
+import Feedback from "./pages/Feedback.tsx";
 
 const queryClient = new QueryClient();
 
@@ -67,6 +68,7 @@ const App = () => (
             <Route path="/terms" element={<Terms />} />
             <Route path="/accessibility" element={<AccessibilityStatement />} />
             <Route path="/tutorial" element={<Tutorial />} />
+            <Route path="/feedback" element={<Feedback />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
