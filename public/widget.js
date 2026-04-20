@@ -443,7 +443,30 @@
   function canShowExitIntent() {
     if (chatOpen) return false;
     if (!canReopenChat()) return false;
+    if (chatDisplayMode === 'always_on') return false;
     return true;
+  }
+
+  function applyDisplayMode() {
+    if (!canReopenChat()) {
+      btn.style.display = 'none';
+      return;
+    }
+    if (chatDisplayMode === 'always_on') {
+      // Persistent button always visible
+      btn.style.display = 'flex';
+    } else if (chatDisplayMode === 'smart') {
+      // Show button after short delay + enable exit intent triggers
+      btn.style.display = 'flex';
+      setTimeout(function() {
+        if (!chatOpen && !exitShown && canShowExitIntent()) {
+          showExitOverlay();
+        }
+      }, 15000);
+    } else {
+      // exit_intent: button hidden until triggered
+      btn.style.display = 'none';
+    }
   }
 
   function canReopenChat() {
