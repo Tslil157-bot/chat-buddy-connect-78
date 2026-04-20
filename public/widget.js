@@ -212,6 +212,7 @@
   var widgetDataReady = false;
   var chatReopenMode = 'every_visit';
   var chatReopenDelayMinutes = 0;
+  var chatDisplayMode = 'exit_intent';
   var STORAGE_KEY = 'chatflow_closed_' + businessId;
 
   var loadingPane = document.createElement('div');
