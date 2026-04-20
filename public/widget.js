@@ -212,6 +212,7 @@
   var widgetDataReady = false;
   var chatReopenMode = 'every_visit';
   var chatReopenDelayMinutes = 0;
+  var chatDisplayMode = 'exit_intent';
   var STORAGE_KEY = 'chatflow_closed_' + businessId;
 
   var loadingPane = document.createElement('div');
@@ -381,7 +382,7 @@
   document.body.appendChild(overlay);
 
   // ── Fetch business data from API ──
-  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active,promotions,business_type,avatar_variant,avatar_display_mode,chat_reopen_mode,chat_reopen_delay_minutes', {
+  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active,promotions,business_type,avatar_variant,avatar_display_mode,chat_reopen_mode,chat_reopen_delay_minutes,chat_display_mode', {
     headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
   })
   .then(function(res) { return res.json(); })
@@ -422,10 +423,13 @@
     widgetDataReady = true;
     chatReopenMode = biz.chat_reopen_mode || 'every_visit';
     chatReopenDelayMinutes = biz.chat_reopen_delay_minutes || 0;
+    chatDisplayMode = biz.chat_display_mode || 'exit_intent';
+    applyDisplayMode();
   })
   .catch(function() {
     applyColors();
     widgetDataReady = true;
+    applyDisplayMode();
   });
 
   // ── State ──
@@ -439,7 +443,30 @@
   function canShowExitIntent() {
     if (chatOpen) return false;
     if (!canReopenChat()) return false;
+    if (chatDisplayMode === 'always_on') return false;
     return true;
+  }
+
+  function applyDisplayMode() {
+    if (!canReopenChat()) {
+      btn.style.display = 'none';
+      return;
+    }
+    if (chatDisplayMode === 'always_on') {
+      // Persistent button always visible
+      btn.style.display = 'flex';
+    } else if (chatDisplayMode === 'smart') {
+      // Show button after short delay + enable exit intent triggers
+      btn.style.display = 'flex';
+      setTimeout(function() {
+        if (!chatOpen && !exitShown && canShowExitIntent()) {
+          showExitOverlay();
+        }
+      }, 15000);
+    } else {
+      // exit_intent: button hidden until triggered
+      btn.style.display = 'none';
+    }
   }
 
   function canReopenChat() {
@@ -496,7 +523,12 @@
     container.style.transform = 'translateY(20px)';
     setTimeout(function() { container.style.display = 'none'; }, 300);
     btn.innerHTML = chatSvg;
-    btn.style.display = 'none';
+    // Keep button visible for always_on/smart, hide for exit_intent
+    if (chatDisplayMode === 'always_on' || chatDisplayMode === 'smart') {
+      btn.style.display = 'flex';
+    } else {
+      btn.style.display = 'none';
+    }
   }
 
   function showExitOverlay() {
@@ -532,6 +564,7 @@
 
   btn.addEventListener('click', function() {
     if (chatOpen) closeChat();
+    else openChat();
   });
   function exitBtnHandler(entryPoint) {
     return function() {
