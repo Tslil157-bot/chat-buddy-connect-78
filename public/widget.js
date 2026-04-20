@@ -523,7 +523,12 @@
     container.style.transform = 'translateY(20px)';
     setTimeout(function() { container.style.display = 'none'; }, 300);
     btn.innerHTML = chatSvg;
-    btn.style.display = 'none';
+    // Keep button visible for always_on/smart, hide for exit_intent
+    if (chatDisplayMode === 'always_on' || chatDisplayMode === 'smart') {
+      btn.style.display = 'flex';
+    } else {
+      btn.style.display = 'none';
+    }
   }
 
   function showExitOverlay() {
