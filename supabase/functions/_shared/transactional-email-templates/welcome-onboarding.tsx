@@ -6,6 +6,7 @@ import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = "NxtChat"
 const DASHBOARD_URL = "https://chat-buddy-connect-78.lovable.app/auth"
+const FEEDBACK_URL = "https://chat-buddy-connect-78.lovable.app/feedback?source=welcome_email"
 
 interface WelcomeOnboardingProps {
   customerName?: string
@@ -106,6 +107,21 @@ const WelcomeOnboardingEmail = ({
           <Button style={ctaButton} href={dashboardUrl}>
             כניסה לדשבורד →
           </Button>
+        </Section>
+
+        <Hr style={divider} />
+
+        {/* Feedback Survey */}
+        <Section style={feedbackBox}>
+          <Text style={feedbackTitle}>💬 איך החוויה שלך עד כה?</Text>
+          <Text style={feedbackText}>
+            המשוב שלך חשוב לנו ועוזר לנו להשתפר. ייקח לך פחות מדקה.
+          </Text>
+          <Text style={{ textAlign: 'center', margin: '12px 0 0' }}>
+            <a href={FEEDBACK_URL} style={feedbackLink}>
+              ספר/י לנו מה חשבת →
+            </a>
+          </Text>
         </Section>
 
         <Hr style={divider} />
