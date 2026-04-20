@@ -423,10 +423,13 @@
     widgetDataReady = true;
     chatReopenMode = biz.chat_reopen_mode || 'every_visit';
     chatReopenDelayMinutes = biz.chat_reopen_delay_minutes || 0;
+    chatDisplayMode = biz.chat_display_mode || 'exit_intent';
+    applyDisplayMode();
   })
   .catch(function() {
     applyColors();
     widgetDataReady = true;
+    applyDisplayMode();
   });
 
   // ── State ──
