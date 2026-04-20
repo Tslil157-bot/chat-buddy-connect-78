@@ -564,6 +564,7 @@
 
   btn.addEventListener('click', function() {
     if (chatOpen) closeChat();
+    else openChat();
   });
   function exitBtnHandler(entryPoint) {
     return function() {
