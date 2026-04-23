@@ -18,6 +18,7 @@ interface BusinessInfo {
   id: string;
   name: string;
   is_active: boolean;
+  whatsapp_number?: string;
 }
 
 const CHART_COLORS = [
