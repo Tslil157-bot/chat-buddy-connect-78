@@ -206,6 +206,43 @@ const Overview = () => {
         <p className="text-muted-foreground">הנה סיכום המערכת שלך</p>
       </div>
 
+      {/* WhatsApp missing warning */}
+      {!loading && (() => {
+        const missingWhatsApp = businesses.filter(
+          (b) => b.is_active && (!b.whatsapp_number || b.whatsapp_number.trim() === "")
+        );
+        if (missingWhatsApp.length === 0) return null;
+        return (
+          <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 flex items-start gap-3">
+            <Phone className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-foreground mb-1">
+                חסר מספר WhatsApp ב-{missingWhatsApp.length} {missingWhatsApp.length === 1 ? "עסק" : "עסקים"}
+              </h3>
+              <p className="text-sm text-muted-foreground mb-2">
+                לידים מהצ'אט לא יישלחו לוואטסאפ עד שתוסיף מספר. ההתראות עדיין יישלחו במייל ול-CRM.
+              </p>
+              <div className="flex flex-wrap gap-2 mb-2">
+                {missingWhatsApp.slice(0, 5).map((b) => (
+                  <span key={b.id} className="text-xs bg-card border border-border rounded px-2 py-1 text-foreground">
+                    {b.name}
+                  </span>
+                ))}
+                {missingWhatsApp.length > 5 && (
+                  <span className="text-xs text-muted-foreground">+{missingWhatsApp.length - 5} נוספים</span>
+                )}
+              </div>
+              <Link
+                to={isAdmin ? "/dashboard/businesses" : `/dashboard/businesses/${missingWhatsApp[0].id}/edit`}
+                className="text-sm font-medium text-primary hover:underline"
+              >
+                {isAdmin ? "נהל עסקים →" : "הוסף מספר עכשיו →"}
+              </Link>
+            </div>
+          </div>
+        );
+      })()}
+
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {cards.map((card) => (
           <div key={card.label} className="bg-card rounded-xl border border-border p-5 hover:shadow-card-hover transition-shadow">
