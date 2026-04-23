@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { Building2, Users, TrendingUp, MessageCircle, BarChart3, CheckCircle2, AlertTriangle, Code, Crown, Zap, Sparkles, Rocket } from "lucide-react";
+import { Building2, Users, TrendingUp, MessageCircle, BarChart3, CheckCircle2, AlertTriangle, Code, Crown, Zap, Sparkles, Rocket, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import { format, subDays, startOfDay, parseISO } from "date-fns";
@@ -18,6 +18,7 @@ interface BusinessInfo {
   id: string;
   name: string;
   is_active: boolean;
+  whatsapp_number?: string;
 }
 
 const CHART_COLORS = [
@@ -63,7 +64,7 @@ const Overview = () => {
         .maybeSingle();
       setIsAdmin(!!roleData);
 
-      const { data: bizData } = await supabase.from("businesses").select("id, name, is_active");
+      const { data: bizData } = await supabase.from("businesses").select("id, name, is_active, whatsapp_number");
       const bizList = bizData || [];
       setBusinesses(bizList);
 
@@ -204,6 +205,43 @@ const Overview = () => {
         <h1 className="text-2xl font-bold text-foreground">שלום! 👋</h1>
         <p className="text-muted-foreground">הנה סיכום המערכת שלך</p>
       </div>
+
+      {/* WhatsApp missing warning */}
+      {!loading && (() => {
+        const missingWhatsApp = businesses.filter(
+          (b) => b.is_active && (!b.whatsapp_number || b.whatsapp_number.trim() === "")
+        );
+        if (missingWhatsApp.length === 0) return null;
+        return (
+          <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 flex items-start gap-3">
+            <Phone className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-foreground mb-1">
+                חסר מספר WhatsApp ב-{missingWhatsApp.length} {missingWhatsApp.length === 1 ? "עסק" : "עסקים"}
+              </h3>
+              <p className="text-sm text-muted-foreground mb-2">
+                לידים מהצ'אט לא יישלחו לוואטסאפ עד שתוסיף מספר. ההתראות עדיין יישלחו במייל ול-CRM.
+              </p>
+              <div className="flex flex-wrap gap-2 mb-2">
+                {missingWhatsApp.slice(0, 5).map((b) => (
+                  <span key={b.id} className="text-xs bg-card border border-border rounded px-2 py-1 text-foreground">
+                    {b.name}
+                  </span>
+                ))}
+                {missingWhatsApp.length > 5 && (
+                  <span className="text-xs text-muted-foreground">+{missingWhatsApp.length - 5} נוספים</span>
+                )}
+              </div>
+              <Link
+                to={isAdmin ? "/dashboard/businesses" : `/dashboard/businesses/${missingWhatsApp[0].id}/edit`}
+                className="text-sm font-medium text-primary hover:underline"
+              >
+                {isAdmin ? "נהל עסקים →" : "הוסף מספר עכשיו →"}
+              </Link>
+            </div>
+          </div>
+        );
+      })()}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {cards.map((card) => (
