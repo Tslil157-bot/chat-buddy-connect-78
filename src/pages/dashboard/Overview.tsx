@@ -64,7 +64,7 @@ const Overview = () => {
         .maybeSingle();
       setIsAdmin(!!roleData);
 
-      const { data: bizData } = await supabase.from("businesses").select("id, name, is_active");
+      const { data: bizData } = await supabase.from("businesses").select("id, name, is_active, whatsapp_number");
       const bizList = bizData || [];
       setBusinesses(bizList);
 
