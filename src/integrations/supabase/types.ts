@@ -296,13 +296,6 @@ export type Database = {
             referencedRelation: "businesses"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "leads_business_id_fkey"
-            columns: ["business_id"]
-            isOneToOne: false
-            referencedRelation: "businesses_public"
-            referencedColumns: ["id"]
-          },
         ]
       }
       profiles: {
@@ -392,13 +385,6 @@ export type Database = {
             referencedRelation: "businesses"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "subscriptions_business_id_fkey"
-            columns: ["business_id"]
-            isOneToOne: false
-            referencedRelation: "businesses_public"
-            referencedColumns: ["id"]
-          },
         ]
       }
       suppressed_emails: {
@@ -445,75 +431,7 @@ export type Database = {
       }
     }
     Views: {
-      businesses_public: {
-        Row: {
-          ai_context: string | null
-          avatar_display_mode: string | null
-          avatar_variant: string | null
-          background_color: string | null
-          business_type: string | null
-          chat_display_mode: string | null
-          chat_reopen_delay_minutes: number | null
-          chat_reopen_mode: string | null
-          chat_steps: Json | null
-          exit_intent_message: string | null
-          id: string | null
-          idle_reminder_message: string | null
-          is_active: boolean | null
-          logo_url: string | null
-          name: string | null
-          primary_color: string | null
-          promotions: Json | null
-          secondary_color: string | null
-          text_color: string | null
-          welcome_message: string | null
-        }
-        Insert: {
-          ai_context?: string | null
-          avatar_display_mode?: string | null
-          avatar_variant?: string | null
-          background_color?: string | null
-          business_type?: string | null
-          chat_display_mode?: string | null
-          chat_reopen_delay_minutes?: number | null
-          chat_reopen_mode?: string | null
-          chat_steps?: Json | null
-          exit_intent_message?: string | null
-          id?: string | null
-          idle_reminder_message?: string | null
-          is_active?: boolean | null
-          logo_url?: string | null
-          name?: string | null
-          primary_color?: string | null
-          promotions?: Json | null
-          secondary_color?: string | null
-          text_color?: string | null
-          welcome_message?: string | null
-        }
-        Update: {
-          ai_context?: string | null
-          avatar_display_mode?: string | null
-          avatar_variant?: string | null
-          background_color?: string | null
-          business_type?: string | null
-          chat_display_mode?: string | null
-          chat_reopen_delay_minutes?: number | null
-          chat_reopen_mode?: string | null
-          chat_steps?: Json | null
-          exit_intent_message?: string | null
-          id?: string | null
-          idle_reminder_message?: string | null
-          is_active?: boolean | null
-          logo_url?: string | null
-          name?: string | null
-          primary_color?: string | null
-          promotions?: Json | null
-          secondary_color?: string | null
-          text_color?: string | null
-          welcome_message?: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       check_business_lead_limit: {
