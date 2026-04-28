@@ -17,15 +17,27 @@ const DashboardLayout = () => {
   useEffect(() => {
     if (!user) return;
     const key = `onboarding_done_${user.id}`;
+    // Only show once ever per user — if seen/dismissed, never show again
     if (localStorage.getItem(key)) return;
 
-    // Only show onboarding if the business has no leads (= script not embedded yet)
-    const checkLeads = async () => {
+    const checkShouldShow = async () => {
+      // Don't show onboarding to admins
+      const { data: roleData } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (roleData) {
+        localStorage.setItem(key, "true");
+        return;
+      }
+
+      // Only show to brand-new users: no leads yet on any of their businesses
       const { data: businesses } = await supabase
         .from("businesses")
         .select("id")
-        .eq("owner_id", user.id)
-        .limit(1);
+        .eq("owner_id", user.id);
 
       if (!businesses?.length) {
         setShowOnboarding(true);
@@ -35,14 +47,17 @@ const DashboardLayout = () => {
       const { count } = await supabase
         .from("leads")
         .select("id", { count: "exact", head: true })
-        .eq("business_id", businesses[0].id);
+        .in("business_id", businesses.map((b) => b.id));
 
       if (!count || count === 0) {
         setShowOnboarding(true);
+      } else {
+        // User already has activity — they're not new, mark as done
+        localStorage.setItem(key, "true");
       }
     };
 
-    checkLeads();
+    checkShouldShow();
   }, [user]);
 
   const completeOnboarding = () => {
