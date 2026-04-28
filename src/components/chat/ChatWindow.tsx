@@ -466,6 +466,40 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     const text = freeTextValue.trim();
     if (!text) return;
 
+    // Validate phone / email when collecting structured contact info
+    const fieldKey = (currentStep?.collectField || "").toLowerCase();
+    const isPhoneField = /phone|טלפון|נייד|מספר/.test(fieldKey);
+    const isEmailField = /email|מייל|אימייל|דוא"?ל/.test(fieldKey);
+
+    if (isPhoneField) {
+      const digits = text.replace(/[\s\-().+]/g, "");
+      const validPhone = /^\d{9,15}$/.test(digits) && /^(0\d{8,9}|972\d{8,9}|\d{9,15})$/.test(digits);
+      if (!validPhone) {
+        setMessages((prev) => [
+          ...prev,
+          { id: `user-${Date.now()}`, text, sender: "user" },
+          { id: `bot-err-${Date.now()}`, text: "מספר הטלפון לא נראה תקין 📱 אנא הזינו מספר טלפון בפורמט הנכון (לדוגמה: 0501234567)", sender: "bot" },
+        ]);
+        setFreeTextValue("");
+        scrollToBottom();
+        return;
+      }
+    }
+
+    if (isEmailField) {
+      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text);
+      if (!validEmail) {
+        setMessages((prev) => [
+          ...prev,
+          { id: `user-${Date.now()}`, text, sender: "user" },
+          { id: `bot-err-${Date.now()}`, text: "כתובת המייל לא נראית תקינה ✉️ אנא הזינו כתובת אימייל בפורמט הנכון (לדוגמה: name@example.com)", sender: "bot" },
+        ]);
+        setFreeTextValue("");
+        scrollToBottom();
+        return;
+      }
+    }
+
     setMessages((prev) => [...prev, { id: `user-${Date.now()}`, text, sender: "user" }]);
     if (currentStep?.collectField) {
       setCollected((prev) => ({ ...prev, [currentStep.collectField!]: text }));
