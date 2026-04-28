@@ -82,6 +82,73 @@
     --sidebar-border: 240 4% 16%;
     --sidebar-ring: 262 83% 58%;
   }
+
+  .light {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 10%;
+
+    --primary: 262 83% 58%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 10% 10%;
+
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 40%;
+
+    --accent: 262 60% 95%;
+    --accent-foreground: 262 83% 35%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 262 83% 58%;
+
+    --chat-bot-bg: 240 5% 96%;
+    --chat-bot-fg: 240 10% 10%;
+    --chat-user-bg: 262 83% 58%;
+    --chat-user-fg: 0 0% 100%;
+    --chat-chip-bg: 0 0% 100%;
+    --chat-chip-border: 240 6% 88%;
+    --chat-chip-fg: 240 10% 15%;
+    --chat-chip-hover-bg: 262 60% 96%;
+    --chat-chip-hover-border: 262 83% 58%;
+    --chat-chip-hover-fg: 262 83% 30%;
+    --chat-widget-bg: 0 0% 100%;
+
+    --gradient-hero: radial-gradient(ellipse 80% 60% at 50% 0%, hsl(262 83% 58% / 0.10) 0%, transparent 60%);
+    --gradient-card-hover: linear-gradient(135deg, hsl(262 60% 97%), hsl(240 30% 98%));
+    --shadow-card: 0 4px 24px -6px hsl(240 10% 50% / 0.15);
+    --shadow-card-hover: 0 8px 40px -8px hsl(262 83% 58% / 0.25);
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5% 30%;
+    --sidebar-primary: 262 83% 58%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 5% 94%;
+    --sidebar-accent-foreground: 240 10% 10%;
+    --sidebar-border: 240 6% 90%;
+    --sidebar-ring: 262 83% 58%;
+  }
+
+  .light .glass {
+    background: hsl(0 0% 100% / 0.7);
+    border: 1px solid hsl(240 6% 88% / 0.8);
+    backdrop-filter: blur(20px);
+  }
+  .light .glass-strong {
+    background: hsl(0 0% 100% / 0.9);
+    border: 1px solid hsl(240 6% 85% / 0.9);
+    backdrop-filter: blur(30px);
+  }
 }
 
 @layer base {
