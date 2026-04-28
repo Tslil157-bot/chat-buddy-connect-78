@@ -7,18 +7,33 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, stripe-signature",
 };
 
-// Map Stripe price IDs to plans
-const PRICE_TO_PLAN: Record<string, string> = {
-  // basic
-  "price_1SNvnBGFoFwTtJoYYrfL31aM": "basic",
-  "price_1SNvnBGFoYa7DcL2pP": "basic",
-  // pro
-  "price_1SNvnBGFoFwTtJoY2HLxC3D7": "pro",
-  "price_1SNvnBGFoFwTtJoY8WPfWRpe": "pro",
-  // premium
-  "price_1SNvnBGFoFwTtJoYxkUR0mLN": "premium",
-  "price_1SNvnBGFoFwTtJoYbF1xN5sQ": "premium",
+// Map Stripe product IDs to internal plan names (more robust than price IDs)
+const PRODUCT_TO_PLAN: Record<string, string> = {
+  // Basic
+  "prod_UL1Rk8P5lHSnch": "basic",  // בסיסי - חודשי מוזל
+  "prod_UKfainsnYA0Wje": "basic",  // בסיסי - שנתי
+  "prod_UDkRiQIF7jkLox": "basic",  // בסיסי - Basic
+  // Pro
+  "prod_UL1Ts6JlQGhcob": "pro",    // מתקדם - חודשי מוזל
+  "prod_UKfaJZ3Lu2G3A6": "pro",    // מתקדם - שנתי
+  "prod_UDkRYKc5egAIwL": "pro",    // מתקדם - Pro
+  // Premium
+  "prod_ULDg7JsB1Gn7vQ": "premium", // פרימיום - חודשי מוזל
+  "prod_UKfd9y2V3aZ4zf": "premium", // פרימיום - שנתי
+  "prod_UDkSs9SHCpVohA": "premium", // פרימיום - Premium
 };
+
+function planFromPrice(price: Stripe.Price | undefined): string | null {
+  if (!price) return null;
+  const productId = typeof price.product === "string" ? price.product : price.product?.id;
+  if (productId && PRODUCT_TO_PLAN[productId]) return PRODUCT_TO_PLAN[productId];
+  // Fallback by amount (ILS minor units)
+  const amt = price.unit_amount || 0;
+  if (amt >= 90000) return "premium"; // ≥900 ILS
+  if (amt >= 30000) return "pro";     // ≥300 ILS
+  if (amt > 0) return "basic";
+  return null;
+}
 
 const log = (s: string, d?: unknown) => console.log(`[stripe-webhook] ${s}`, d ? JSON.stringify(d) : "");
 
@@ -71,6 +86,33 @@ serve(async (req) => {
       if (error) { log("update sub error", error); return; }
       log("subs activated", { count: subs?.length, email, plan });
 
+      // Fallback: no subscription row matched -> try to find user and create/link one
+      if (!subs || subs.length === 0) {
+        log("no subscription matched email, attempting fallback create", { email });
+        const { data: userList } = await supabase.auth.admin.listUsers();
+        const user = userList?.users?.find((u) => u.email?.toLowerCase() === email.toLowerCase());
+        if (!user) { log("no auth user found for email", { email }); return; }
+
+        // Find their business
+        const { data: biz } = await supabase
+          .from("businesses").select("id").eq("owner_id", user.id).limit(1).maybeSingle();
+
+        const insertRow: Record<string, unknown> = {
+          user_id: user.id,
+          customer_email: email,
+          customer_name: user.user_metadata?.display_name || email.split("@")[0],
+          plan: plan || "basic",
+          status: "active",
+          activated_at: new Date().toISOString(),
+          business_id: biz?.id || null,
+        };
+        const { error: insErr } = await supabase.from("subscriptions").insert(insertRow);
+        if (insErr) { log("insert sub error", insErr); return; }
+        if (biz?.id) await supabase.from("businesses").update({ is_active: true }).eq("id", biz.id);
+        log("subscription created via fallback", { email, plan });
+        return;
+      }
+
       // Reactivate businesses
       for (const s of subs || []) {
         if (s.business_id) {
@@ -101,9 +143,8 @@ serve(async (req) => {
 
         let plan: string | null = null;
         if (session.subscription) {
-          const sub = await stripe.subscriptions.retrieve(session.subscription as string);
-          const priceId = sub.items.data[0]?.price.id;
-          plan = PRICE_TO_PLAN[priceId] || null;
+          const sub = await stripe.subscriptions.retrieve(session.subscription as string, { expand: ["items.data.price"] });
+          plan = planFromPrice(sub.items.data[0]?.price);
         }
         await activateByEmail(email, plan);
         break;
@@ -114,8 +155,7 @@ serve(async (req) => {
         const customer = await stripe.customers.retrieve(sub.customer as string);
         const email = (customer as Stripe.Customer).email;
         if (!email) break;
-        const priceId = sub.items.data[0]?.price.id;
-        const plan = PRICE_TO_PLAN[priceId] || null;
+        const plan = planFromPrice(sub.items.data[0]?.price);
         if (sub.status === "active" || sub.status === "trialing") {
           await activateByEmail(email, plan);
         } else if (["canceled", "unpaid", "past_due", "incomplete_expired"].includes(sub.status)) {
