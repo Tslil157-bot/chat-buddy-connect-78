@@ -6,6 +6,7 @@ import { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import { avatarMap } from "@/components/chat/CategoryAvatar";
 import nxchatLogo from "@/assets/nxtchat-logo.png";
+import nxchatLogoLight from "@/assets/nxtchat-logo-light.png";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
