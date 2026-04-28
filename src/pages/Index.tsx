@@ -1,8 +1,8 @@
-import { Sparkles, Zap, MessageSquare, MousePointerClick, MousePointer, ArrowLeft, Shield, Palette, BarChart3, Globe, Bot, Clock, Smartphone, UserCheck, Code, Eye, Bell, Download, Rocket, Volume2, VolumeX, Search, Loader2, Wand2 } from "lucide-react";
+import { Sparkles, Zap, MessageSquare, MousePointerClick, MousePointer, ArrowLeft, Shield, Palette, BarChart3, Globe, Bot, Clock, Smartphone, UserCheck, Code, Eye, Bell, Download, Rocket, Volume2, VolumeX, Search, Loader2, Wand2, Sun, Moon } from "lucide-react";
 import PricingSection from "@/components/PricingSection";
 import { motion, useInView } from "framer-motion";
 import { useNavigate, Link } from "react-router-dom";
-import { useState, useMemo, useRef, useCallback } from "react";
+import { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import { avatarMap } from "@/components/chat/CategoryAvatar";
 import nxchatLogo from "@/assets/nxtchat-logo.png";
