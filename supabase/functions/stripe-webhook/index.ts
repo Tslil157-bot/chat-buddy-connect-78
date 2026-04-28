@@ -86,6 +86,33 @@ serve(async (req) => {
       if (error) { log("update sub error", error); return; }
       log("subs activated", { count: subs?.length, email, plan });
 
+      // Fallback: no subscription row matched -> try to find user and create/link one
+      if (!subs || subs.length === 0) {
+        log("no subscription matched email, attempting fallback create", { email });
+        const { data: userList } = await supabase.auth.admin.listUsers();
+        const user = userList?.users?.find((u) => u.email?.toLowerCase() === email.toLowerCase());
+        if (!user) { log("no auth user found for email", { email }); return; }
+
+        // Find their business
+        const { data: biz } = await supabase
+          .from("businesses").select("id").eq("owner_id", user.id).limit(1).maybeSingle();
+
+        const insertRow: Record<string, unknown> = {
+          user_id: user.id,
+          customer_email: email,
+          customer_name: user.user_metadata?.display_name || email.split("@")[0],
+          plan: plan || "basic",
+          status: "active",
+          activated_at: new Date().toISOString(),
+          business_id: biz?.id || null,
+        };
+        const { error: insErr } = await supabase.from("subscriptions").insert(insertRow);
+        if (insErr) { log("insert sub error", insErr); return; }
+        if (biz?.id) await supabase.from("businesses").update({ is_active: true }).eq("id", biz.id);
+        log("subscription created via fallback", { email, plan });
+        return;
+      }
+
       // Reactivate businesses
       for (const s of subs || []) {
         if (s.business_id) {
