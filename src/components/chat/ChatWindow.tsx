@@ -508,7 +508,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     scrollToBottom();
 
     // If the current step collects structured data (name, phone, email), use the old flow
-    const structuredFields = ["name", "phone", "email", "address", "שם", "טלפון"];
+    const structuredFields = ["name", "phone", "email", "address", "שם", "טלפון", "מייל", "אימייל", "נייד"];
     const isStructuredInput = currentStep?.collectField && structuredFields.some(f => 
       (currentStep.collectField as string).toLowerCase().includes(f)
     );
