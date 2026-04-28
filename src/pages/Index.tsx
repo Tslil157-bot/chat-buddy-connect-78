@@ -175,7 +175,13 @@ const Index = () => {
       <div className="relative z-10 max-w-5xl mx-auto px-4 pt-2 pb-8 text-center">
         {/* Logo */}
         <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }} className="-my-4 sm:-my-6 md:-my-8">
-          <img src={nxchatLogo} alt="NXTCHAT" className={`h-36 sm:h-52 md:h-64 mx-auto drop-shadow-[0_0_50px_hsl(262,83%,58%,0.4)] ${theme === "light" ? "invert-[0.15] brightness-90 contrast-125" : ""}`} style={theme === "light" ? { filter: "drop-shadow(0 4px 20px rgba(147,51,234,0.3))" } : undefined} />
+          {theme === "light" ? (
+            <div className="inline-block px-8 py-4 rounded-3xl bg-gradient-to-br from-slate-900 to-purple-900 shadow-2xl">
+              <img src={nxchatLogo} alt="NXTCHAT" className="h-32 sm:h-44 md:h-56 mx-auto" />
+            </div>
+          ) : (
+            <img src={nxchatLogo} alt="NXTCHAT" className="h-36 sm:h-52 md:h-64 mx-auto drop-shadow-[0_0_50px_hsl(262,83%,58%,0.4)]" />
+          )}
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
