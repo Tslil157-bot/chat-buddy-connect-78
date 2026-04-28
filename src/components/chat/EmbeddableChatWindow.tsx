@@ -614,6 +614,22 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     }
 
     if (option.nextStepId === "whatsapp") {
+      // Exit-intent: ensure name + phone are collected before opening WhatsApp
+      const hasName = nextCollected["customer_name"] || nextCollected["שם"] || nextCollected["name"];
+      const hasPhone = nextCollected["customer_phone"] || nextCollected["טלפון"] || nextCollected["phone"];
+      if (triggerType === "exit_intent" && (!hasName || !hasPhone)) {
+        setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: `מעולה! 🎉 נשמח לעזור לך להצטרף ל${business.name}.\nמה השם שלך?`, sender: "bot" }]);
+        setCurrentStep({
+          id: "sales-collect-name",
+          messages: [],
+          options: [],
+          freeTextNextStepId: "sales-collect-phone",
+          freeTextPlaceholder: "הקלידו את שמכם ✍️",
+          collectField: "customer_name",
+        });
+        scrollToBottom();
+        return;
+      }
       const timeOnPage = Math.round((Date.now() - pageLoadTime.current) / 1000);
       const chatHistory = [...messages, { id: `user-${Date.now()}`, text: option.label, sender: "user" }]
         .map(m => ({ text: m.text, sender: m.sender }));
