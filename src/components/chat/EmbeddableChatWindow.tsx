@@ -45,6 +45,24 @@ function isLightColor(hex: string): boolean {
   return (r * 299 + g * 587 + b * 114) / 1000 > 128;
 }
 
+function isValidPhoneNumber(value: string): boolean {
+  const normalized = value.trim().replace(/[\s\-().]/g, "");
+  const digits = normalized.replace(/\D/g, "");
+  if (digits.length < 9 || digits.length > 15) return false;
+  if (/^(\d)\1+$/.test(digits)) return false;
+
+  const isIsraeliLocal = /^0[2-9]\d{7,8}$/.test(digits);
+  const isIsraeliInternational = /^972[2-9]\d{7,8}$/.test(digits);
+  const hasInternationalPrefix = normalized.startsWith("+") || digits.startsWith("00");
+  const isInternational = hasInternationalPrefix && digits.length >= 10 && digits.length <= 15;
+
+  return isIsraeliLocal || isIsraeliInternational || isInternational;
+}
+
+function isValidEmailAddress(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+}
+
 /** Parse AI response bullet points OR inline comma-separated options into clickable buttons */
 function parseAiBulletOptions(text: string): {
   cleanText: string;
@@ -643,15 +661,21 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       // Save lead FIRST, then open WhatsApp (fixes mobile where page navigates away)
       if (!leadLimitReached) {
         try {
+          const leadPayload = {
+            ...nextCollected,
+            "שם": nextCollected["שם"] || nextCollected.customer_name || nextCollected.name || "",
+            "טלפון": nextCollected["טלפון"] || nextCollected.customer_phone || nextCollected.phone || "",
+            "אימייל": nextCollected["אימייל"] || nextCollected.customer_email || nextCollected.email || "",
+          };
           await supabase.from("leads").insert({
             business_id: business.id,
-            collected_data: nextCollected,
+            collected_data: leadPayload,
             source_url: window.location.href,
             trigger_type: triggerType,
             time_on_page_seconds: timeOnPage,
             chat_history: chatHistory,
           } as any);
-          notifyNewLead(nextCollected, triggerType, window.location.href);
+          notifyNewLead(leadPayload, triggerType, window.location.href);
         } catch (e) {
           console.error("Lead insert error:", e);
         }
@@ -897,6 +921,32 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     const text = freeTextValue.trim();
     if (!text) return;
 
+    const fieldKey = (currentStep?.collectField || "").toLowerCase();
+    const isPhoneField = /phone|טלפון|נייד|מספר/.test(fieldKey);
+    const isEmailField = /email|מייל|אימייל|דוא"?ל/.test(fieldKey);
+
+    if (isPhoneField && !isValidPhoneNumber(text)) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `user-${Date.now()}`, text, sender: "user" },
+        { id: `bot-err-${Date.now()}`, text: "מספר הטלפון לא נראה תקין 📱 אנא הזינו מספר אמיתי, לדוגמה: 0501234567", sender: "bot" },
+      ]);
+      setFreeTextValue("");
+      scrollToBottom();
+      return;
+    }
+
+    if (isEmailField && !isValidEmailAddress(text)) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `user-${Date.now()}`, text, sender: "user" },
+        { id: `bot-err-${Date.now()}`, text: "כתובת המייל לא נראית תקינה ✉️ אנא הזינו מייל תקין, לדוגמה: name@example.com", sender: "bot" },
+      ]);
+      setFreeTextValue("");
+      scrollToBottom();
+      return;
+    }
+
     setMessages((prev) => [...prev, { id: `user-${Date.now()}`, text, sender: "user" }]);
     if (currentStep?.collectField) {
       setCollected((prev) => ({ ...prev, [currentStep.collectField!]: text }));
@@ -906,7 +956,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
 
     // If the current step collects structured data (name, phone, email), use the old flow
     // Otherwise, treat free text as a question and route to AI
-    const structuredFields = ["name", "phone", "email", "address", "שם", "טלפון"];
+    const structuredFields = ["name", "phone", "email", "address", "שם", "טלפון", "מייל", "אימייל", "נייד", "customer"];
     const isStructuredInput = currentStep?.collectField && structuredFields.some(f => 
       currentStep.collectField!.toLowerCase().includes(f)
     );
@@ -959,14 +1009,20 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         const chatHistory = [...messages, { id: `user-${Date.now()}`, text, sender: "user" as const }]
           .map(m => ({ text: m.text, sender: m.sender }));
         const salesCollected = { ...collected, [currentStep.collectField!]: text };
+        const leadPayload = {
+          ...salesCollected,
+          "שם": salesCollected["שם"] || salesCollected.customer_name || salesCollected.name || "",
+          "טלפון": salesCollected["טלפון"] || salesCollected.customer_phone || salesCollected.phone || "",
+          "אימייל": salesCollected["אימייל"] || salesCollected.customer_email || salesCollected.email || "",
+        };
         supabase.from("leads").insert({
           business_id: business.id,
-          collected_data: salesCollected,
+          collected_data: leadPayload,
           chat_history: chatHistory,
           trigger_type: triggerType,
           time_on_page_seconds: timeOnPage,
           source_url: window.location.href,
-        }).then(() => notifyNewLead(salesCollected, triggerType, window.location.href));
+        }).then(() => notifyNewLead(leadPayload, triggerType, window.location.href));
         setTimeout(() => {
           setCurrentStep({
             id: "sales-followup",
@@ -988,14 +1044,20 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         const timeOnPage = Math.round((Date.now() - pageLoadTime.current) / 1000);
         const chatHistory = [...messages, { id: `user-${Date.now()}`, text, sender: "user" as const }]
           .map(m => ({ text: m.text, sender: m.sender }));
+        const offerCollected = { ...collected, [currentStep.collectField!]: text };
+        const leadPayload = {
+          ...offerCollected,
+          "שם": offerCollected["שם"] || offerCollected.customer_name || offerCollected.name || "",
+          "טלפון": offerCollected["טלפון"] || offerCollected.customer_phone || offerCollected.phone || "",
+        };
         supabase.from("leads").insert({
           business_id: business.id,
-          collected_data: collected,
+          collected_data: leadPayload,
           chat_history: chatHistory,
           trigger_type: triggerType,
           time_on_page_seconds: timeOnPage,
           source_url: window.location.href,
-        }).then(() => notifyNewLead(collected, triggerType, window.location.href));
+        }).then(() => notifyNewLead(leadPayload, triggerType, window.location.href));
         setTimeout(() => {
           setCurrentStep({
             id: "offer-followup",

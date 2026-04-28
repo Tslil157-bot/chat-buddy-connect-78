@@ -25,6 +25,24 @@ interface ChatWindowProps {
 
 export type ExitIntentEntryPoint = "offer" | "question" | "value";
 
+function isValidPhoneNumber(value: string): boolean {
+  const normalized = value.trim().replace(/[\s\-().]/g, "");
+  const digits = normalized.replace(/\D/g, "");
+  if (digits.length < 9 || digits.length > 15) return false;
+  if (/^(\d)\1+$/.test(digits)) return false;
+
+  const isIsraeliLocal = /^0[2-9]\d{7,8}$/.test(digits);
+  const isIsraeliInternational = /^972[2-9]\d{7,8}$/.test(digits);
+  const hasInternationalPrefix = normalized.startsWith("+") || digits.startsWith("00");
+  const isInternational = hasInternationalPrefix && digits.length >= 10 && digits.length <= 15;
+
+  return isIsraeliLocal || isIsraeliInternational || isInternational;
+}
+
+function isValidEmailAddress(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+}
+
 function parseAiBulletOptions(text: string): {
   cleanText: string;
   bulletOptions: ChatOption[];
@@ -496,13 +514,11 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     const isEmailField = /email|מייל|אימייל|דוא"?ל/.test(fieldKey);
 
     if (isPhoneField) {
-      const digits = text.replace(/[\s\-().+]/g, "");
-      const validPhone = /^\d{9,15}$/.test(digits) && /^(0\d{8,9}|972\d{8,9}|\d{9,15})$/.test(digits);
-      if (!validPhone) {
+      if (!isValidPhoneNumber(text)) {
         setMessages((prev) => [
           ...prev,
           { id: `user-${Date.now()}`, text, sender: "user" },
-          { id: `bot-err-${Date.now()}`, text: "מספר הטלפון לא נראה תקין 📱 אנא הזינו מספר טלפון בפורמט הנכון (לדוגמה: 0501234567)", sender: "bot" },
+          { id: `bot-err-${Date.now()}`, text: "מספר הטלפון לא נראה תקין 📱 אנא הזינו מספר אמיתי, לדוגמה: 0501234567", sender: "bot" },
         ]);
         setFreeTextValue("");
         scrollToBottom();
@@ -511,8 +527,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     }
 
     if (isEmailField) {
-      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text);
-      if (!validEmail) {
+      if (!isValidEmailAddress(text)) {
         setMessages((prev) => [
           ...prev,
           { id: `user-${Date.now()}`, text, sender: "user" },
