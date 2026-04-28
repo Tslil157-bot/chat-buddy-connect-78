@@ -514,13 +514,11 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     const isEmailField = /email|מייל|אימייל|דוא"?ל/.test(fieldKey);
 
     if (isPhoneField) {
-      const digits = text.replace(/[\s\-().+]/g, "");
-      const validPhone = /^\d{9,15}$/.test(digits) && /^(0\d{8,9}|972\d{8,9}|\d{9,15})$/.test(digits);
-      if (!validPhone) {
+      if (!isValidPhoneNumber(text)) {
         setMessages((prev) => [
           ...prev,
           { id: `user-${Date.now()}`, text, sender: "user" },
-          { id: `bot-err-${Date.now()}`, text: "מספר הטלפון לא נראה תקין 📱 אנא הזינו מספר טלפון בפורמט הנכון (לדוגמה: 0501234567)", sender: "bot" },
+          { id: `bot-err-${Date.now()}`, text: "מספר הטלפון לא נראה תקין 📱 אנא הזינו מספר אמיתי, לדוגמה: 0501234567", sender: "bot" },
         ]);
         setFreeTextValue("");
         scrollToBottom();
@@ -529,8 +527,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
     }
 
     if (isEmailField) {
-      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text);
-      if (!validEmail) {
+      if (!isValidEmailAddress(text)) {
         setMessages((prev) => [
           ...prev,
           { id: `user-${Date.now()}`, text, sender: "user" },
