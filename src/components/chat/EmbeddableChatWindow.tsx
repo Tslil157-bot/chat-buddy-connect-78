@@ -1003,14 +1003,20 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         const chatHistory = [...messages, { id: `user-${Date.now()}`, text, sender: "user" as const }]
           .map(m => ({ text: m.text, sender: m.sender }));
         const salesCollected = { ...collected, [currentStep.collectField!]: text };
+        const leadPayload = {
+          ...salesCollected,
+          "שם": salesCollected["שם"] || salesCollected.customer_name || salesCollected.name || "",
+          "טלפון": salesCollected["טלפון"] || salesCollected.customer_phone || salesCollected.phone || "",
+          "אימייל": salesCollected["אימייל"] || salesCollected.customer_email || salesCollected.email || "",
+        };
         supabase.from("leads").insert({
           business_id: business.id,
-          collected_data: salesCollected,
+          collected_data: leadPayload,
           chat_history: chatHistory,
           trigger_type: triggerType,
           time_on_page_seconds: timeOnPage,
           source_url: window.location.href,
-        }).then(() => notifyNewLead(salesCollected, triggerType, window.location.href));
+        }).then(() => notifyNewLead(leadPayload, triggerType, window.location.href));
         setTimeout(() => {
           setCurrentStep({
             id: "sales-followup",
@@ -1032,14 +1038,20 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         const timeOnPage = Math.round((Date.now() - pageLoadTime.current) / 1000);
         const chatHistory = [...messages, { id: `user-${Date.now()}`, text, sender: "user" as const }]
           .map(m => ({ text: m.text, sender: m.sender }));
+        const offerCollected = { ...collected, [currentStep.collectField!]: text };
+        const leadPayload = {
+          ...offerCollected,
+          "שם": offerCollected["שם"] || offerCollected.customer_name || offerCollected.name || "",
+          "טלפון": offerCollected["טלפון"] || offerCollected.customer_phone || offerCollected.phone || "",
+        };
         supabase.from("leads").insert({
           business_id: business.id,
-          collected_data: collected,
+          collected_data: leadPayload,
           chat_history: chatHistory,
           trigger_type: triggerType,
           time_on_page_seconds: timeOnPage,
           source_url: window.location.href,
-        }).then(() => notifyNewLead(collected, triggerType, window.location.href));
+        }).then(() => notifyNewLead(leadPayload, triggerType, window.location.href));
         setTimeout(() => {
           setCurrentStep({
             id: "offer-followup",
