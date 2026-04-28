@@ -100,7 +100,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
       ],
       options: [
         { label: "כן, מעוניין לשמוע! 😍", nextStepId: "ai-generate-offer", value: "interested" },
-        { label: "רוצה לדבר עם נציג 💬", nextStepId: "whatsapp", value: "want_rep" },
+        { label: "רוצה לדבר עם נציג 💬", nextStepId: "exit-collect-name", value: "want_rep" },
         { label: "לא עכשיו", nextStepId: "exit-end", value: "not_now" },
       ],
       collectField: "exit_response",
@@ -112,11 +112,27 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         "דברו איתנו ונדאג לכם להצעה הכי טובה — בלי התחייבות."
       ],
       options: [
-        { label: "שלחו לי הצעה בוואטסאפ 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+        { label: "שלחו לי הצעה בוואטסאפ 📲", nextStepId: "exit-collect-name", value: "accepted_offer" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
         { label: "יש לי שאלה לפני ❓", nextStepId: "ai-ask-again", value: "has_question" },
       ],
       collectField: "offer_response",
+    },
+    {
+      id: "exit-collect-name",
+      messages: ["מעולה! ✨ קודם, מה השם שלך?"],
+      options: [],
+      freeTextNextStepId: "exit-collect-phone",
+      freeTextPlaceholder: "השם שלך ✍️",
+      collectField: "שם",
+    },
+    {
+      id: "exit-collect-phone",
+      messages: ["תודה! 📱 ומה מספר הטלפון שלך?"],
+      options: [],
+      freeTextNextStepId: "whatsapp",
+      freeTextPlaceholder: "מספר טלפון 📞",
+      collectField: "טלפון",
     },
     {
       id: "exit-feedback",
@@ -132,10 +148,10 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
       id: "exit-feedback-response",
       messages: [
         "תודה על השאלה! 🙏",
-        "נשמח לענות לכם — שלחו לנו הודעה בוואטסאפ ונחזור אליכם מיד 💬"
+        "נשמח לענות לכם — נשלח אליכם הצעה בוואטסאפ 💬"
       ],
       options: [
-        { label: "שלחו את השאלה בוואטסאפ 📲", nextStepId: "whatsapp", value: "send_question" },
+        { label: "שלחו את השאלה בוואטסאפ 📲", nextStepId: "exit-collect-name", value: "send_question" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
       ],
       collectField: "feedback_response",
@@ -147,7 +163,7 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
         "שלחו לנו הודעה ונחזור אליכם עם כל הפרטים!"
       ],
       options: [
-        { label: "שלחו לי הצעה בוואטסאפ 📲", nextStepId: "whatsapp", value: "convinced" },
+        { label: "שלחו לי הצעה בוואטסאפ 📲", nextStepId: "exit-collect-name", value: "convinced" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
       ],
       collectField: "final_decision",
@@ -314,6 +330,14 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
       }
 
       if (option.nextStepId === "whatsapp") {
+        // In exit-intent flow: collect name + phone first if not collected yet
+        if (exitIntentEntry && (!collected["שם"] || !collected["טלפון"])) {
+          const collectStep = exitIntentSteps.find((s) => s.id === "exit-collect-name");
+          if (collectStep) {
+            addBotMessages(collectStep);
+            return;
+          }
+        }
         const summary = Object.entries(collected)
           .map(([k, v]) => `${k}: ${v}`)
           .join(", ");

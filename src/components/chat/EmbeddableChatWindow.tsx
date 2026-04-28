@@ -178,7 +178,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       ],
       options: [
         { label: "כן, מעוניין לשמוע! 😍", nextStepId: "ai-generate-offer", value: "interested" },
-        { label: "רוצה לדבר עם נציג 💬", nextStepId: "whatsapp", value: "want_rep" },
+        { label: "רוצה לדבר עם נציג 💬", nextStepId: "sales-collect-name", value: "want_rep" },
         { label: "לא עכשיו", nextStepId: "exit-end", value: "not_now" },
       ],
       collectField: "exit_response",
@@ -190,7 +190,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         "דברו איתנו ונדאג לכם להצעה הכי טובה — בלי התחייבות."
       ],
       options: [
-        { label: "שלחו לי הצעה בוואטסאפ 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+        { label: "שלחו לי הצעה בוואטסאפ 📲", nextStepId: "sales-collect-name", value: "accepted_offer" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
         { label: "יש לי שאלה לפני ❓", nextStepId: "ai-ask-again", value: "has_question" },
       ],
@@ -213,7 +213,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         "נשמח לענות לכם — שלחו לנו הודעה בוואטסאפ ונחזור אליכם מיד 💬"
       ],
       options: [
-        { label: "שלחו את השאלה בוואטסאפ 📲", nextStepId: "whatsapp", value: "send_question" },
+        { label: "שלחו את השאלה בוואטסאפ 📲", nextStepId: "sales-collect-name", value: "send_question" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
       ],
       collectField: "feedback_response",
@@ -225,7 +225,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         "שלחו לנו הודעה ונחזור אליכם עם כל הפרטים!"
       ],
       options: [
-        { label: "שלחו לי הצעה בוואטסאפ 📲", nextStepId: "whatsapp", value: "convinced" },
+        { label: "שלחו לי הצעה בוואטסאפ 📲", nextStepId: "sales-collect-name", value: "convinced" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
       ],
       collectField: "final_decision",
@@ -614,6 +614,22 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     }
 
     if (option.nextStepId === "whatsapp") {
+      // Exit-intent: ensure name + phone are collected before opening WhatsApp
+      const hasName = nextCollected["customer_name"] || nextCollected["שם"] || nextCollected["name"];
+      const hasPhone = nextCollected["customer_phone"] || nextCollected["טלפון"] || nextCollected["phone"];
+      if (triggerType === "exit_intent" && (!hasName || !hasPhone)) {
+        setMessages((prev) => [...prev, { id: `bot-${Date.now()}`, text: `מעולה! 🎉 נשמח לעזור לך להצטרף ל${business.name}.\nמה השם שלך?`, sender: "bot" }]);
+        setCurrentStep({
+          id: "sales-collect-name",
+          messages: [],
+          options: [],
+          freeTextNextStepId: "sales-collect-phone",
+          freeTextPlaceholder: "הקלידו את שמכם ✍️",
+          collectField: "customer_name",
+        });
+        scrollToBottom();
+        return;
+      }
       const timeOnPage = Math.round((Date.now() - pageLoadTime.current) / 1000);
       const chatHistory = [...messages, { id: `user-${Date.now()}`, text: option.label, sender: "user" }]
         .map(m => ({ text: m.text, sender: m.sender }));
@@ -947,10 +963,10 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
           business_id: business.id,
           collected_data: salesCollected,
           chat_history: chatHistory,
-          trigger_type: "chat",
+          trigger_type: triggerType,
           time_on_page_seconds: timeOnPage,
           source_url: window.location.href,
-        }).then(() => notifyNewLead(salesCollected, "chat", window.location.href));
+        }).then(() => notifyNewLead(salesCollected, triggerType, window.location.href));
         setTimeout(() => {
           setCurrentStep({
             id: "sales-followup",
