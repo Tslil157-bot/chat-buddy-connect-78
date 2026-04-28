@@ -5,8 +5,8 @@ import {
 import type { TemplateEntry } from './registry.ts'
 
 const SITE_NAME = "NxtChat"
-const DASHBOARD_URL = "https://chat-buddy-connect-78.lovable.app/auth"
-const FEEDBACK_URL = "https://chat-buddy-connect-78.lovable.app/feedback?source=welcome_email"
+const DASHBOARD_URL = "https://chat.nxtpro-ai.com/auth"
+const FEEDBACK_URL = "https://chat.nxtpro-ai.com/feedback?source=welcome_email"
 
 interface WelcomeOnboardingProps {
   customerName?: string
@@ -149,7 +149,7 @@ export const template = {
     businessName: 'סטודיו לעיצוב',
     email: 'israel@example.com',
     password: '••••••',
-    embedCode: '<script src="https://chat-buddy-connect-78.lovable.app/widget.js" data-business-id="abc123" defer></script>',
+    embedCode: '<script src="https://chat.nxtpro-ai.com/widget.js" data-business-id="abc123" defer></script>',
   },
 } satisfies TemplateEntry
 

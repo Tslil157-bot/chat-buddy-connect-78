@@ -48,7 +48,7 @@ const TrialExpiredEmail = ({ customerName }: TrialExpiredProps) => {
           ))}
 
           <Section style={ctaSection}>
-            <Button style={ctaButton} href="https://chat-buddy-connect-78.lovable.app/upgrade">
+            <Button style={ctaButton} href="https://chat.nxtpro-ai.com/upgrade">
               🚀 בחר חבילה והתחל עכשיו
             </Button>
           </Section>

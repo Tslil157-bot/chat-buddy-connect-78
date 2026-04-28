@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
                 daysLeft,
                 planName: planLabels[sub.plan] || sub.plan,
                 planPrice: planPrices[sub.plan] || "500",
-                upgradeUrl: "https://chat-buddy-connect-78.lovable.app/upgrade",
+                upgradeUrl: "https://chat.nxtpro-ai.com/upgrade",
                 leadsUsed,
                 leadsLimit,
               },
