@@ -681,12 +681,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       // Save lead FIRST, then open WhatsApp (fixes mobile where page navigates away)
       if (!leadLimitReached) {
         try {
-          const leadPayload = {
-            ...nextCollected,
-            "שם": nextCollected["שם"] || nextCollected.customer_name || nextCollected.name || "",
-            "טלפון": nextCollected["טלפון"] || nextCollected.customer_phone || nextCollected.phone || "",
-            "אימייל": nextCollected["אימייל"] || nextCollected.customer_email || nextCollected.email || "",
-          };
+          const leadPayload = normalizeLeadPayload(nextCollected);
           await supabase.from("leads").insert({
             business_id: business.id,
             collected_data: leadPayload,
@@ -1029,12 +1024,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         const chatHistory = [...messages, { id: `user-${Date.now()}`, text, sender: "user" as const }]
           .map(m => ({ text: m.text, sender: m.sender }));
         const salesCollected = { ...collected, [currentStep.collectField!]: text };
-        const leadPayload = {
-          ...salesCollected,
-          "שם": salesCollected["שם"] || salesCollected.customer_name || salesCollected.name || "",
-          "טלפון": salesCollected["טלפון"] || salesCollected.customer_phone || salesCollected.phone || "",
-          "אימייל": salesCollected["אימייל"] || salesCollected.customer_email || salesCollected.email || "",
-        };
+        const leadPayload = normalizeLeadPayload(salesCollected);
         supabase.from("leads").insert({
           business_id: business.id,
           collected_data: leadPayload,
@@ -1065,11 +1055,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         const chatHistory = [...messages, { id: `user-${Date.now()}`, text, sender: "user" as const }]
           .map(m => ({ text: m.text, sender: m.sender }));
         const offerCollected = { ...collected, [currentStep.collectField!]: text };
-        const leadPayload = {
-          ...offerCollected,
-          "שם": offerCollected["שם"] || offerCollected.customer_name || offerCollected.name || "",
-          "טלפון": offerCollected["טלפון"] || offerCollected.customer_phone || offerCollected.phone || "",
-        };
+        const leadPayload = normalizeLeadPayload(offerCollected);
         supabase.from("leads").insert({
           business_id: business.id,
           collected_data: leadPayload,
