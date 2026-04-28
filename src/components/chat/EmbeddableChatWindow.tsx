@@ -661,15 +661,21 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       // Save lead FIRST, then open WhatsApp (fixes mobile where page navigates away)
       if (!leadLimitReached) {
         try {
+          const leadPayload = {
+            ...nextCollected,
+            "שם": nextCollected["שם"] || nextCollected.customer_name || nextCollected.name || "",
+            "טלפון": nextCollected["טלפון"] || nextCollected.customer_phone || nextCollected.phone || "",
+            "אימייל": nextCollected["אימייל"] || nextCollected.customer_email || nextCollected.email || "",
+          };
           await supabase.from("leads").insert({
             business_id: business.id,
-            collected_data: nextCollected,
+            collected_data: leadPayload,
             source_url: window.location.href,
             trigger_type: triggerType,
             time_on_page_seconds: timeOnPage,
             chat_history: chatHistory,
           } as any);
-          notifyNewLead(nextCollected, triggerType, window.location.href);
+          notifyNewLead(leadPayload, triggerType, window.location.href);
         } catch (e) {
           console.error("Lead insert error:", e);
         }
