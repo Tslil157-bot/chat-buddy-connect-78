@@ -963,10 +963,10 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
           business_id: business.id,
           collected_data: salesCollected,
           chat_history: chatHistory,
-          trigger_type: "chat",
+          trigger_type: triggerType,
           time_on_page_seconds: timeOnPage,
           source_url: window.location.href,
-        }).then(() => notifyNewLead(salesCollected, "chat", window.location.href));
+        }).then(() => notifyNewLead(salesCollected, triggerType, window.location.href));
         setTimeout(() => {
           setCurrentStep({
             id: "sales-followup",
