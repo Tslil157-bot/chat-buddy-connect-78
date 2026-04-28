@@ -915,6 +915,32 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
     const text = freeTextValue.trim();
     if (!text) return;
 
+    const fieldKey = (currentStep?.collectField || "").toLowerCase();
+    const isPhoneField = /phone|טלפון|נייד|מספר/.test(fieldKey);
+    const isEmailField = /email|מייל|אימייל|דוא"?ל/.test(fieldKey);
+
+    if (isPhoneField && !isValidPhoneNumber(text)) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `user-${Date.now()}`, text, sender: "user" },
+        { id: `bot-err-${Date.now()}`, text: "מספר הטלפון לא נראה תקין 📱 אנא הזינו מספר אמיתי, לדוגמה: 0501234567", sender: "bot" },
+      ]);
+      setFreeTextValue("");
+      scrollToBottom();
+      return;
+    }
+
+    if (isEmailField && !isValidEmailAddress(text)) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `user-${Date.now()}`, text, sender: "user" },
+        { id: `bot-err-${Date.now()}`, text: "כתובת המייל לא נראית תקינה ✉️ אנא הזינו מייל תקין, לדוגמה: name@example.com", sender: "bot" },
+      ]);
+      setFreeTextValue("");
+      scrollToBottom();
+      return;
+    }
+
     setMessages((prev) => [...prev, { id: `user-${Date.now()}`, text, sender: "user" }]);
     if (currentStep?.collectField) {
       setCollected((prev) => ({ ...prev, [currentStep.collectField!]: text }));
@@ -924,7 +950,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
 
     // If the current step collects structured data (name, phone, email), use the old flow
     // Otherwise, treat free text as a question and route to AI
-    const structuredFields = ["name", "phone", "email", "address", "שם", "טלפון"];
+    const structuredFields = ["name", "phone", "email", "address", "שם", "טלפון", "מייל", "אימייל", "נייד", "customer"];
     const isStructuredInput = currentStep?.collectField && structuredFields.some(f => 
       currentStep.collectField!.toLowerCase().includes(f)
     );
