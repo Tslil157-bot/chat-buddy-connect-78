@@ -225,7 +225,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         "שלחו לנו הודעה ונחזור אליכם עם כל הפרטים!"
       ],
       options: [
-        { label: "שלחו לי הצעה בוואטסאפ 📲", nextStepId: "whatsapp", value: "convinced" },
+        { label: "שלחו לי הצעה בוואטסאפ 📲", nextStepId: "sales-collect-name", value: "convinced" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
       ],
       collectField: "final_decision",
