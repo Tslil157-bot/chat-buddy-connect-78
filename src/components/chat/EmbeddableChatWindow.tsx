@@ -190,7 +190,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         "דברו איתנו ונדאג לכם להצעה הכי טובה — בלי התחייבות."
       ],
       options: [
-        { label: "שלחו לי הצעה בוואטסאפ 📲", nextStepId: "whatsapp", value: "accepted_offer" },
+        { label: "שלחו לי הצעה בוואטסאפ 📲", nextStepId: "sales-collect-name", value: "accepted_offer" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
         { label: "יש לי שאלה לפני ❓", nextStepId: "ai-ask-again", value: "has_question" },
       ],
