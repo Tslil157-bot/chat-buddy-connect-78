@@ -91,6 +91,21 @@ const Index = () => {
   const [hoveredAvatar, setHoveredAvatar] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [generatingDemo, setGeneratingDemo] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    if (typeof window === "undefined") return "dark";
+    return (localStorage.getItem("nxtchat-theme") as "light" | "dark") || "dark";
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "light") root.classList.add("light");
+    else root.classList.remove("light");
+    localStorage.setItem("nxtchat-theme", theme);
+    return () => {
+      // Cleanup: revert to dark when leaving the page
+      root.classList.remove("light");
+    };
+  }, [theme]);
 
   const generateCustomDemo = async () => {
     if (!searchQuery.trim() || generatingDemo) return;
