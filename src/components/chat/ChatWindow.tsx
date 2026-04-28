@@ -330,6 +330,14 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
       }
 
       if (option.nextStepId === "whatsapp") {
+        // In exit-intent flow: collect name + phone first if not collected yet
+        if (exitIntentEntry && (!collected["שם"] || !collected["טלפון"])) {
+          const collectStep = exitIntentSteps.find((s) => s.id === "exit-collect-name");
+          if (collectStep) {
+            addBotMessages(collectStep);
+            return;
+          }
+        }
         const summary = Object.entries(collected)
           .map(([k, v]) => `${k}: ${v}`)
           .join(", ");
