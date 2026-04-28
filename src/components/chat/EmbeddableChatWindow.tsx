@@ -178,7 +178,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
       ],
       options: [
         { label: "כן, מעוניין לשמוע! 😍", nextStepId: "ai-generate-offer", value: "interested" },
-        { label: "רוצה לדבר עם נציג 💬", nextStepId: "whatsapp", value: "want_rep" },
+        { label: "רוצה לדבר עם נציג 💬", nextStepId: "sales-collect-name", value: "want_rep" },
         { label: "לא עכשיו", nextStepId: "exit-end", value: "not_now" },
       ],
       collectField: "exit_response",
