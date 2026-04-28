@@ -6,7 +6,6 @@ import { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { useCategories } from "@/hooks/useCategories";
 import { avatarMap } from "@/components/chat/CategoryAvatar";
 import nxchatLogo from "@/assets/nxtchat-logo.png";
-import nxchatLogoLight from "@/assets/nxtchat-logo-light.png";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -176,7 +175,13 @@ const Index = () => {
       <div className="relative z-10 max-w-5xl mx-auto px-4 pt-2 pb-8 text-center">
         {/* Logo */}
         <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }} className="-my-4 sm:-my-6 md:-my-8">
-          <img src={theme === "light" ? nxchatLogoLight : nxchatLogo} alt="NXTCHAT" className="h-36 sm:h-52 md:h-64 mx-auto drop-shadow-[0_0_50px_hsl(262,83%,58%,0.4)]" />
+          {theme === "light" ? (
+            <div className="inline-block px-8 py-4 rounded-3xl bg-gradient-to-br from-slate-900 to-purple-900 shadow-2xl">
+              <img src={nxchatLogo} alt="NXTCHAT" className="h-32 sm:h-44 md:h-56 mx-auto" />
+            </div>
+          ) : (
+            <img src={nxchatLogo} alt="NXTCHAT" className="h-36 sm:h-52 md:h-64 mx-auto drop-shadow-[0_0_50px_hsl(262,83%,58%,0.4)]" />
+          )}
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
