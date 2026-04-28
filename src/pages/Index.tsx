@@ -162,6 +162,15 @@ const Index = () => {
       <div className="fixed top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-primary/5 blur-[120px] pointer-events-none animate-pulse-glow" />
       <div className="fixed bottom-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full bg-brand-pink/5 blur-[100px] pointer-events-none animate-pulse-glow" style={{ animationDelay: "1s" }} />
 
+      {/* Theme toggle */}
+      <button
+        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+        className="fixed top-4 left-4 z-50 w-11 h-11 rounded-full glass-strong flex items-center justify-center hover:scale-110 transition-transform glow-ring"
+        aria-label={theme === "dark" ? "מצב בהיר" : "מצב כהה"}
+      >
+        {theme === "dark" ? <Sun className="w-5 h-5 text-foreground" /> : <Moon className="w-5 h-5 text-foreground" />}
+      </button>
+
       {/* ═══════ HERO ═══════ */}
       <div className="relative z-10 max-w-5xl mx-auto px-4 pt-2 pb-8 text-center">
         {/* Logo */}
