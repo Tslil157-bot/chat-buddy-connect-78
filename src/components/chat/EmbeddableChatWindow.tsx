@@ -63,6 +63,26 @@ function isValidEmailAddress(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 }
 
+function firstLeadValue(data: Record<string, string>, keys: string[]): string {
+  return keys.map((key) => data[key]).find((value) => Boolean(value?.trim())) || "";
+}
+
+function normalizeLeadPayload(data: Record<string, string>): Record<string, string> {
+  const customerName = firstLeadValue(data, ["customer_name", "שם", "name", "שם מלא"]);
+  const customerPhone = firstLeadValue(data, ["customer_phone", "טלפון", "phone", "מספר טלפון", "נייד"]);
+  const customerEmail = firstLeadValue(data, ["customer_email", "אימייל", "email", "מייל"]);
+
+  return {
+    ...data,
+    customer_name: customerName,
+    customer_phone: customerPhone,
+    customer_email: customerEmail,
+    "שם": customerName,
+    "טלפון": customerPhone,
+    "אימייל": customerEmail,
+  };
+}
+
 /** Parse AI response bullet points OR inline comma-separated options into clickable buttons */
 function parseAiBulletOptions(text: string): {
   cleanText: string;
