@@ -213,7 +213,7 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
         "נשמח לענות לכם — שלחו לנו הודעה בוואטסאפ ונחזור אליכם מיד 💬"
       ],
       options: [
-        { label: "שלחו את השאלה בוואטסאפ 📲", nextStepId: "whatsapp", value: "send_question" },
+        { label: "שלחו את השאלה בוואטסאפ 📲", nextStepId: "sales-collect-name", value: "send_question" },
         { label: "קחו אותי לתפריט הראשי 📋", nextStepId: "start", value: "start_order" },
       ],
       collectField: "feedback_response",
