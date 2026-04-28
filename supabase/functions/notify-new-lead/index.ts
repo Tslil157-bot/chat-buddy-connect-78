@@ -42,9 +42,9 @@ Deno.serve(async (req) => {
 
     // Extract known fields from collected_data
     const data = collected_data || {};
-    const leadName = data["שם"] || data["name"] || data["שם מלא"] || "";
-    const leadPhone = data["טלפון"] || data["phone"] || data["מספר טלפון"] || "";
-    const leadEmail = data["אימייל"] || data["email"] || data["מייל"] || "";
+    const leadName = data["שם"] || data["name"] || data["customer_name"] || data["שם מלא"] || "";
+    const leadPhone = data["טלפון"] || data["phone"] || data["customer_phone"] || data["מספר טלפון"] || data["נייד"] || "";
+    const leadEmail = data["אימייל"] || data["email"] || data["customer_email"] || data["מייל"] || "";
 
     // Build summary of all collected data
     const collectedSummary = Object.entries(data)
