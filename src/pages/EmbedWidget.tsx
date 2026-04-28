@@ -46,6 +46,7 @@ const EmbedWidget = () => {
         }
 
         setBusiness(data ?? null);
+        notifyParentReady();
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -53,11 +54,13 @@ const EmbedWidget = () => {
       }
     };
 
+    // Fallback: signal ready quickly so the host widget hides its spinner
+    // even if the business fetch is unusually slow.
     const timeoutId = window.setTimeout(() => {
       if (!cancelled) {
         notifyParentReady();
       }
-    }, 1200);
+    }, 400);
 
     loadBusiness();
 
