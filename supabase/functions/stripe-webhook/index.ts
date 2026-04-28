@@ -7,18 +7,33 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, stripe-signature",
 };
 
-// Map Stripe price IDs to plans
-const PRICE_TO_PLAN: Record<string, string> = {
-  // basic
-  "price_1SNvnBGFoFwTtJoYYrfL31aM": "basic",
-  "price_1SNvnBGFoYa7DcL2pP": "basic",
-  // pro
-  "price_1SNvnBGFoFwTtJoY2HLxC3D7": "pro",
-  "price_1SNvnBGFoFwTtJoY8WPfWRpe": "pro",
-  // premium
-  "price_1SNvnBGFoFwTtJoYxkUR0mLN": "premium",
-  "price_1SNvnBGFoFwTtJoYbF1xN5sQ": "premium",
+// Map Stripe product IDs to internal plan names (more robust than price IDs)
+const PRODUCT_TO_PLAN: Record<string, string> = {
+  // Basic
+  "prod_UL1Rk8P5lHSnch": "basic",  // בסיסי - חודשי מוזל
+  "prod_UKfainsnYA0Wje": "basic",  // בסיסי - שנתי
+  "prod_UDkRiQIF7jkLox": "basic",  // בסיסי - Basic
+  // Pro
+  "prod_UL1Ts6JlQGhcob": "pro",    // מתקדם - חודשי מוזל
+  "prod_UKfaJZ3Lu2G3A6": "pro",    // מתקדם - שנתי
+  "prod_UDkRYKc5egAIwL": "pro",    // מתקדם - Pro
+  // Premium
+  "prod_ULDg7JsB1Gn7vQ": "premium", // פרימיום - חודשי מוזל
+  "prod_UKfd9y2V3aZ4zf": "premium", // פרימיום - שנתי
+  "prod_UDkSs9SHCpVohA": "premium", // פרימיום - Premium
 };
+
+function planFromPrice(price: Stripe.Price | undefined): string | null {
+  if (!price) return null;
+  const productId = typeof price.product === "string" ? price.product : price.product?.id;
+  if (productId && PRODUCT_TO_PLAN[productId]) return PRODUCT_TO_PLAN[productId];
+  // Fallback by amount (ILS minor units)
+  const amt = price.unit_amount || 0;
+  if (amt >= 90000) return "premium"; // ≥900 ILS
+  if (amt >= 30000) return "pro";     // ≥300 ILS
+  if (amt > 0) return "basic";
+  return null;
+}
 
 const log = (s: string, d?: unknown) => console.log(`[stripe-webhook] ${s}`, d ? JSON.stringify(d) : "");
 
