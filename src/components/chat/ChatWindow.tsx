@@ -664,7 +664,15 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
 
       {/* Quick replies or free text input */}
       <AnimatePresence>
-        {currentStep && !isTyping && (currentStep as any).freeTextNextStepId && (
+        {currentStep && !isTyping && (currentStep as any).freeTextNextStepId && (() => {
+          const fieldKey = (currentStep?.collectField || "").toLowerCase();
+          const isPhoneField = /phone|טלפון|נייד|מספר/.test(fieldKey);
+          const isEmailField = /email|מייל|אימייל|דוא"?ל/.test(fieldKey);
+          const trimmed = freeTextValue.trim();
+          const phoneInvalid = isPhoneField && trimmed.length > 0 && !isValidPhoneNumber(trimmed);
+          const emailInvalid = isEmailField && trimmed.length > 0 && !isValidEmailAddress(trimmed);
+          const invalid = phoneInvalid || emailInvalid;
+          return (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -675,23 +683,37 @@ const ChatWindow = ({ businessType, fullPage = false, onClose, customFlow, exitI
           >
             <div className="flex gap-2 items-center">
               <input
-                type="text"
+                type={isEmailField ? "email" : isPhoneField ? "tel" : "text"}
+                inputMode={isPhoneField ? "tel" : isEmailField ? "email" : "text"}
                 value={freeTextValue}
                 onChange={(e) => setFreeTextValue(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleFreeTextSubmit()}
+                onKeyDown={(e) => e.key === "Enter" && !invalid && handleFreeTextSubmit()}
                 placeholder={(currentStep as any).freeTextPlaceholder || "כתבו כאן..."}
-                className="flex-1 px-4 py-2.5 rounded-xl border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                aria-invalid={invalid}
+                className={`flex-1 px-4 py-2.5 rounded-xl border bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 transition-colors ${
+                  invalid
+                    ? "border-destructive text-destructive focus:ring-destructive/40"
+                    : "border-border text-foreground focus:ring-primary/30"
+                }`}
               />
               <button
                 onClick={handleFreeTextSubmit}
-                disabled={!freeTextValue.trim()}
+                disabled={!freeTextValue.trim() || invalid}
                 className="w-10 h-10 rounded-xl gradient-cta text-primary-foreground flex items-center justify-center shrink-0 disabled:opacity-40 transition-opacity"
               >
                 <Send className="w-4 h-4" />
               </button>
             </div>
+            {invalid && (
+              <p className="text-xs text-destructive mt-1.5 px-1">
+                {phoneInvalid
+                  ? "מספר הטלפון לא תקין 📱 לדוגמה: 0501234567"
+                  : "כתובת המייל לא תקינה ✉️ לדוגמה: name@example.com"}
+              </p>
+            )}
           </motion.div>
-        )}
+          );
+        })()}
         {currentStep && !isTyping && !(currentStep as any).freeTextNextStepId && currentStep.options.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
