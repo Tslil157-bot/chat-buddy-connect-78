@@ -74,7 +74,7 @@ const TrialReminderEmail = ({ customerName, daysLeft, planName, planPrice, upgra
           )}
 
           <Section style={ctaSection}>
-            <Button style={ctaButton} href={upgradeUrl || 'https://chat-buddy-connect-78.lovable.app/upgrade'}>
+            <Button style={ctaButton} href={upgradeUrl || 'https://chat.nxtpro-ai.com/upgrade'}>
               🚀 שדרג עכשיו
             </Button>
           </Section>
