@@ -143,9 +143,8 @@ serve(async (req) => {
 
         let plan: string | null = null;
         if (session.subscription) {
-          const sub = await stripe.subscriptions.retrieve(session.subscription as string);
-          const priceId = sub.items.data[0]?.price.id;
-          plan = PRICE_TO_PLAN[priceId] || null;
+          const sub = await stripe.subscriptions.retrieve(session.subscription as string, { expand: ["items.data.price"] });
+          plan = planFromPrice(sub.items.data[0]?.price);
         }
         await activateByEmail(email, plan);
         break;
@@ -156,8 +155,7 @@ serve(async (req) => {
         const customer = await stripe.customers.retrieve(sub.customer as string);
         const email = (customer as Stripe.Customer).email;
         if (!email) break;
-        const priceId = sub.items.data[0]?.price.id;
-        const plan = PRICE_TO_PLAN[priceId] || null;
+        const plan = planFromPrice(sub.items.data[0]?.price);
         if (sub.status === "active" || sub.status === "trialing") {
           await activateByEmail(email, plan);
         } else if (["canceled", "unpaid", "past_due", "incomplete_expired"].includes(sub.status)) {
