@@ -24,15 +24,27 @@ const Auth = () => {
       const { error, data } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
 
-      // Check if first login — redirect to tutorial
-      const userId = data.user?.id;
-      if (userId) {
-        const tutorialKey = `tutorial_seen_${userId}`;
-        if (!localStorage.getItem(tutorialKey)) {
+      // Show tutorial only on the very first login (account created very recently
+      // and never signed in before this session). After that — straight to dashboard.
+      const u = data.user;
+      if (u) {
+        const tutorialKey = `tutorial_seen_${u.id}`;
+        const alreadySeen = localStorage.getItem(tutorialKey);
+        const createdAt = u.created_at ? new Date(u.created_at).getTime() : 0;
+        const lastSignInAt = u.last_sign_in_at ? new Date(u.last_sign_in_at).getTime() : 0;
+        // First-ever login: last_sign_in_at is missing or within seconds of created_at
+        const isFirstEverLogin =
+          !alreadySeen &&
+          createdAt > 0 &&
+          (!lastSignInAt || Math.abs(lastSignInAt - createdAt) < 60_000);
+
+        if (isFirstEverLogin) {
           localStorage.setItem(tutorialKey, "true");
           navigate("/tutorial?from=signup");
           return;
         }
+        // Mark as seen so we never check again on this device
+        localStorage.setItem(tutorialKey, "true");
       }
       navigate("/dashboard");
     } catch (error: any) {
