@@ -382,7 +382,7 @@
   document.body.appendChild(overlay);
 
   // ── Fetch business data from API ──
-  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,name,is_active,promotions,business_type,avatar_variant,avatar_display_mode,chat_reopen_mode,chat_reopen_delay_minutes,chat_display_mode', {
+  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,ai_avatar_url,name,is_active,promotions,business_type,avatar_variant,avatar_display_mode,chat_reopen_mode,chat_reopen_delay_minutes,chat_display_mode', {
     headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
   })
   .then(function(res) { return res.json(); })
@@ -398,7 +398,13 @@
     colors.secondary = biz.secondary_color || colors.secondary;
     colors.bg = biz.background_color || colors.bg;
     colors.text = biz.text_color || colors.text;
-    logoUrl = (biz.avatar_display_mode !== 'avatar' && biz.logo_url) ? biz.logo_url : '';
+    if (biz.avatar_display_mode === 'ai_avatar' && biz.ai_avatar_url) {
+      logoUrl = biz.ai_avatar_url;
+    } else if (biz.avatar_display_mode === 'logo' && biz.logo_url) {
+      logoUrl = biz.logo_url;
+    } else {
+      logoUrl = '';
+    }
     bizName = biz.name || '';
     if (biz.exit_intent_message) {
       exitMsg = biz.exit_intent_message;

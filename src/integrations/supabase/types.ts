@@ -49,6 +49,7 @@ export type Database = {
       }
       businesses: {
         Row: {
+          ai_avatar_url: string | null
           ai_context: string
           avatar_display_mode: string
           avatar_variant: string
@@ -77,6 +78,7 @@ export type Database = {
           whatsapp_number: string
         }
         Insert: {
+          ai_avatar_url?: string | null
           ai_context?: string
           avatar_display_mode?: string
           avatar_variant?: string
@@ -105,6 +107,7 @@ export type Database = {
           whatsapp_number: string
         }
         Update: {
+          ai_avatar_url?: string | null
           ai_context?: string
           avatar_display_mode?: string
           avatar_variant?: string
