@@ -110,7 +110,7 @@ const EmbedCode = () => {
 
   const scriptCode = (bizId: string) =>
 `<!-- צ'אט חכם – Smart Chat Widget -->
-<script src="${publishedUrl}/widget.js" data-business-id="${bizId}" defer></script>`;
+<script src="${publishedUrl}/widget.js?v=3" data-business-id="${bizId}" defer></script>`;
 
   const copyCode = (code: string) => {
     navigator.clipboard.writeText(code);
