@@ -21,10 +21,21 @@ Deno.serve(async (req) => {
 
     const styleHint =
       style === "3d"
-        ? "stylized 3D Pixar-like character avatar, soft lighting, vibrant colors, friendly expression"
-        : "clean modern flat-style cartoon avatar illustration, smooth lines, vibrant colors, friendly expression";
+        ? "stylized 3D Pixar-like character avatar with soft cinematic lighting and vibrant colors"
+        : "clean modern flat-style cartoon avatar illustration with smooth lines and vibrant colors";
 
-    const prompt = `Transform this photo into a ${styleHint}. Keep the person's recognizable features (face shape, hair style and color, skin tone, glasses if any). Center the head and shoulders on a clean solid neutral background suitable for a circular profile picture. High quality, professional avatar.`;
+    const prompt = `Create a ${styleHint} of THE EXACT SAME PERSON shown in the reference photo. This must be a faithful, recognizable likeness — preserve every identifying feature precisely:
+- Exact face shape and proportions (jawline, cheekbones, chin, forehead)
+- Exact eye shape, eye color, and eyebrow shape
+- Exact nose shape and mouth/lip shape
+- Exact skin tone and complexion
+- Exact hair color, length, texture, parting and hairstyle
+- Facial hair (beard/mustache/stubble) if present — same shape and density
+- Glasses, earrings, or other accessories if present — same style
+- Approximate age and gender of the person in the photo
+- Same friendly natural expression as in the photo
+
+Frame: head and shoulders, centered, facing forward, on a clean solid neutral light background suitable for a circular profile picture. High quality, professional avatar. Do NOT invent a different person — this must look unmistakably like the same individual from the reference image.`;
 
     const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
