@@ -329,7 +329,11 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
   const hasInitialized = useRef(false);
   const startChatRef = useRef<(useReminder?: boolean, entryPoint?: string) => void>();
   const hasPostedReady = useRef(false);
-  const shouldUseLogo = Boolean(business.logo_url && (business as any).avatar_display_mode !== "avatar" && !logoLoadFailed);
+  const displayMode = (business as any).avatar_display_mode || "avatar";
+  const aiAvatarUrl = (business as any).ai_avatar_url as string | undefined;
+  const shouldUseAiAvatar = Boolean(displayMode === "ai_avatar" && aiAvatarUrl && !logoLoadFailed);
+  const shouldUseLogo = Boolean(displayMode === "logo" && business.logo_url && !logoLoadFailed);
+  const customImageUrl = shouldUseAiAvatar ? aiAvatarUrl : (shouldUseLogo ? business.logo_url : null);
 
   const bgIsLight = useMemo(() => isLightColor(business.background_color), [business.background_color]);
   const primaryIsLight = useMemo(() => isLightColor(business.primary_color), [business.primary_color]);
