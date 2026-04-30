@@ -67,11 +67,20 @@ Deno.serve(async (req) => {
 
     const data = await aiResp.json();
     const generatedDataUrl: string | undefined = data?.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    const textReply: string | undefined = data?.choices?.[0]?.message?.content;
 
     if (!generatedDataUrl) {
       console.error("No image in response", JSON.stringify(data).slice(0, 500));
-      return new Response(JSON.stringify({ error: "לא הוחזרה תמונה מ-AI" }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      // Detect common refusal reasons (e.g. logo instead of face photo)
+      const reply = (textReply || "").toLowerCase();
+      let userMsg = "ה-AI לא החזיר תמונה. נסה תמונה אחרת.";
+      if (reply.includes("logo") || reply.includes("doesn't contain a person") || reply.includes("not a person") || reply.includes("no person")) {
+        userMsg = "התמונה שהעלית לא מכילה פרצוף ברור (נראה שזה לוגו). העלה תמונת סלפי / פורטרט שלך כדי ליצור אווטר.";
+      } else if (reply.includes("face") && (reply.includes("can't") || reply.includes("cannot") || reply.includes("unable"))) {
+        userMsg = "ה-AI לא הצליח לזהות פרצוף בתמונה. נסה תמונה ברורה יותר של הפנים שלך.";
+      }
+      return new Response(JSON.stringify({ error: userMsg, fallback: true }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
