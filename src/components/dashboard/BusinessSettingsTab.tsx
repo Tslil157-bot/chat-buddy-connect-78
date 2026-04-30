@@ -235,7 +235,6 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
 
   const handleSave = async () => {
     setSaving(true);
-    // Use logoPreview as source of truth — it reflects the latest avatar/logo (including AI-generated avatar)
     let logoUrl = logoPreview ?? business.logo_url;
 
     if (logoFile) {
@@ -262,6 +261,7 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
       exit_intent_message: exitMsg,
       idle_reminder_message: idleMsg,
       logo_url: logoUrl,
+      ai_avatar_url: aiAvatarUrl,
       avatar_variant: avatarVariant,
       avatar_display_mode: avatarDisplayMode,
       ai_context: aiContext,
@@ -281,7 +281,7 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
       return;
     }
     toast({ title: "ההגדרות נשמרו בהצלחה! ✅" });
-    onUpdate({ ...updates, logo_url: logoUrl });
+    onUpdate({ ...updates, logo_url: logoUrl } as any);
   };
 
   return (
