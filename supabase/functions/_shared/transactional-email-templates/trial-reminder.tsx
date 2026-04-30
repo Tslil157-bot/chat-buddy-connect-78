@@ -84,7 +84,34 @@ const TrialReminderEmail = ({ customerName, daysLeft, planName, planPrice, upgra
           </Text>
 
           <Hr style={hr} />
-          
+
+          {/* Mini survey */}
+          <Section style={surveyBox}>
+            <Text style={surveyTitle}>📝 איך החוויה שלך עד עכשיו?</Text>
+            <Text style={surveySubtitle}>נשמח לדעת מה דעתך על {SITE_NAME} — לחץ על מספר הכוכבים</Text>
+            <Section style={{ textAlign: 'center' as const, margin: '12px 0 6px' }}>
+              <Row>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Column key={n} align="center">
+                    <Link
+                      href={`https://chat.nxtpro-ai.com/feedback?source=trial-reminder&rating=${n}`}
+                      style={starLink}
+                    >
+                      ⭐
+                    </Link>
+                  </Column>
+                ))}
+              </Row>
+            </Section>
+            <Text style={surveyHint}>
+              <Link href="https://chat.nxtpro-ai.com/feedback?source=trial-reminder" style={surveyMoreLink}>
+                ספר/י לנו יותר במשוב מורחב ←
+              </Link>
+            </Text>
+          </Section>
+
+          <Hr style={hr} />
+
           <Text style={footer}>
             בברכה, צוות {SITE_NAME}
           </Text>
