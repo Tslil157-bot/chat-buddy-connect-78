@@ -431,9 +431,29 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
               <Sparkles className="w-3 h-3 text-primary" /> אפשרות 3 — אווטאר AI מהתמונה שלך
             </span>
             {aiAvatarUrl ? (
-              <img src={aiAvatarUrl} alt="AI Avatar" className="w-20 h-20 rounded-2xl object-cover border border-border shadow-sm" />
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setZoomImage(aiAvatarUrl); }}
+                className="relative group/zoom"
+                title="לחץ להגדלה"
+              >
+                <img src={aiAvatarUrl} alt="AI Avatar" className="w-20 h-20 rounded-2xl object-cover border border-border shadow-sm" />
+                <div className="absolute inset-0 rounded-2xl bg-black/0 group-hover/zoom:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover/zoom:opacity-100">
+                  <ZoomIn className="w-5 h-5 text-white" />
+                </div>
+              </button>
             ) : aiSourcePreview ? (
-              <img src={aiSourcePreview} alt="Source" className="w-20 h-20 rounded-2xl object-cover border-2 border-dashed border-border opacity-70" />
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setZoomImage(aiSourcePreview); }}
+                className="relative group/zoom"
+                title="לחץ להגדלה"
+              >
+                <img src={aiSourcePreview} alt="Source" className="w-20 h-20 rounded-2xl object-cover border-2 border-dashed border-border opacity-70" />
+                <div className="absolute inset-0 rounded-2xl bg-black/0 group-hover/zoom:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover/zoom:opacity-100">
+                  <ZoomIn className="w-5 h-5 text-white" />
+                </div>
+              </button>
             ) : (
               <div className="w-20 h-20 rounded-2xl border-2 border-dashed border-border flex items-center justify-center bg-background">
                 <Sparkles className="w-6 h-6 text-muted-foreground" />
