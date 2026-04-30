@@ -4,9 +4,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Upload, Globe, Sparkles, Loader2, Check, Brain, MessageCircle, MessageSquare, Lock } from "lucide-react";
+import { Upload, Globe, Sparkles, Loader2, Check, Brain, MessageCircle, MessageSquare, Lock, ZoomIn } from "lucide-react";
 import KnowledgeInterviewDialog from "@/components/dashboard/KnowledgeInterviewDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { Database } from "@/integrations/supabase/types";
 import { avatarMap, getVariantsForType, variantLabels } from "@/components/chat/CategoryAvatar";
 
