@@ -419,7 +419,7 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
           </button>
 
           {/* Option 3 — AI avatar from photo */}
-          <button
+          <div
             type="button"
             onClick={() => aiAvatarUrl && setAvatarDisplayMode("ai_avatar")}
             className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all cursor-pointer text-center ${
@@ -439,21 +439,21 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
               </div>
             )}
             <div className="flex flex-col gap-1.5 w-full" onClick={(e) => e.stopPropagation()}>
-              <label className="flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-xs font-medium">
+              <button
+                type="button"
+                onClick={() => aiSourceInputRef.current?.click()}
+                className="flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-xs font-medium"
+              >
                 <Upload className="w-3.5 h-3.5" />
                 {aiSourceFile || aiSourcePreview ? "החלף תמונה" : "בחר תמונה"}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    setAiSourceFile(f);
-                    setAiSourcePreview(URL.createObjectURL(f));
-                  }}
-                />
-              </label>
+              </button>
+              <input
+                ref={aiSourceInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleAiSourceChange}
+              />
               <Button
                 type="button"
                 variant="outline"
@@ -475,7 +475,7 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
             {!aiAvatarUrl && (
               <span className="text-[10px] text-muted-foreground">בחר תמונה ולחץ "צור אווטר AI"</span>
             )}
-          </button>
+          </div>
         </div>
       </div>
 
