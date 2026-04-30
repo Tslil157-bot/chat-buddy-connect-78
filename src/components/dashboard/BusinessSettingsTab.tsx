@@ -426,24 +426,44 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
             <span className="text-sm font-bold">או — צור אווטר מתמונה שלך 🎨</span>
           </div>
           <p className="text-xs text-muted-foreground mb-3">
-            העלה תמונה רגילה ואנחנו נהפוך אותה לאווטר מצויר ומקצועי בעזרת AI
+            העלה תמונת סלפי / פורטרט שלך — ה-AI יהפוך אותה לאווטר מצויר ומקצועי
           </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleGenerateAiAvatar}
-            disabled={generatingAvatar || (!logoFile && !logoPreview)}
-            className="gap-2"
-          >
-            {generatingAvatar ? (
-              <><Loader2 className="w-4 h-4 animate-spin" /> יוצר אווטר...</>
-            ) : (
-              <><Sparkles className="w-4 h-4" /> הפוך תמונה לאווטר AI</>
-            )}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-sm font-medium">
+              <Upload className="w-4 h-4" />
+              {logoFile ? "החלף תמונה" : "בחר תמונה"}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  setLogoFile(f);
+                  setLogoPreview(URL.createObjectURL(f));
+                }}
+              />
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleGenerateAiAvatar}
+              disabled={generatingAvatar || (!logoFile && !logoPreview)}
+              className="gap-2"
+            >
+              {generatingAvatar ? (
+                <><Loader2 className="w-4 h-4 animate-spin" /> יוצר אווטר...</>
+              ) : (
+                <><Sparkles className="w-4 h-4" /> הפוך תמונה לאווטר AI</>
+              )}
+            </Button>
+          </div>
+          {logoFile && (
+            <p className="text-[11px] text-muted-foreground mt-2">נבחר: {logoFile.name}</p>
+          )}
           {!logoFile && !logoPreview && (
-            <p className="text-[11px] text-muted-foreground mt-2">העלה תמונה דרך "העלה לוגו" למעלה ואז לחץ על הכפתור</p>
+            <p className="text-[11px] text-muted-foreground mt-2">בחר תמונה ואז לחץ על "הפוך תמונה לאווטר AI"</p>
           )}
         </div>
       </div>
