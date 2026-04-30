@@ -81,7 +81,10 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
   const [siteUrl, setSiteUrl] = useState("");
   const [importing, setImporting] = useState(false);
   const [avatarVariant, setAvatarVariant] = useState((business as any).avatar_variant || "default");
-  const [avatarDisplayMode, setAvatarDisplayMode] = useState<"logo" | "avatar">((business as any).avatar_display_mode || "avatar");
+  const [avatarDisplayMode, setAvatarDisplayMode] = useState<"logo" | "avatar" | "ai_avatar">((business as any).avatar_display_mode || "avatar");
+  const [aiAvatarUrl, setAiAvatarUrl] = useState<string | null>((business as any).ai_avatar_url || null);
+  const [aiSourceFile, setAiSourceFile] = useState<File | null>(null);
+  const [aiSourcePreview, setAiSourcePreview] = useState<string | null>(null);
   const [aiContext, setAiContext] = useState((business as any).ai_context || "");
   
   const [chatReopenMode, setChatReopenMode] = useState((business as any).chat_reopen_mode || "every_visit");
