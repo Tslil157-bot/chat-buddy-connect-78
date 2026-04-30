@@ -95,6 +95,7 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
   const [interviewOpen, setInterviewOpen] = useState(false);
   const [knowledgeEditMode, setKnowledgeEditMode] = useState(false);
   const [generatingAvatar, setGeneratingAvatar] = useState(false);
+  const [zoomImage, setZoomImage] = useState<string | null>(null);
 
   const handleGenerateAiAvatar = async () => {
     if (!aiSourceFile && !aiSourcePreview) {
