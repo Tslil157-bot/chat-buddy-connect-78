@@ -233,7 +233,8 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
 
   const handleSave = async () => {
     setSaving(true);
-    let logoUrl = business.logo_url;
+    // Use logoPreview as source of truth — it reflects the latest avatar/logo (including AI-generated avatar)
+    let logoUrl = logoPreview ?? business.logo_url;
 
     if (logoFile) {
       const ext = logoFile.name.split(".").pop();
