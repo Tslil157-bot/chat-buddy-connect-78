@@ -1,6 +1,6 @@
 import * as React from 'npm:react@18.3.1'
 import {
-  Body, Container, Head, Heading, Html, Preview, Text, Button, Hr, Section,
+  Body, Container, Head, Heading, Html, Preview, Text, Button, Hr, Section, Link, Row, Column,
 } from 'npm:@react-email/components@0.0.22'
 import type { TemplateEntry } from './registry.ts'
 
@@ -84,7 +84,34 @@ const TrialReminderEmail = ({ customerName, daysLeft, planName, planPrice, upgra
           </Text>
 
           <Hr style={hr} />
-          
+
+          {/* Mini survey */}
+          <Section style={surveyBox}>
+            <Text style={surveyTitle}>📝 איך החוויה שלך עד עכשיו?</Text>
+            <Text style={surveySubtitle}>נשמח לדעת מה דעתך על {SITE_NAME} — לחץ על מספר הכוכבים</Text>
+            <Section style={{ textAlign: 'center' as const, margin: '12px 0 6px' }}>
+              <Row>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Column key={n} align="center">
+                    <Link
+                      href={`https://chat.nxtpro-ai.com/feedback?source=trial-reminder&rating=${n}`}
+                      style={starLink}
+                    >
+                      ⭐
+                    </Link>
+                  </Column>
+                ))}
+              </Row>
+            </Section>
+            <Text style={surveyHint}>
+              <Link href="https://chat.nxtpro-ai.com/feedback?source=trial-reminder" style={surveyMoreLink}>
+                ספר/י לנו יותר במשוב מורחב ←
+              </Link>
+            </Text>
+          </Section>
+
+          <Hr style={hr} />
+
           <Text style={footer}>
             בברכה, צוות {SITE_NAME}
           </Text>
@@ -122,3 +149,9 @@ const usageBox = { backgroundColor: '#fef9f0', borderRadius: '12px', padding: '1
 const usageTitle = { fontSize: '14px', fontWeight: '700', color: '#92400e', margin: '0 0 8px' }
 const usageNumbers = { fontSize: '26px', fontWeight: '900', color: '#1a1a2e', margin: '0 0 6px' }
 const usageWarning = { fontSize: '13px', fontWeight: '600', color: '#dc2626', margin: '6px 0 0' }
+const surveyBox = { backgroundColor: '#f8fafc', borderRadius: '12px', padding: '16px 20px', margin: '12px 0 20px', textAlign: 'center' as const, border: '1px solid #e2e8f0' }
+const surveyTitle = { fontSize: '15px', fontWeight: '700', color: '#1a1a2e', margin: '0 0 4px' }
+const surveySubtitle = { fontSize: '13px', color: '#64748b', margin: '0 0 8px' }
+const starLink = { fontSize: '28px', textDecoration: 'none', display: 'inline-block', padding: '4px 6px' }
+const surveyHint = { fontSize: '12px', color: '#64748b', margin: '8px 0 0', textAlign: 'center' as const }
+const surveyMoreLink = { color: '#7c3aed', textDecoration: 'underline', fontWeight: '600' }

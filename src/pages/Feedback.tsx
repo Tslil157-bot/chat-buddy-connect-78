@@ -13,8 +13,9 @@ const Feedback = () => {
   const [params] = useSearchParams();
   const { user } = useAuth();
   const source = params.get("source") || "welcome_email";
+  const initialRating = Math.max(0, Math.min(5, parseInt(params.get("rating") || "0", 10) || 0));
 
-  const [overall, setOverall] = useState(0);
+  const [overall, setOverall] = useState(initialRating);
   const [ease, setEase] = useState(0);
   const [recommend, setRecommend] = useState(0);
   const [comments, setComments] = useState("");
