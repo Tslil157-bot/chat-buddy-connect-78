@@ -420,7 +420,6 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
 
           {/* Option 3 — AI avatar from photo */}
           <div
-            type="button"
             onClick={() => aiAvatarUrl && setAvatarDisplayMode("ai_avatar")}
             className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all cursor-pointer text-center ${
               avatarDisplayMode === "ai_avatar" ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
