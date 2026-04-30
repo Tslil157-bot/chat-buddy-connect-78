@@ -95,18 +95,18 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
   const [generatingAvatar, setGeneratingAvatar] = useState(false);
 
   const handleGenerateAiAvatar = async () => {
-    if (!logoFile && !logoPreview) {
-      toast({ title: "העלה תמונה קודם", variant: "destructive" });
+    if (!aiSourceFile && !aiSourcePreview) {
+      toast({ title: "בחר תמונה קודם", variant: "destructive" });
       return;
     }
     setGeneratingAvatar(true);
     try {
-      // Ensure we have a public URL: if user just picked a local file, upload it first
-      let sourceUrl = logoPreview;
-      if (logoFile) {
-        const ext = logoFile.name.split(".").pop() || "png";
+      // Upload the source photo first if it's a local file
+      let sourceUrl = aiSourcePreview;
+      if (aiSourceFile) {
+        const ext = aiSourceFile.name.split(".").pop() || "png";
         const path = `${business.owner_id}/source-${Date.now()}.${ext}`;
-        const { error: upErr } = await supabase.storage.from("logos").upload(path, logoFile);
+        const { error: upErr } = await supabase.storage.from("logos").upload(path, aiSourceFile);
         if (upErr) throw upErr;
         const { data: { publicUrl } } = supabase.storage.from("logos").getPublicUrl(path);
         sourceUrl = publicUrl;
@@ -126,9 +126,8 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
       if (upErr2) throw upErr2;
       const { data: { publicUrl } } = supabase.storage.from("logos").getPublicUrl(path);
 
-      setLogoPreview(publicUrl);
-      setLogoFile(null);
-      setAvatarDisplayMode("logo");
+      setAiAvatarUrl(publicUrl);
+      setAvatarDisplayMode("ai_avatar");
       toast({ title: "האווטר נוצר! ✨", description: "לחץ 'שמור הגדרות' לשמירה" });
     } catch (err: any) {
       toast({ title: "שגיאה ביצירת אווטר", description: err.message, variant: "destructive" });
