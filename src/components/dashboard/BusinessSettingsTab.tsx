@@ -4,9 +4,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Upload, Globe, Sparkles, Loader2, Check, Brain, MessageCircle, MessageSquare, Lock } from "lucide-react";
+import { Upload, Globe, Sparkles, Loader2, Check, Brain, MessageCircle, MessageSquare, Lock, ZoomIn } from "lucide-react";
 import KnowledgeInterviewDialog from "@/components/dashboard/KnowledgeInterviewDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { Database } from "@/integrations/supabase/types";
 import { avatarMap, getVariantsForType, variantLabels } from "@/components/chat/CategoryAvatar";
 
@@ -94,6 +95,7 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
   const [interviewOpen, setInterviewOpen] = useState(false);
   const [knowledgeEditMode, setKnowledgeEditMode] = useState(false);
   const [generatingAvatar, setGeneratingAvatar] = useState(false);
+  const [zoomImage, setZoomImage] = useState<string | null>(null);
 
   const handleGenerateAiAvatar = async () => {
     if (!aiSourceFile && !aiSourcePreview) {
@@ -429,9 +431,29 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
               <Sparkles className="w-3 h-3 text-primary" /> אפשרות 3 — אווטאר AI מהתמונה שלך
             </span>
             {aiAvatarUrl ? (
-              <img src={aiAvatarUrl} alt="AI Avatar" className="w-20 h-20 rounded-2xl object-cover border border-border shadow-sm" />
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setZoomImage(aiAvatarUrl); }}
+                className="relative group/zoom"
+                title="לחץ להגדלה"
+              >
+                <img src={aiAvatarUrl} alt="AI Avatar" className="w-20 h-20 rounded-2xl object-cover border border-border shadow-sm" />
+                <div className="absolute inset-0 rounded-2xl bg-black/0 group-hover/zoom:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover/zoom:opacity-100">
+                  <ZoomIn className="w-5 h-5 text-white" />
+                </div>
+              </button>
             ) : aiSourcePreview ? (
-              <img src={aiSourcePreview} alt="Source" className="w-20 h-20 rounded-2xl object-cover border-2 border-dashed border-border opacity-70" />
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setZoomImage(aiSourcePreview); }}
+                className="relative group/zoom"
+                title="לחץ להגדלה"
+              >
+                <img src={aiSourcePreview} alt="Source" className="w-20 h-20 rounded-2xl object-cover border-2 border-dashed border-border opacity-70" />
+                <div className="absolute inset-0 rounded-2xl bg-black/0 group-hover/zoom:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover/zoom:opacity-100">
+                  <ZoomIn className="w-5 h-5 text-white" />
+                </div>
+              </button>
             ) : (
               <div className="w-20 h-20 rounded-2xl border-2 border-dashed border-border flex items-center justify-center bg-background">
                 <Sparkles className="w-6 h-6 text-muted-foreground" />
@@ -741,6 +763,32 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
       <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground w-full h-11">
         {saving ? "שומר..." : "שמור הגדרות"}
       </Button>
+
+      <Dialog open={!!zoomImage} onOpenChange={(open) => !open && setZoomImage(null)}>
+        <DialogContent className="max-w-2xl p-4" dir="rtl">
+          <DialogTitle className="text-base">תצוגה מוגדלת של האווטר</DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            {aiAvatarUrl && aiSourcePreview ? "השווה בין התמונה המקורית לאווטר שנוצר" : "לחץ מחוץ לחלון לסגירה"}
+          </DialogDescription>
+
+          {aiAvatarUrl && aiSourcePreview ? (
+            <div className="grid grid-cols-2 gap-4 mt-2">
+              <div className="flex flex-col items-center gap-2">
+                <span className="text-xs font-semibold text-muted-foreground">תמונה מקורית</span>
+                <img src={aiSourcePreview} alt="Original" className="w-full max-h-[60vh] object-contain rounded-xl border border-border bg-muted" />
+              </div>
+              <div className="flex flex-col items-center gap-2">
+                <span className="text-xs font-semibold text-primary">אווטר שנוצר ✨</span>
+                <img src={aiAvatarUrl} alt="AI Avatar" className="w-full max-h-[60vh] object-contain rounded-xl border-2 border-primary/30 bg-muted" />
+              </div>
+            </div>
+          ) : (
+            <div className="flex justify-center mt-2">
+              <img src={zoomImage || ""} alt="Zoom" className="max-w-full max-h-[70vh] object-contain rounded-xl border border-border bg-muted" />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
