@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -86,6 +86,7 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
   const [aiSourceFile, setAiSourceFile] = useState<File | null>(null);
   const [aiSourcePreview, setAiSourcePreview] = useState<string | null>(null);
   const [aiContext, setAiContext] = useState((business as any).ai_context || "");
+  const aiSourceInputRef = useRef<HTMLInputElement>(null);
   
   const [chatReopenMode, setChatReopenMode] = useState((business as any).chat_reopen_mode || "every_visit");
   const [chatReopenDelay, setChatReopenDelay] = useState<number>((business as any).chat_reopen_delay_minutes ?? 0);
@@ -231,6 +232,15 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
       setLogoFile(file);
       setLogoPreview(URL.createObjectURL(file));
     }
+  };
+
+  const handleAiSourceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAiSourceFile(file);
+    setAiSourcePreview(URL.createObjectURL(file));
+    setAiAvatarUrl(null);
+    e.target.value = "";
   };
 
   const handleSave = async () => {
@@ -409,8 +419,7 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
           </button>
 
           {/* Option 3 — AI avatar from photo */}
-          <button
-            type="button"
+          <div
             onClick={() => aiAvatarUrl && setAvatarDisplayMode("ai_avatar")}
             className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all cursor-pointer text-center ${
               avatarDisplayMode === "ai_avatar" ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
@@ -429,21 +438,21 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
               </div>
             )}
             <div className="flex flex-col gap-1.5 w-full" onClick={(e) => e.stopPropagation()}>
-              <label className="flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-xs font-medium">
+              <button
+                type="button"
+                onClick={() => aiSourceInputRef.current?.click()}
+                className="flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-xs font-medium"
+              >
                 <Upload className="w-3.5 h-3.5" />
                 {aiSourceFile || aiSourcePreview ? "החלף תמונה" : "בחר תמונה"}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    setAiSourceFile(f);
-                    setAiSourcePreview(URL.createObjectURL(f));
-                  }}
-                />
-              </label>
+              </button>
+              <input
+                ref={aiSourceInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleAiSourceChange}
+              />
               <Button
                 type="button"
                 variant="outline"
@@ -465,7 +474,7 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
             {!aiAvatarUrl && (
               <span className="text-[10px] text-muted-foreground">בחר תמונה ולחץ "צור אווטר AI"</span>
             )}
-          </button>
+          </div>
         </div>
       </div>
 
