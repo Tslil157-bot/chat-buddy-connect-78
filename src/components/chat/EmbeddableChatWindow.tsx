@@ -1239,9 +1239,9 @@ const EmbeddableChatWindow = ({ business, previewMode = false }: EmbeddableChatW
             >
               <div className={`flex items-end gap-2 ${msg.sender === "bot" ? "justify-end" : "justify-start flex-row-reverse"}`}>
                 {msg.sender === "bot" && (
-                  shouldUseLogo ? (
+                  customImageUrl ? (
                     <div className="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center shrink-0" style={{ background: "rgba(255,255,255,0.9)", border: `1.5px solid ${business.primary_color}30` }}>
-                      <img src={business.logo_url || undefined} alt={business.name} className="w-full h-full object-contain p-0.5" onError={() => setLogoLoadFailed(true)} />
+                      <img src={customImageUrl} alt={business.name} className={`w-full h-full ${shouldUseAiAvatar ? "object-cover" : "object-contain p-0.5"}`} onError={() => setLogoLoadFailed(true)} />
                     </div>
                   ) : (
                     <CategoryAvatar businessType={business.business_type} variant={(business as any).avatar_variant || "default"} size={56} />
