@@ -763,6 +763,32 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
       <Button onClick={handleSave} disabled={saving} className="gradient-cta text-primary-foreground w-full h-11">
         {saving ? "שומר..." : "שמור הגדרות"}
       </Button>
+
+      <Dialog open={!!zoomImage} onOpenChange={(open) => !open && setZoomImage(null)}>
+        <DialogContent className="max-w-2xl p-4" dir="rtl">
+          <DialogTitle className="text-base">תצוגה מוגדלת של האווטר</DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            {aiAvatarUrl && aiSourcePreview ? "השווה בין התמונה המקורית לאווטר שנוצר" : "לחץ מחוץ לחלון לסגירה"}
+          </DialogDescription>
+
+          {aiAvatarUrl && aiSourcePreview ? (
+            <div className="grid grid-cols-2 gap-4 mt-2">
+              <div className="flex flex-col items-center gap-2">
+                <span className="text-xs font-semibold text-muted-foreground">תמונה מקורית</span>
+                <img src={aiSourcePreview} alt="Original" className="w-full max-h-[60vh] object-contain rounded-xl border border-border bg-muted" />
+              </div>
+              <div className="flex flex-col items-center gap-2">
+                <span className="text-xs font-semibold text-primary">אווטר שנוצר ✨</span>
+                <img src={aiAvatarUrl} alt="AI Avatar" className="w-full max-h-[60vh] object-contain rounded-xl border-2 border-primary/30 bg-muted" />
+              </div>
+            </div>
+          ) : (
+            <div className="flex justify-center mt-2">
+              <img src={zoomImage || ""} alt="Zoom" className="max-w-full max-h-[70vh] object-contain rounded-xl border border-border bg-muted" />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
