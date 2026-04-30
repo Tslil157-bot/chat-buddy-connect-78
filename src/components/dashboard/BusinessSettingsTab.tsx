@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -86,6 +86,7 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
   const [aiSourceFile, setAiSourceFile] = useState<File | null>(null);
   const [aiSourcePreview, setAiSourcePreview] = useState<string | null>(null);
   const [aiContext, setAiContext] = useState((business as any).ai_context || "");
+  const aiSourceInputRef = useRef<HTMLInputElement>(null);
   
   const [chatReopenMode, setChatReopenMode] = useState((business as any).chat_reopen_mode || "every_visit");
   const [chatReopenDelay, setChatReopenDelay] = useState<number>((business as any).chat_reopen_delay_minutes ?? 0);
@@ -231,6 +232,15 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
       setLogoFile(file);
       setLogoPreview(URL.createObjectURL(file));
     }
+  };
+
+  const handleAiSourceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAiSourceFile(file);
+    setAiSourcePreview(URL.createObjectURL(file));
+    setAiAvatarUrl(null);
+    e.target.value = "";
   };
 
   const handleSave = async () => {
