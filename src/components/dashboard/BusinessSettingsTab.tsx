@@ -335,22 +335,23 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
         </div>
       </div>
 
-      {/* Avatar picker */}
+      {/* Avatar picker — 3 options */}
       <div className="bg-muted/50 rounded-xl border border-border p-4">
         <label className="text-sm font-bold mb-1 block">אווטאר הצ׳אט שלך 🎭</label>
         <p className="text-xs text-muted-foreground mb-4">
-          העלה לוגו משלך <strong>או</strong> בחר אווטאר שמותאם לתחום שלך — הוא יופיע ליד כל הודעה בצ׳אט
+          בחר מה יופיע ליד כל הודעה בצ׳אט — לוגו, אווטאר מוכן, או אווטאר מותאם אישית מתמונה שלך
         </p>
 
-        <div className="flex items-start gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {/* Option 1 — Logo */}
           <button
             type="button"
             onClick={() => setAvatarDisplayMode("logo")}
-            className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all cursor-pointer ${
+            className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all cursor-pointer text-center ${
               avatarDisplayMode === "logo" ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
             }`}
           >
-            <span className="text-xs font-semibold text-muted-foreground mb-1">אפשרות 1 — לוגו</span>
+            <span className="text-xs font-semibold text-muted-foreground">אפשרות 1 — לוגו</span>
             {logoPreview ? (
               <img src={logoPreview} alt="Logo" className="w-20 h-20 rounded-2xl object-cover border border-border shadow-sm" />
             ) : (
@@ -358,116 +359,113 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
                 <Upload className="w-6 h-6 text-muted-foreground" />
               </div>
             )}
-            <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-sm font-medium" onClick={(e) => e.stopPropagation()}>
-              <Upload className="w-4 h-4" /> העלה לוגו
+            <label className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-xs font-medium" onClick={(e) => e.stopPropagation()}>
+              <Upload className="w-3.5 h-3.5" /> העלה לוגו
               <input type="file" accept="image/*" onChange={(e) => { handleLogoChange(e); setAvatarDisplayMode("logo"); }} className="hidden" />
             </label>
             {avatarDisplayMode === "logo" && (
-              <span className="text-[10px] text-primary font-bold">✓ לוגו פעיל</span>
+              <span className="text-[10px] text-primary font-bold">✓ פעיל</span>
             )}
           </button>
 
-          <div className="flex flex-col items-center gap-1 pt-8">
-            <div className="w-px h-8 bg-border" />
-            <span className="text-xs font-bold text-muted-foreground">או</span>
-            <div className="w-px h-8 bg-border" />
-          </div>
-
+          {/* Option 2 — Preset avatar */}
           <button
             type="button"
             onClick={() => setAvatarDisplayMode("avatar")}
-            className={`flex-1 flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all cursor-pointer ${
+            className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all cursor-pointer text-center ${
               avatarDisplayMode === "avatar" ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
             }`}
           >
-            <span className="text-xs font-semibold text-muted-foreground mb-1">אפשרות 2 — בחר אווטאר</span>
-            
-            <div className="flex flex-wrap justify-center gap-3">
+            <span className="text-xs font-semibold text-muted-foreground">אפשרות 2 — אווטאר רגיל</span>
+            <div className="flex flex-wrap justify-center gap-2 mt-1">
               {getVariantsForType(business.business_type).map(({ key, label, src }) => {
                 const isSelected = avatarVariant === key;
                 return (
                   <div
                     key={key}
                     onClick={(e) => { e.stopPropagation(); setAvatarVariant(key); setAvatarDisplayMode("avatar"); }}
-                    className={`group relative flex flex-col items-center gap-1.5 p-2 rounded-xl transition-all cursor-pointer ${
-                      isSelected
-                        ? "ring-2 ring-primary bg-primary/10 scale-105"
-                        : "hover:bg-muted/80 hover:scale-105"
+                    className={`group relative flex flex-col items-center gap-1 p-1.5 rounded-xl transition-all cursor-pointer ${
+                      isSelected ? "ring-2 ring-primary bg-primary/10 scale-105" : "hover:bg-muted/80 hover:scale-105"
                     }`}
                   >
-                    <div className={`w-16 h-16 rounded-2xl overflow-hidden shadow-sm border-2 transition-all ${
-                      isSelected ? "border-primary" : "border-transparent group-hover:border-primary/30"
+                    <div className={`w-12 h-12 rounded-xl overflow-hidden shadow-sm border-2 ${
+                      isSelected ? "border-primary" : "border-transparent"
                     }`}>
-                      <img
-                        src={src}
-                        alt={label}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
+                      <img src={src} alt={label} className="w-full h-full object-cover" loading="lazy" />
                     </div>
-                    <span className="text-[11px] font-medium text-foreground">{label}</span>
+                    <span className="text-[10px] font-medium">{label}</span>
                     {isSelected && (
-                      <div className="absolute -top-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
-                        <Check className="w-3 h-3 text-primary-foreground" />
+                      <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
+                        <Check className="w-2.5 h-2.5 text-primary-foreground" />
                       </div>
                     )}
                   </div>
                 );
               })}
             </div>
-
             {avatarDisplayMode === "avatar" && (
-              <span className="text-[10px] text-primary font-bold">✓ אווטאר פעיל</span>
+              <span className="text-[10px] text-primary font-bold">✓ פעיל</span>
             )}
           </button>
-        </div>
 
-        {/* AI avatar from photo */}
-        <div className="mt-4 pt-4 border-t border-border">
-          <div className="flex items-center gap-2 mb-1">
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-sm font-bold">או — צור אווטר מתמונה שלך 🎨</span>
-          </div>
-          <p className="text-xs text-muted-foreground mb-3">
-            העלה תמונת סלפי / פורטרט שלך — ה-AI יהפוך אותה לאווטר מצויר ומקצועי
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-sm font-medium">
-              <Upload className="w-4 h-4" />
-              {logoFile ? "החלף תמונה" : "בחר תמונה"}
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (!f) return;
-                  setLogoFile(f);
-                  setLogoPreview(URL.createObjectURL(f));
-                }}
-              />
-            </label>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleGenerateAiAvatar}
-              disabled={generatingAvatar || (!logoFile && !logoPreview)}
-              className="gap-2"
-            >
-              {generatingAvatar ? (
-                <><Loader2 className="w-4 h-4 animate-spin" /> יוצר אווטר...</>
-              ) : (
-                <><Sparkles className="w-4 h-4" /> הפוך תמונה לאווטר AI</>
-              )}
-            </Button>
-          </div>
-          {logoFile && (
-            <p className="text-[11px] text-muted-foreground mt-2">נבחר: {logoFile.name}</p>
-          )}
-          {!logoFile && !logoPreview && (
-            <p className="text-[11px] text-muted-foreground mt-2">בחר תמונה ואז לחץ על "הפוך תמונה לאווטר AI"</p>
-          )}
+          {/* Option 3 — AI avatar from photo */}
+          <button
+            type="button"
+            onClick={() => aiAvatarUrl && setAvatarDisplayMode("ai_avatar")}
+            className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all cursor-pointer text-center ${
+              avatarDisplayMode === "ai_avatar" ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
+            }`}
+          >
+            <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-primary" /> אפשרות 3 — אווטאר AI מהתמונה שלך
+            </span>
+            {aiAvatarUrl ? (
+              <img src={aiAvatarUrl} alt="AI Avatar" className="w-20 h-20 rounded-2xl object-cover border border-border shadow-sm" />
+            ) : aiSourcePreview ? (
+              <img src={aiSourcePreview} alt="Source" className="w-20 h-20 rounded-2xl object-cover border-2 border-dashed border-border opacity-70" />
+            ) : (
+              <div className="w-20 h-20 rounded-2xl border-2 border-dashed border-border flex items-center justify-center bg-background">
+                <Sparkles className="w-6 h-6 text-muted-foreground" />
+              </div>
+            )}
+            <div className="flex flex-col gap-1.5 w-full" onClick={(e) => e.stopPropagation()}>
+              <label className="flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-border cursor-pointer hover:bg-muted transition-colors text-xs font-medium">
+                <Upload className="w-3.5 h-3.5" />
+                {aiSourceFile || aiSourcePreview ? "החלף תמונה" : "בחר תמונה"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    setAiSourceFile(f);
+                    setAiSourcePreview(URL.createObjectURL(f));
+                  }}
+                />
+              </label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={(e) => { e.stopPropagation(); handleGenerateAiAvatar(); }}
+                disabled={generatingAvatar || (!aiSourceFile && !aiSourcePreview)}
+                className="gap-1.5 text-xs h-8"
+              >
+                {generatingAvatar ? (
+                  <><Loader2 className="w-3.5 h-3.5 animate-spin" /> יוצר...</>
+                ) : (
+                  <><Sparkles className="w-3.5 h-3.5" /> צור אווטר AI</>
+                )}
+              </Button>
+            </div>
+            {avatarDisplayMode === "ai_avatar" && aiAvatarUrl && (
+              <span className="text-[10px] text-primary font-bold">✓ פעיל</span>
+            )}
+            {!aiAvatarUrl && (
+              <span className="text-[10px] text-muted-foreground">בחר תמונה ולחץ "צור אווטר AI"</span>
+            )}
+          </button>
         </div>
       </div>
 
