@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
-import { Check, Sparkles, Zap, Crown, CreditCard, ArrowRight, Loader2, RefreshCw } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
+import { Check, Sparkles, Zap, Crown, CreditCard, ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -83,11 +82,6 @@ const Upgrade = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const [billing, setBilling] = useState<BillingInterval>("monthly");
-  const [autoRenew, setAutoRenew] = useState<Record<string, boolean>>({
-    basic: true,
-    pro: true,
-    premium: true,
-  });
   const [subscription, setSubscription] = useState<any>(null);
   const [loadingSub, setLoadingSub] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
@@ -111,19 +105,11 @@ const Upgrade = () => {
   }, [user, authLoading, navigate]);
 
   const handleUpgrade = async (planKey: keyof typeof STRIPE_TIERS) => {
-    if (autoRenew[planKey]) {
-      const confirmed = window.confirm(
-        "האם אתה בטוח שברצונך להירשם לתשלום מתחדש " +
-          (billing === "monthly" ? "כל חודש" : "כל שנה") +
-          "?\n\nאם לא — לחץ ביטול והסר את הסימון של 'חידוש אוטומטי' לפני שתמשיך."
-      );
-      if (!confirmed) return;
-    }
     setCheckoutLoading(planKey);
     try {
       const priceId = STRIPE_TIERS[planKey][billing].price_id;
       const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { priceId, autoRenew: autoRenew[planKey] },
+        body: { priceId, autoRenew: false },
       });
       if (error) throw error;
       if (data?.url) {
