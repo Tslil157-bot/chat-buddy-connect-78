@@ -341,6 +341,7 @@ export type Database = {
           customer_website: string | null
           detected_category: string | null
           id: string
+          last_renewal_reminder_at: string | null
           plan: string
           status: string
           trial_end_date: string
@@ -357,6 +358,7 @@ export type Database = {
           customer_website?: string | null
           detected_category?: string | null
           id?: string
+          last_renewal_reminder_at?: string | null
           plan?: string
           status?: string
           trial_end_date?: string
@@ -373,6 +375,7 @@ export type Database = {
           customer_website?: string | null
           detected_category?: string | null
           id?: string
+          last_renewal_reminder_at?: string | null
           plan?: string
           status?: string
           trial_end_date?: string
