@@ -111,6 +111,14 @@ const Upgrade = () => {
   }, [user, authLoading, navigate]);
 
   const handleUpgrade = async (planKey: keyof typeof STRIPE_TIERS) => {
+    if (autoRenew[planKey]) {
+      const confirmed = window.confirm(
+        "האם אתה בטוח שברצונך להירשם לתשלום מתחדש " +
+          (billing === "monthly" ? "כל חודש" : "כל שנה") +
+          "?\n\nאם לא — לחץ ביטול והסר את הסימון של 'חידוש אוטומטי' לפני שתמשיך."
+      );
+      if (!confirmed) return;
+    }
     setCheckoutLoading(planKey);
     try {
       const priceId = STRIPE_TIERS[planKey][billing].price_id;
