@@ -1,0 +1,93 @@
+import * as React from 'npm:react@18.3.1'
+import {
+  Body, Container, Head, Heading, Html, Preview, Text, Button, Hr, Section,
+} from 'npm:@react-email/components@0.0.22'
+import type { TemplateEntry } from './registry.ts'
+
+const SITE_NAME = "NXTCHAT"
+
+interface RenewalReminderProps {
+  customerName?: string
+  daysLeft?: number
+  planName?: string
+  planPrice?: string
+  renewUrl?: string
+}
+
+const RenewalReminderEmail = ({ customerName, daysLeft, planName, planPrice, renewUrl }: RenewalReminderProps) => {
+  const greeting = customerName ? `שלום ${customerName}` : 'שלום'
+  return (
+    <Html lang="he" dir="rtl">
+      <Head />
+      <Preview>
+        {daysLeft === 1
+          ? `⏰ יום אחרון – חדש את המנוי שלך ב-${SITE_NAME}`
+          : `נותרו ${daysLeft} ימים – הזמן לחדש את המנוי שלך ב-${SITE_NAME}`}
+      </Preview>
+      <Body style={main}>
+        <Container style={container}>
+          <Section style={headerSection}>
+            <Heading style={logo}>{SITE_NAME}</Heading>
+          </Section>
+
+          <Heading style={h1}>
+            {daysLeft === 1
+              ? '⏰ הזמן לחדש את המנוי שלך!'
+              : `📅 נותרו ${daysLeft} ימים לסיום המנוי`}
+          </Heading>
+
+          <Text style={text}>{greeting},</Text>
+
+          <Text style={text}>
+            המנוי שלך ב-{SITE_NAME} מסתיים בקרוב. כיוון שאין חידוש אוטומטי – יש לחדש ידנית כדי שהצ'אט החכם באתר שלך ימשיך לפעול ללא הפסקה.
+          </Text>
+
+          {planName && (
+            <Section style={planBox}>
+              <Text style={planTitle}>החבילה שלך: {planName}</Text>
+              {planPrice && <Text style={planPriceStyle}>₪{planPrice}/חודש</Text>}
+            </Section>
+          )}
+
+          <Section style={ctaSection}>
+            <Button style={ctaButton} href={renewUrl || 'https://chat.nxtpro-ai.com/upgrade'}>
+              🔁 חדש את המנוי
+            </Button>
+          </Section>
+
+          <Text style={subText}>
+            אם לא תחדש, השירות יושהה בסיום התקופה הנוכחית.
+          </Text>
+
+          <Hr style={hr} />
+          <Text style={footer}>בברכה, צוות {SITE_NAME}</Text>
+        </Container>
+      </Body>
+    </Html>
+  )
+}
+
+export const template = {
+  component: RenewalReminderEmail,
+  subject: (data: Record<string, any>) =>
+    data.daysLeft === 1
+      ? `⏰ יום אחרון – חדש את המנוי שלך ב-NXTCHAT`
+      : `📅 נותרו ${data.daysLeft} ימים – הזמן לחדש את המנוי שלך ב-NXTCHAT`,
+  displayName: 'תזכורת חידוש מנוי',
+  previewData: { customerName: 'ישראל', daysLeft: 5, planName: 'מתקדם', planPrice: '350' },
+} satisfies TemplateEntry
+
+const main = { backgroundColor: '#ffffff', fontFamily: "'Heebo', Arial, sans-serif" }
+const container = { padding: '30px 25px', maxWidth: '520px', margin: '0 auto' }
+const headerSection = { textAlign: 'center' as const, marginBottom: '24px' }
+const logo = { fontSize: '28px', fontWeight: '900', color: '#7c3aed', margin: '0' }
+const h1 = { fontSize: '22px', fontWeight: '800', color: '#1a1a2e', margin: '0 0 20px', textAlign: 'center' as const }
+const text = { fontSize: '15px', color: '#444444', lineHeight: '1.7', margin: '0 0 16px' }
+const planBox = { backgroundColor: '#f5f3ff', borderRadius: '12px', padding: '16px 20px', margin: '20px 0', textAlign: 'center' as const }
+const planTitle = { fontSize: '16px', fontWeight: '700', color: '#7c3aed', margin: '0 0 4px' }
+const planPriceStyle = { fontSize: '28px', fontWeight: '900', color: '#1a1a2e', margin: '0' }
+const ctaSection = { textAlign: 'center' as const, margin: '28px 0' }
+const ctaButton = { backgroundColor: '#7c3aed', color: '#ffffff', padding: '14px 32px', borderRadius: '12px', fontSize: '16px', fontWeight: '700', textDecoration: 'none' }
+const subText = { fontSize: '13px', color: '#888888', lineHeight: '1.5', margin: '0 0 20px', textAlign: 'center' as const }
+const hr = { borderColor: '#eeeeee', margin: '20px 0' }
+const footer = { fontSize: '12px', color: '#999999', margin: '0', textAlign: 'center' as const }

@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
-import { Check, Sparkles, Zap, Crown, CreditCard, ArrowRight, Loader2, RefreshCw } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
+import { Check, Sparkles, Zap, Crown, CreditCard, ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -83,11 +82,6 @@ const Upgrade = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const [billing, setBilling] = useState<BillingInterval>("monthly");
-  const [autoRenew, setAutoRenew] = useState<Record<string, boolean>>({
-    basic: true,
-    pro: true,
-    premium: true,
-  });
   const [subscription, setSubscription] = useState<any>(null);
   const [loadingSub, setLoadingSub] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
@@ -111,19 +105,11 @@ const Upgrade = () => {
   }, [user, authLoading, navigate]);
 
   const handleUpgrade = async (planKey: keyof typeof STRIPE_TIERS) => {
-    if (autoRenew[planKey]) {
-      const confirmed = window.confirm(
-        "האם אתה בטוח שברצונך להירשם לתשלום מתחדש " +
-          (billing === "monthly" ? "כל חודש" : "כל שנה") +
-          "?\n\nאם לא — לחץ ביטול והסר את הסימון של 'חידוש אוטומטי' לפני שתמשיך."
-      );
-      if (!confirmed) return;
-    }
     setCheckoutLoading(planKey);
     try {
       const priceId = STRIPE_TIERS[planKey][billing].price_id;
       const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { priceId, autoRenew: autoRenew[planKey] },
+        body: { priceId, autoRenew: false },
       });
       if (error) throw error;
       if (data?.url) {
@@ -228,7 +214,6 @@ const Upgrade = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
           {plans.map((plan, i) => {
             const pricing = plan[billing];
-            const planAutoRenew = autoRenew[plan.key];
             return (
               <motion.div
                 key={plan.key}
@@ -284,25 +269,8 @@ const Upgrade = () => {
                   ))}
                 </ul>
 
-                <div className="flex items-center justify-between mb-4 px-1">
-                  <label htmlFor={`auto-renew-${plan.key}`} className="text-xs text-muted-foreground cursor-pointer flex items-center gap-1.5">
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    חידוש אוטומטי
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      id={`auto-renew-${plan.key}`}
-                      checked={planAutoRenew}
-                      onCheckedChange={(checked) => setAutoRenew(prev => ({ ...prev, [plan.key]: checked }))}
-                    />
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                      planAutoRenew
-                        ? "bg-green-400/10 text-green-400"
-                        : "bg-muted text-muted-foreground"
-                    }`}>
-                      {planAutoRenew ? "פעיל" : "כבוי"}
-                    </span>
-                  </div>
+                <div className="mb-4 px-1 text-xs text-muted-foreground text-center">
+                  ללא חידוש אוטומטי – נשלח לך תזכורת במייל לפני סיום התקופה
                 </div>
 
                 <Button

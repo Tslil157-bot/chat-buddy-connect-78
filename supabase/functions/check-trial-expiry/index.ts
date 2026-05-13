@@ -137,6 +137,58 @@ Deno.serve(async (req) => {
     }
     results.expired = expiredSubs?.length || 0;
 
+    // Send monthly renewal reminders for active (paid) subscriptions
+    // Auto-renewal is OFF — users need a heads-up before their cycle ends.
+    let renewalRemindersSent = 0;
+    const { data: activeForReminder } = await supabase
+      .from("subscriptions")
+      .select("*")
+      .eq("status", "active")
+      .not("activated_at", "is", null);
+
+    for (const sub of activeForReminder || []) {
+      const activatedAt = new Date(sub.activated_at);
+      const daysSinceActivation = Math.floor((now.getTime() - activatedAt.getTime()) / (1000 * 60 * 60 * 24));
+      if (daysSinceActivation < 0) continue;
+      const dayInCycle = daysSinceActivation % 30;
+      const daysLeftInCycle = 30 - dayInCycle;
+
+      if (![7, 3, 1].includes(daysLeftInCycle)) continue;
+
+      // Skip if we already sent a reminder in the last 2 days (avoid duplicates)
+      if (sub.last_renewal_reminder_at) {
+        const lastSent = new Date(sub.last_renewal_reminder_at);
+        const hoursSinceLast = (now.getTime() - lastSent.getTime()) / (1000 * 60 * 60);
+        if (hoursSinceLast < 48) continue;
+      }
+
+      try {
+        await supabase.functions.invoke("send-transactional-email", {
+          body: {
+            templateName: "renewal-reminder",
+            recipientEmail: sub.customer_email,
+            idempotencyKey: `renewal-reminder-${sub.id}-${Math.floor(daysSinceActivation / 30)}-${daysLeftInCycle}d`,
+            templateData: {
+              customerName: sub.customer_name,
+              daysLeft: daysLeftInCycle,
+              planName: planLabels[sub.plan] || sub.plan,
+              planPrice: planPrices[sub.plan] || "500",
+              renewUrl: "https://chat.nxtpro-ai.com/upgrade",
+            },
+          },
+        });
+        await supabase
+          .from("subscriptions")
+          .update({ last_renewal_reminder_at: now.toISOString() })
+          .eq("id", sub.id);
+        renewalRemindersSent++;
+        console.log(`Sent renewal reminder (${daysLeftInCycle}d left) to ${sub.customer_email}`);
+      } catch (e) {
+        console.error(`Failed to send renewal reminder to ${sub.customer_email}:`, e);
+      }
+    }
+    (results as any).renewal_reminders = renewalRemindersSent;
+
     // Reactivate businesses whose subscription became 'active' (paid)
     const { data: activeSubs } = await supabase
       .from("subscriptions")
