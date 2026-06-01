@@ -64,6 +64,7 @@ const App = () => (
             </Route>
             <Route path="/embed/:businessId" element={<EmbedWidget />} />
             <Route path="/trial-signup" element={<TrialSignup />} />
+            <Route path="/add-business" element={<AddBusiness />} />
             <Route path="/upgrade" element={<Upgrade />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/terms" element={<Terms />} />
