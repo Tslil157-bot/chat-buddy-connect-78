@@ -21,6 +21,7 @@ import Subscriptions from "./pages/dashboard/Subscriptions.tsx";
 import EmailLog from "./pages/dashboard/EmailLog.tsx";
 import EmbedWidget from "./pages/EmbedWidget.tsx";
 import TrialSignup from "./pages/TrialSignup.tsx";
+import AddBusiness from "./pages/AddBusiness.tsx";
 import Upgrade from "./pages/Upgrade.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
 import Terms from "./pages/Terms.tsx";
@@ -63,6 +64,7 @@ const App = () => (
             </Route>
             <Route path="/embed/:businessId" element={<EmbedWidget />} />
             <Route path="/trial-signup" element={<TrialSignup />} />
+            <Route path="/add-business" element={<AddBusiness />} />
             <Route path="/upgrade" element={<Upgrade />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/terms" element={<Terms />} />
