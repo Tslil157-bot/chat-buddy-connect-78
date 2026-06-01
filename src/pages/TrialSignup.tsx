@@ -12,6 +12,8 @@ const TrialSignup = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const selectedPlan = searchParams.get("plan");
+  const mode = searchParams.get("mode"); // "add-business" => alt copy without trial wording
+  const isAddBusiness = mode === "add-business";
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", website: "", password: "", businessName: "" });
   const [agreedToTerms, setAgreedToTerms] = useState(false);
@@ -204,15 +206,17 @@ const TrialSignup = () => {
             <Rocket className="w-8 h-8 text-primary-foreground" />
           </div>
           <h1 className="text-3xl font-black text-foreground mb-2 font-display">
-            התחל חינם ל-30 יום
+            {isAddBusiness ? "הוסף עסק להפעלת צ׳אט באתר" : "התחל חינם ל-30 יום"}
           </h1>
-          {selectedPlan && (
+          {selectedPlan && !isAddBusiness && (
             <p className="text-primary font-bold text-lg mb-1">
               חבילת {selectedPlan}
             </p>
           )}
           <p className="text-muted-foreground">
-            ללא כרטיס אשראי • ללא התחייבות • גישה מלאה
+            {isAddBusiness
+              ? "מלא/י את הפרטים והצ׳אט החכם יוטמע באתר תוך דקות"
+              : "ללא כרטיס אשראי • ללא התחייבות • גישה מלאה"}
           </p>
         </div>
 
@@ -319,7 +323,7 @@ const TrialSignup = () => {
                 נרשם...
               </span>
             ) : (
-              "🚀 התחל תקופת ניסיון חינם"
+              isAddBusiness ? "➕ הוסף עסק והפעל צ׳אט" : "🚀 התחל תקופת ניסיון חינם"
             )}
           </Button>
 
