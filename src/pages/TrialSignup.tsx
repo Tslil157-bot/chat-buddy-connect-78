@@ -180,13 +180,15 @@ const TrialSignup = () => {
             >
               📖 מדריך הטמעה מלא
             </Button>
-            <Button
-              variant="ghost"
-              onClick={() => navigate("/")}
-              className="w-full text-muted-foreground"
-            >
-              חזרה לדף הבית
-            </Button>
+            {!isAddBusiness && (
+              <Button
+                variant="ghost"
+                onClick={() => navigate("/")}
+                className="w-full text-muted-foreground"
+              >
+                חזרה לדף הבית
+              </Button>
+            )}
           </div>
         </motion.div>
       </div>
@@ -332,11 +334,13 @@ const TrialSignup = () => {
           </p>
         </form>
 
-        <div className="text-center mt-4">
-          <button onClick={() => navigate("/")} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-            ← חזרה לדף הבית
-          </button>
-        </div>
+        {!isAddBusiness && (
+          <div className="text-center mt-4">
+            <button onClick={() => navigate("/")} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              ← חזרה לדף הבית
+            </button>
+          </div>
+        )}
       </motion.div>
     </div>
   );
