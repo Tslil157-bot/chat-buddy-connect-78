@@ -12,6 +12,8 @@ const TrialSignup = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const selectedPlan = searchParams.get("plan");
+  const mode = searchParams.get("mode"); // "add-business" => alt copy without trial wording
+  const isAddBusiness = mode === "add-business";
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", website: "", password: "", businessName: "" });
   const [agreedToTerms, setAgreedToTerms] = useState(false);
