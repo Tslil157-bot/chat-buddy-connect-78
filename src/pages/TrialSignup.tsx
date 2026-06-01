@@ -180,13 +180,15 @@ const TrialSignup = () => {
             >
               📖 מדריך הטמעה מלא
             </Button>
-            <Button
-              variant="ghost"
-              onClick={() => navigate("/")}
-              className="w-full text-muted-foreground"
-            >
-              חזרה לדף הבית
-            </Button>
+            {!isAddBusiness && (
+              <Button
+                variant="ghost"
+                onClick={() => navigate("/")}
+                className="w-full text-muted-foreground"
+              >
+                חזרה לדף הבית
+              </Button>
+            )}
           </div>
         </motion.div>
       </div>
