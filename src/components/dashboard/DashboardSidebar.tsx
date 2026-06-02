@@ -40,7 +40,12 @@ export function DashboardSidebar() {
   const collapsed = state === "collapsed";
   const { signOut, user, isAdmin } = useAuth();
 
-  const items = isAdmin ? adminItems : ownerItems;
+  const isAddBusinessSignup = user?.user_metadata?.signup_source === "add-business";
+  const items = isAdmin
+    ? adminItems
+    : isAddBusinessSignup
+      ? ownerItems.filter((i) => i.url !== "/upgrade")
+      : ownerItems;
 
   return (
     <Sidebar collapsible="icon" side="right">

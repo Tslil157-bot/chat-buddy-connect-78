@@ -46,7 +46,7 @@ const AddBusiness = () => {
         email: form.email.trim(),
         password: form.password,
         options: {
-          data: { display_name: form.name.trim(), business_name: form.businessName.trim(), website: websiteUrl },
+          data: { display_name: form.name.trim(), business_name: form.businessName.trim(), website: websiteUrl, signup_source: "add-business" },
         },
       });
 
