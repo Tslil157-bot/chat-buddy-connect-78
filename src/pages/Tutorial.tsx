@@ -243,7 +243,7 @@ const Tutorial = () => {
         </motion.div>
 
         {/* CTA - only show when not coming from signup */}
-        {!isFromSignup ? (
+        {!isFromSignup && !isAddBusinessSignup ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
