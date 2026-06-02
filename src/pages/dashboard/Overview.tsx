@@ -478,7 +478,7 @@ const Overview = () => {
           </div>
         </div>
       )}
-      {!loading && !isAdmin && subscription && (
+      {!loading && !isAdmin && user?.user_metadata?.signup_source !== "add-business" && subscription && (
         <div className="bg-card rounded-xl border border-border p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
