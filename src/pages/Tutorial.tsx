@@ -160,6 +160,8 @@ const Tutorial = () => {
   const [searchParams] = useSearchParams();
   const isFromSignup = searchParams.get("from") === "signup";
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAddBusinessSignup = user?.user_metadata?.signup_source === "add-business";
 
   return (
     <div className="min-h-screen bg-background" dir="rtl">
