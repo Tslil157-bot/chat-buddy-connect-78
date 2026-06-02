@@ -233,10 +233,12 @@ const Tutorial = () => {
                 כן! הצ'אט מותאם לכל מכשיר — מובייל, טאבלט ומחשב.
               </p>
             </div>
-            <div>
-              <h4 className="font-semibold text-foreground mb-1">מה קורה אחרי תקופת הניסיון?</h4>
-              <p className="text-muted-foreground">תוכל לשדרג לחבילה המתאימה לך. ללא התחייבות, ביטול בכל עת.</p>
-            </div>
+            {!isAddBusinessSignup && (
+              <div>
+                <h4 className="font-semibold text-foreground mb-1">מה קורה אחרי תקופת הניסיון?</h4>
+                <p className="text-muted-foreground">תוכל לשדרג לחבילה המתאימה לך. ללא התחייבות, ביטול בכל עת.</p>
+              </div>
+            )}
           </div>
         </motion.div>
 
