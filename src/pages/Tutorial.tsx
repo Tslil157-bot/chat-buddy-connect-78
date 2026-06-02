@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, UserPlus, Store, Paintbrush, MessageSquare, Code, Rocket, CheckCircle2, ChevronDown, ChevronUp, Globe, Smartphone, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
 import nxtchatLogo from "@/assets/nxtchat-logo.png";
 
 interface StepProps {
@@ -160,6 +161,8 @@ const Tutorial = () => {
   const [searchParams] = useSearchParams();
   const isFromSignup = searchParams.get("from") === "signup";
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAddBusinessSignup = user?.user_metadata?.signup_source === "add-business";
 
   return (
     <div className="min-h-screen bg-background" dir="rtl">
@@ -230,15 +233,17 @@ const Tutorial = () => {
                 כן! הצ'אט מותאם לכל מכשיר — מובייל, טאבלט ומחשב.
               </p>
             </div>
-            <div>
-              <h4 className="font-semibold text-foreground mb-1">מה קורה אחרי תקופת הניסיון?</h4>
-              <p className="text-muted-foreground">תוכל לשדרג לחבילה המתאימה לך. ללא התחייבות, ביטול בכל עת.</p>
-            </div>
+            {!isAddBusinessSignup && (
+              <div>
+                <h4 className="font-semibold text-foreground mb-1">מה קורה אחרי תקופת הניסיון?</h4>
+                <p className="text-muted-foreground">תוכל לשדרג לחבילה המתאימה לך. ללא התחייבות, ביטול בכל עת.</p>
+              </div>
+            )}
           </div>
         </motion.div>
 
         {/* CTA - only show when not coming from signup */}
-        {!isFromSignup ? (
+        {!isFromSignup && !isAddBusinessSignup ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}

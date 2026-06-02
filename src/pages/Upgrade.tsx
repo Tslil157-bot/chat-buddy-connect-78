@@ -91,6 +91,10 @@ const Upgrade = () => {
       navigate("/auth");
       return;
     }
+    if (user?.user_metadata?.signup_source === "add-business") {
+      navigate("/dashboard", { replace: true });
+      return;
+    }
     if (user) {
       supabase
         .from("subscriptions")
