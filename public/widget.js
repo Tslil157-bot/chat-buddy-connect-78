@@ -382,8 +382,8 @@
   document.body.appendChild(overlay);
 
   // ── Fetch business data from API ──
-  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,ai_avatar_url,name,is_active,promotions,business_type,avatar_variant,avatar_display_mode,chat_reopen_mode,chat_reopen_delay_minutes,chat_display_mode&_t=' + Date.now(), {
-    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Cache-Control': 'no-cache' }
+  fetch(SUPABASE_URL + '/rest/v1/businesses?id=eq.' + businessId + '&select=primary_color,secondary_color,background_color,text_color,exit_intent_message,logo_url,ai_avatar_url,name,is_active,promotions,business_type,avatar_variant,avatar_display_mode,chat_reopen_mode,chat_reopen_delay_minutes,chat_display_mode', {
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Cache-Control': 'no-cache', 'Pragma': 'no-cache', 'X-Client-Info': 'chatflow-widget-' + Date.now() }
   })
   .then(function(res) { return res.json(); })
   .then(function(data) {
