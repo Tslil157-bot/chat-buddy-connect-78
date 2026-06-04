@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import type { Database } from "@/integrations/supabase/types";
 import { avatarMap, getVariantsForType, variantLabels } from "@/components/chat/CategoryAvatar";
+import { useAuth } from "@/hooks/useAuth";
 
 type Business = Database["public"]["Tables"]["businesses"]["Row"];
 
@@ -66,6 +67,8 @@ const KNOWLEDGE_FIELDS = [
 ];
 
 const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorChange }: BusinessSettingsTabProps) => {
+  const { user } = useAuth();
+  const isAddBusinessSignup = user?.user_metadata?.signup_source === "add-business";
   const { toast } = useToast();
   const [name, setName] = useState(business.name);
   const [whatsapp, setWhatsapp] = useState(business.whatsapp_number);
@@ -583,7 +586,7 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
             const planOrder = ["basic", "pro", "premium"];
             const userPlanIdx = planOrder.indexOf(plan);
             const modePlanIdx = planOrder.indexOf(mode.minPlan);
-            const isLocked = userPlanIdx < modePlanIdx;
+            const isLocked = !isAddBusinessSignup && userPlanIdx < modePlanIdx;
 
             return (
               <button
