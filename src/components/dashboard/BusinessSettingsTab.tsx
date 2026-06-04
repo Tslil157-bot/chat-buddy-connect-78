@@ -586,7 +586,7 @@ const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorCh
             const planOrder = ["basic", "pro", "premium"];
             const userPlanIdx = planOrder.indexOf(plan);
             const modePlanIdx = planOrder.indexOf(mode.minPlan);
-            const isLocked = userPlanIdx < modePlanIdx;
+            const isLocked = !isAddBusinessSignup && userPlanIdx < modePlanIdx;
 
             return (
               <button
