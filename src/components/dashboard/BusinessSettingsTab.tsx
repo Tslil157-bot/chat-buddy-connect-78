@@ -67,6 +67,8 @@ const KNOWLEDGE_FIELDS = [
 ];
 
 const BusinessSettingsTab = ({ business, plan = "basic", onUpdate, onLiveColorChange }: BusinessSettingsTabProps) => {
+  const { user } = useAuth();
+  const isAddBusinessSignup = user?.user_metadata?.signup_source === "add-business";
   const { toast } = useToast();
   const [name, setName] = useState(business.name);
   const [whatsapp, setWhatsapp] = useState(business.whatsapp_number);
