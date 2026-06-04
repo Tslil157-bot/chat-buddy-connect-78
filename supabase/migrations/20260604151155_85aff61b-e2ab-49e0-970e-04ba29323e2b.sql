@@ -1,0 +1,1 @@
+UPDATE auth.users SET raw_user_meta_data = raw_user_meta_data || '{"signup_source":"add-business"}'::jsonb WHERE email='info.easytosign@gmail.com';
