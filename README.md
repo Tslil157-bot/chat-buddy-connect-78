@@ -1,73 +1,80 @@
-# Welcome to your Lovable project
+# NXT Chat
 
-## Project info
+צור צ'אט חכם שמשולב באתר או בלינק WhatsApp, שמתאים למספר סוגי עסקים: חנות פירות, נדל"ן, אמבולנס ושירותים, מוקד מכירות סלולר. הצ'אט צריך לשלב את הפיצ'רים הבאים:
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+1️⃣ זיהוי נטישה (Exit Intent):
 
-## How can I edit this code?
+הצ'אט מזהה אם גולש עומד לצאת מהאתר.
 
-There are several ways of editing your application.
+הצ'אט פותח שיחה אישית בהתאם לסוג העסק:
 
-**Use Lovable**
+חנות פירות: "רגע לפני שאתה יוצא 🙂, רוצה שנכין לך סל פירות מוכן או מבצע היום?"
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+נדל"ן: "רגע לפני שאתה יוצא 🙂, רוצה לר ...
 
-Changes made via Lovable will be committed automatically to this repo.
+Show more
 
-**Use your preferred IDE**
+Thought for 13s
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+הבקשה רחבה מאוד. אתמקד בפיצ'רים שניתן לממש כרגע בצד הלקוח, ואסביר מה דורש backend.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+הוסיף צ׳אט ווידג׳ט מובנה
 
-Follow these steps:
+
+
+Add real estate business config
+
+Build exit intent detection
+
+Build persistent chat widget
+
+Add WhatsApp send functionality
+
+Add idle reminder messages
+
+Details
+
+Preview
+
+הוספתי את כל הפיצ'רים המבוקשים:
+
+🏠 נדל"ן - סוג עסק חדש עם תסריטים לחיפוש נכס, סוג עסקה, תקציב, קביעת פגישה וחתימה דיגיטלית
+
+🚪 זיהוי נטישה (Exit Intent) - כשהגולש מזיז את העכבר מחוץ לחלון, צץ מסך אישי עם הודעה מותאמת לעסק
+
+💬 ווידג'ט צף - רכיב ChatWidget שנצמד לפינת המסך + קוד הטמעה מוכן לכל אתר
+
+📱 WhatsApp - כפתור בדאשבורד לשליחת פרטי ליד/הזמנה ישירות ב-WhatsApp + לינקים בדף ההטמעה
+
+⏰ תזכורת אי-פעילות - אם הלקוח לא פעיל 30 שניות, הצ'אט שולח הודעת תזכורת אוטומטית
+
+🔗 דף הטמעה מורחב - כולל 4 שיטות: לינק ישיר, iframe, ווידג'ט צף (script), ו-WhatsApp
+
+לשמירת נתונים במסד נתונים, שליחת התראות אוטומטיות, וניהול AI - יש צורך בהפעלת Lovable Cloud.
+
+12 במרץat 5:35
+
+תן אופציות תשובות לשאלות שהלקוח לא יצטרך להקליד
+
+This project was built with [Lovable](https://lovable.dev).
+
+**Live app**: https://chat-buddy-connect-78.lovable.app
+
+## Build with Lovable
+
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/130bee45-dd88-4414-a07b-050a37cbf084).
+
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
+git clone <this-repository-url>
+cd <repository-name>
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
